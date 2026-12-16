@@ -336,14 +336,27 @@
       margin-bottom: 8px;
     }
     .btn-gps:hover { background: var(--primary-dark); }
+    .btn-map-check {
+      width: 100%;
+      background: #fff;
+      color: #9a3412;
+      border: 1px solid #fdba74;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    .btn-map-check:hover { background: #ffedd5; }
     .distance-status {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       padding: 9px 11px;
       background: #fff;
       border-radius: 8px;
       border: 1px solid #fed7aa;
       margin-top: 8px;
-      line-height: 1.45;
+      line-height: 1.5;
     }
     .form-group { margin-bottom: 12px; }
     .form-label { display: block; font-size: 0.85rem; font-weight: 500; margin-bottom: 4px; }
@@ -453,6 +466,34 @@
     .admin-tab.active { background: #1e293b; color: #fff; border-color: #1e293b; }
     .admin-panel { display: none; }
     .admin-panel.active { display: block; }
+    .admin-menu-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .btn-toggle-add {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-toggle-add:hover { background: var(--primary-dark); }
+    .admin-form-card {
+      background: #fff7ed;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid #fdba74;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .admin-form-card.open { display: block; }
     .admin-menu-item {
       display: flex;
       align-items: center;
@@ -569,6 +610,7 @@
         <div class="delivery-box" id="section-delivery">
           <div class="box-title-orange">🛵 คำนวณระยะทางและค่าจัดส่ง</div>
           <button class="btn-gps" onclick="getCustomerGPS()">📍 กดแชร์พิกัดของฉันเพื่อคำนวณระยะทางอัตโนมัติ</button>
+          <button class="btn-map-check" onclick="openGoogleMapsDistance()">🗺️ เปิด Google Maps เพื่อดูระยะทาง (กม.) จากร้าน</button>
           <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:6px;">
             <span style="font-size:0.82rem; color:#7c2d12; font-weight:500;">หรือพิมพ์ระยะทาง (กม.):</span>
             <input type="number" id="manual-km-input" step="0.1" min="0" placeholder="เช่น 0.8 หรือ 2.5"
@@ -803,8 +845,19 @@
 
         <!-- Tab 1: Menu & Photo Upload -->
         <div class="admin-panel" id="admin-panel-1">
-          <div style="background:#f8fafc; padding:12px; border-radius:12px; border:1px solid var(--border); margin-bottom:14px;">
-            <div style="font-weight:600; font-size:0.92rem; margin-bottom:8px;" id="form-item-heading">➕ เพิ่มเมนูอาหารใหม่</div>
+          <div class="admin-menu-toolbar">
+            <div style="font-size:0.88rem; font-weight:600; color:var(--text);" id="admin-total-menu-label">
+              รายการอาหารทั้งหมด (32 รายการ)
+            </div>
+            <button class="btn-toggle-add" onclick="openAddMenuForm()">➕ เพิ่มเมนูอาหารใหม่</button>
+          </div>
+
+          <!-- Collapsible Add / Edit Menu Form -->
+          <div class="admin-form-card" id="admin-item-form-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <div style="font-weight:700; font-size:0.95rem; color:#9a3412;" id="form-item-heading">➕ เพิ่มเมนูอาหารใหม่</div>
+              <button class="btn-sm" onclick="closeItemForm()">ปิดฟอร์ม ✕</button>
+            </div>
             <input type="hidden" id="edit-item-id" />
             <div class="row-2">
               <div class="form-group">
@@ -818,8 +871,9 @@
             </div>
             <div class="row-2">
               <div class="form-group">
-                <label class="form-label">หมวดหมู่</label>
-                <input type="text" id="item-cat" class="form-input" placeholder="เช่น เมนูย่าง, ส้มตำ/ยำ" value="เมนูย่าง" />
+                <label class="form-label">หมวดหมู่ (เลือกหรือพิมพ์ใหม่ได้)</label>
+                <input type="text" id="item-cat" list="cat-suggestions" class="form-input" placeholder="เลือกหรือพิมพ์หมวดหมู่" value="เมนูย่าง" />
+                <datalist id="cat-suggestions"></datalist>
               </div>
               <div class="form-group">
                 <label class="form-label">เลือกรูปอาหาร (ย่อขนาดอัตโนมัติ)</label>
@@ -846,7 +900,7 @@
             <div style="font-weight:700; color:#166534; font-size:1rem; margin-bottom:6px;">
               🚀 วิธีนำรูปและเมนูที่แก้ไปแสดงบน GitHub (ไม่ต้องตั้งหลังบ้าน)
             </div>
-            <p>1. กดอัพรูปสินค้าและแก้เมนูทั้งหมดใน <b>แท็บที่ 2 (เมนู & อัพรูป)</b> ให้เรียบร้อย</p>
+            <p>1. กดอัพรูปสินค้าและเพิ่ม/แก้เมนูทั้งหมดใน <b>แท็บที่ 2 (เมนู & อัพรูป)</b> ให้เรียบร้อย</p>
             <p>2. กดปุ่มสีเขียวด้านล่างเพื่อ <b>ดาวน์โหลดไฟล์เว็บอัปเดต (index.html)</b></p>
             <p>3. นำไฟล์ <b>index.html</b> ที่โหลดได้ไปอัปโหลดทับไฟล์เดิมใน GitHub ของคุณ ลูกค้าทุกคนจะเห็นข้อมูลใหม่ทั้งหมดทันทีครับ!</p>
             <button class="btn-export" onclick="exportStandaloneHTML()">📥 ดาวน์โหลดไฟล์ index.html (ฝังรูปและเมนูทั้งหมด)</button>
@@ -975,13 +1029,19 @@
 
     // 2. Categories & Menu Rendering
     function renderCategories() {
-      const cats = ['ทั้งหมด', ...new Set(storeData.menus.map(m => m.cat))];
+      const uniqueCats = [...new Set(storeData.menus.map(m => m.cat))];
+      const cats = ['ทั้งหมด', ...uniqueCats];
       const wrap = document.getElementById('category-tabs');
       wrap.innerHTML = cats.map(cat => `
         <button class="cat-btn ${cat === selectedCategory ? 'active' : ''}" onclick="selectCategory('${cat}')">
           ${cat}
         </button>
       `).join('');
+
+      const datalist = document.getElementById('cat-suggestions');
+      if (datalist) {
+        datalist.innerHTML = uniqueCats.map(cat => `<option value="${cat}">`).join('');
+      }
     }
 
     function selectCategory(cat) {
@@ -1107,13 +1167,25 @@
       return Number(c.baseFee) + Math.max(0, extraKm - 1) * Number(c.perKmFee);
     }
 
+    function isInAppBrowser() {
+      const ua = navigator.userAgent || '';
+      return /FBAN|FBAV|Messenger|Line/i.test(ua);
+    }
+
+    function openGoogleMapsDistance() {
+      const lat = storeData.config.lat;
+      const lng = storeData.config.lng;
+      const url = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+      window.open(url, '_blank');
+    }
+
     function getCustomerGPS() {
       const statusEl = document.getElementById('distance-status');
       if (!navigator.geolocation) {
-        statusEl.innerHTML = '⚠️ อุปกรณ์นี้ไม่รองรับ GPS กรุณาพิมพ์ระยะทาง (กม.) ในช่องด้านบนครับ';
+        statusEl.innerHTML = '⚠️ อุปกรณ์นี้ไม่รองรับ GPS กรุณากดปุ่ม <b>เปิด Google Maps</b> หรือพิมพ์ระยะทาง (กม.) ด้านบนครับ';
         return;
       }
-      statusEl.innerHTML = '⏳ กำลังดึงพิกัดตำแหน่ง... (หากเปิดบนคอมให้กด "อนุญาต" ที่มุมซ้ายบน)';
+      statusEl.innerHTML = '⏳ กำลังดึงพิกัดตำแหน่ง...';
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           customerCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
@@ -1127,10 +1199,16 @@
           document.getElementById('manual-km-input').value = customerDistanceKm;
           renderCartModal();
         },
-        () => {
-          statusEl.innerHTML = '⚠️ ไม่สามารถดึงพิกัดอัตโนมัติได้ — <b>กรุณาพิมพ์ตัวเลขระยะทาง (กม.) ในช่องด้านบนแทนครับ</b>';
+        (err) => {
+          if (isInAppBrowser()) {
+            statusEl.innerHTML = '⚠️ <b>แอป Messenger / LINE บล็อกระบบ GPS</b> — กรุณากดปุ่ม <b>จุด 3 จุด (⋮) มุมขวาบน เลือก "เปิดใน Chrome / Safari"</b> หรือกดปุ่ม <b>🗺️ เปิด Google Maps</b> ด้านบนเพื่อดูระยะทางแล้วกรอกตัวเลขครับ';
+          } else if (err && err.code === 1) {
+            statusEl.innerHTML = '⚠️ <b>เบราว์เซอร์ถูกปิดสิทธิ์ตำแหน่ง</b> — กรุณากด "อนุญาตตำแหน่ง" ที่แถบด้านบน หรือพิมพ์ระยะทาง (กม.) ในช่องด้านบนครับ';
+          } else {
+            statusEl.innerHTML = '⚠️ <b>ดึงพิกัดไม่สำเร็จ</b> — กรุณากดปุ่ม <b>🗺️ เปิด Google Maps</b> เพื่อดูระยะทาง หรือพิมพ์ตัวเลข (กม.) ในช่องด้านบนแทนครับ';
+          }
         },
-        { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
       );
     }
 
@@ -1312,7 +1390,7 @@
       }
     }
 
-    // 7. Admin Settings Functions
+    // 7. Admin Settings & Menu Management Functions
     function openAdminAuth() {
       const pin = prompt('กรุณาใส่รหัสผ่านร้านค้า:');
       if (pin === null) return;
@@ -1365,8 +1443,8 @@
           document.getElementById('cfg-lng').value = pos.coords.longitude.toFixed(6);
           alert('✅ ดึงพิกัดปัจจุบันเรียบร้อย! อย่าลืมกดปุ่ม "บันทึกการตั้งค่าร้าน" ด้านล่างนะครับ');
         },
-        () => alert('⚠️ ดึงพิกัดไม่สำเร็จ กรุณากดอนุญาตตำแหน่งบนเบราว์เซอร์ หรือคัดลอกตัวเลขจาก Google Maps มาวาง'),
-        { enableHighAccuracy: false, timeout: 8000 }
+        () => alert('⚠️ ดึงพิกัดไม่สำเร็จ (หากเปิดใน Messenger/LINE ให้เปิดใน Chrome/Safari ก่อน) หรือคัดลอกตัวเลขจาก Google Maps มาวาง'),
+        { enableHighAccuracy: false, timeout: 10000 }
       );
     }
 
@@ -1421,6 +1499,18 @@
       });
     }
 
+    function openAddMenuForm() {
+      resetItemForm();
+      const card = document.getElementById('admin-item-form-card');
+      card.classList.add('open');
+      document.getElementById('item-name').focus();
+    }
+
+    function closeItemForm() {
+      resetItemForm();
+      document.getElementById('admin-item-form-card').classList.remove('open');
+    }
+
     async function saveMenuItem() {
       const editId = document.getElementById('edit-item-id').value;
       const name = document.getElementById('item-name').value.trim();
@@ -1462,7 +1552,7 @@
       }
 
       persistLocal();
-      resetItemForm();
+      closeItemForm();
       renderCategories();
       renderMenu();
       renderAdminMenuList();
@@ -1472,6 +1562,7 @@
     function editMenuItem(id) {
       const item = storeData.menus.find(m => m.id == id);
       if (!item) return;
+      document.getElementById('admin-item-form-card').classList.add('open');
       document.getElementById('form-item-heading').textContent = `✏️ แก้ไขเมนู: ${item.name}`;
       document.getElementById('edit-item-id').value = item.id;
       document.getElementById('item-name').value = item.name;
@@ -1515,6 +1606,8 @@
     function renderAdminMenuList() {
       const q = document.getElementById('admin-search-menu').value.trim().toLowerCase();
       const list = storeData.menus.filter(m => m.name.toLowerCase().includes(q));
+      document.getElementById('admin-total-menu-label').textContent = `รายการอาหารทั้งหมด (${storeData.menus.length} รายการ)`;
+
       const wrap = document.getElementById('admin-menu-list');
       wrap.innerHTML = list.map(m => `
         <div class="admin-menu-item">
@@ -1544,6 +1637,7 @@
       clone.querySelector('#category-tabs').innerHTML = '';
       clone.querySelector('#cart-items-list').innerHTML = '';
       clone.querySelector('#admin-menu-list').innerHTML = '';
+      clone.querySelector('#admin-item-form-card').classList.remove('open');
       clone.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
       clone.querySelector('#store-data-json').textContent = JSON.stringify(storeData);
 
