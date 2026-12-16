@@ -530,7 +530,7 @@
 
         <div class="action-grid">
           <button class="btn-copy" onclick="copyOrderText()">📋 คัดลอกรายการสั่งซื้อ</button>
-          <button class="btn-line" onclick="sendOrderLine()">💬 ส่งออเดอร์เข้า LINE</button>
+          <button class="btn-line" onclick="sendOrderLine()">💬 ส่งออเดอร์เข้า LINE ร้าน</button>
         </div>
       </div>
     </div>
@@ -562,13 +562,17 @@
           </div>
           <div class="row-2">
             <div class="form-group">
+              <label class="form-label">LINE OA ID รับออเดอร์ (มี @)</label>
+              <input type="text" id="cfg-line-oa" class="form-input" placeholder="เช่น @603atvqb" />
+            </div>
+            <div class="form-group">
               <label class="form-label">เบอร์โทรร้าน / พร้อมเพย์</label>
               <input type="text" id="cfg-shop-phone" class="form-input" />
             </div>
-            <div class="form-group">
-              <label class="form-label">รหัสผ่านเข้าหน้าตั้งค่า (PIN)</label>
-              <input type="text" id="cfg-admin-pin" class="form-input" />
-            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">รหัสผ่านเข้าหน้าตั้งค่า (PIN)</label>
+            <input type="text" id="cfg-admin-pin" class="form-input" />
           </div>
 
           <div style="background:#f1f5f9; padding:12px; border-radius:12px; margin:10px 0;">
@@ -677,6 +681,7 @@
     "config": {
       "shopName": "ร้านดนัยคอหมูย่าง",
       "tagline": "ย่างเตาถ่านหอมกรุ่น น้ำจิ้มแจ่วรสเด็ด (พิกัดเดียวกับ Danaiหมูปิ้ง)",
+      "lineOaId": "@603atvqb",
       "phone": "089-000-0000",
       "adminPin": "1234",
       "lat": 13.8350,
@@ -700,7 +705,7 @@
       { "id": 12, "name": "ลาบหมูสับสูตรอีสาน", "price": 75, "cat": "ยำ/ลาบ/ส้มตำ", "desc": "รสจัดจ้าน หอมข้าวคั่วใหม่ทุกวัน", "emoji": "🥗", "img": "" },
       { "id": 13, "name": "ยำคอหมูย่างปลาร้าแซ่บ", "price": 95, "cat": "ยำ/ลาบ/ส้มตำ", "desc": "น้ำยำปลาร้าต้มสุกนัวๆ", "emoji": "🌶️", "img": "" },
       { "id": 14, "name": "ยำคอหมูย่างน้ำใส (ไม่ปลาร้า)", "price": 90, "cat": "ยำ/ลาบ/ส้มตำ", "desc": "เปรี้ยวหวานเผ็ดลงตัว มะนาวแท้", "emoji": "🌶️", "img": "" },
-      { "id": 15, "name": "ส้มตำไทยไข่เค็ม", "price": 60, "cat": "ยำ/ลาบ/ส้มตำ", "desc": "เส้นมะละกอกรอบ หวานเปรี้ยวกลมกล่อม", "emoji": " papaya", "img": "" },
+      { "id": 15, "name": "ส้มตำไทยไข่เค็ม", "price": 60, "cat": "ยำ/ลาบ/ส้มตำ", "desc": "เส้นมะละกอกรอบ หวานเปรี้ยวกลมกล่อม", "emoji": "🥗", "img": "" },
       { "id": 16, "name": "ส้มตำปูปลาร้า", "price": 50, "cat": "ยำ/ลาบ/ส้มตำ", "desc": "ปลาร้าต้มสุกสะอาด แซ่บนัว", "emoji": "🌶️", "img": "" },
       { "id": 17, "name": "ตำข้าวโพดไข่เค็ม", "price": 65, "cat": "ยำ/ลาบ/ส้มตำ", "desc": "ข้าวโพดหวานกรอบเข้ากับไข่เค็มมันๆ", "emoji": "🌽", "img": "" },
       { "id": 18, "name": "ตำแตงหมูยอ", "price": 60, "cat": "ยำ/ลาบ/ส้มตำ", "desc": "แตงกวากรอบๆ พร้อมหมูยออุบล", "emoji": "🥒", "img": "" },
@@ -725,18 +730,21 @@
   <script>
     const STORAGE_KEY = 'danai_kor_moo_yang_v1';
     let storeData = null;
-    let cart = {}; // { id: qty }
+    let cart = {};
     let selectedCategory = 'ทั้งหมด';
     let customerDistanceKm = null;
     let customerCoords = null;
 
-    // 1. Initialize Data (Check localStorage first, fallback to embedded JSON)
+    // 1. Initialize Data
     function initData() {
       const embedded = JSON.parse(document.getElementById('store-data-json').textContent);
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         try {
           storeData = JSON.parse(saved);
+          if (!storeData.config.lineOaId) {
+            storeData.config.lineOaId = embedded.config.lineOaId;
+          }
         } catch (e) {
           storeData = embedded;
         }
@@ -911,7 +919,7 @@
           document.getElementById('manual-km-input').value = customerDistanceKm;
           renderCartModal();
         },
-        (err) => {
+        () => {
           statusEl.innerHTML = '⚠️ ไม่สามารถดึงพิกัดได้ (กรุณากดอนุญาตตำแหน่ง หรือกรอกระยะทางเองในช่องด้านบน)';
         },
         { enableHighAccuracy: true, timeout: 10000 }
@@ -1028,8 +1036,15 @@
     function sendOrderLine() {
       const text = buildOrderSummaryText();
       if (!text) return;
-      const url = `https://line.me/R/msg/text/?${encodeURIComponent(text)}`;
-      window.open(url, '_blank');
+      let oaId = (storeData.config.lineOaId || '').trim().replace(/\s+/g, '');
+      if (oaId) {
+        if (!oaId.startsWith('@')) oaId = '@' + oaId;
+        const url = `https://line.me/R/oaMessage/${oaId}/?${encodeURIComponent(text)}`;
+        window.open(url, '_blank');
+      } else {
+        const url = `https://line.me/R/msg/text/?${encodeURIComponent(text)}`;
+        window.open(url, '_blank');
+      }
     }
 
     // 5. Admin / Store Settings Functions
@@ -1053,6 +1068,7 @@
       const c = storeData.config;
       document.getElementById('cfg-shop-name').value = c.shopName;
       document.getElementById('cfg-shop-tagline').value = c.tagline;
+      document.getElementById('cfg-line-oa').value = c.lineOaId || '';
       document.getElementById('cfg-shop-phone').value = c.phone;
       document.getElementById('cfg-admin-pin').value = c.adminPin;
       document.getElementById('cfg-lat').value = c.lat;
@@ -1079,9 +1095,13 @@
     }
 
     function saveStoreSettings() {
+      let rawOa = document.getElementById('cfg-line-oa').value.trim().replace(/\s+/g, '');
+      if (rawOa && !rawOa.startsWith('@')) rawOa = '@' + rawOa;
+
       storeData.config = {
         shopName: document.getElementById('cfg-shop-name').value.trim() || 'ร้านดนัยคอหมูย่าง',
         tagline: document.getElementById('cfg-shop-tagline').value.trim(),
+        lineOaId: rawOa,
         phone: document.getElementById('cfg-shop-phone').value.trim(),
         adminPin: document.getElementById('cfg-admin-pin').value.trim() || '1234',
         lat: Number(document.getElementById('cfg-lat').value) || 13.8350,
@@ -1095,7 +1115,6 @@
       alert('✅ บันทึกการตั้งค่าร้านเรียบร้อยแล้ว!');
     }
 
-    // Auto-compress image to Base64 so 30+ photos fit easily in a single HTML file
     function compressImageFile(file) {
       return new Promise((resolve) => {
         const reader = new FileReader();
@@ -1233,18 +1252,15 @@
       `).join('');
     }
 
-    // 6. Export Standalone HTML with All Embedded Photos & Config
+    // 6. Export Standalone HTML
     function exportStandaloneHTML() {
       const clone = document.documentElement.cloneNode(true);
-      // Clean dynamic DOM containers so the exported file loads cleanly
       clone.querySelector('#menu-grid').innerHTML = '';
       clone.querySelector('#category-tabs').innerHTML = '';
       clone.querySelector('#cart-items-list').innerHTML = '';
       clone.querySelector('#admin-menu-list').innerHTML = '';
       clone.querySelector('#floating-cart-bar').classList.remove('show');
       clone.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
-
-      // Inject current storeData (including Base64 images & shop config) into embedded script
       clone.querySelector('#store-data-json').textContent = JSON.stringify(storeData);
 
       const htmlContent = '<!DOCTYPE html>\n' + clone.outerHTML;
@@ -1263,7 +1279,6 @@
       location.reload();
     }
 
-    // Start app
     initData();
   </script>
 </body>
