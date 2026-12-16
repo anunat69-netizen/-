@@ -271,7 +271,7 @@
     }
     .modal-body { padding: 18px 20px; overflow-y: auto; flex: 1; }
 
-    /* Order Mode Switcher (Delivery vs Table Reservation) */
+    /* Order Mode Switcher */
     .mode-switch {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -873,7 +873,7 @@
       "accNo": "089-000-0000",
       "accName": "ร้านดนัยคอหมูย่าง",
       "paymentQrImg": "",
-      "adminPin": "1234",
+      "adminPin": "9515",
       "lat": 13.8350,
       "lng": 100.5730,
       "freeKm": 1,
@@ -922,7 +922,7 @@
     let storeData = null;
     let cart = {};
     let selectedCategory = 'ทั้งหมด';
-    let orderMode = 'delivery'; // 'delivery' or 'dinein'
+    let orderMode = 'delivery';
     let customerDistanceKm = null;
     let customerCoords = null;
 
@@ -944,7 +944,6 @@
         storeData = embedded;
       }
 
-      // Set today's date as default for table reservation
       const today = new Date().toISOString().split('T')[0];
       const dateInput = document.getElementById('res-date');
       dateInput.value = today;
@@ -1125,7 +1124,7 @@
           renderCartModal();
         },
         () => {
-          statusEl.innerHTML = '⚠️ ไม่สามารถดึงพิกัดอัตโนมัติได้ (คอมตั้งโต๊ะมักไม่มี GPS) — <b>กรุณาพิมพ์ตัวเลขระยะทาง (กม.) ในช่องด้านบนแทนครับ</b>';
+          statusEl.innerHTML = '⚠️ ไม่สามารถดึงพิกัดอัตโนมัติได้ — <b>กรุณาพิมพ์ตัวเลขระยะทาง (กม.) ในช่องด้านบนแทนครับ</b>';
         },
         { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
       );
@@ -1309,9 +1308,9 @@
       }
     }
 
-    // 7. Admin Settings Functions
+    // 7. Admin Settings Functions (No default PIN hint shown)
     function openAdminAuth() {
-      const pin = prompt(`กรุณาใส่รหัสผ่านร้านค้า (ค่าเริ่มต้นคือ ${storeData.config.adminPin}):`);
+      const pin = prompt('กรุณาใส่รหัสผ่านร้านค้า:');
       if (pin === null) return;
       if (pin !== String(storeData.config.adminPin)) {
         alert('❌ รหัสผ่านไม่ถูกต้องครับ');
@@ -1385,7 +1384,7 @@
         accNo: document.getElementById('cfg-acc-no').value.trim(),
         accName: document.getElementById('cfg-acc-name').value.trim(),
         paymentQrImg: qrData,
-        adminPin: document.getElementById('cfg-admin-pin').value.trim() || '1234',
+        adminPin: document.getElementById('cfg-admin-pin').value.trim() || '9515',
         lat: Number(document.getElementById('cfg-lat').value) || 13.8350,
         lng: Number(document.getElementById('cfg-lng').value) || 100.5730,
         freeKm: Number(document.getElementById('cfg-free-km').value) || 1,
