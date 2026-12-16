@@ -521,7 +521,7 @@
     <div class="header-inner">
       <div>
         <div class="shop-title" id="display-shop-name">ร้านดนัยคอหมูย่าง</div>
-        <div class="shop-sub" id="display-shop-tagline">ย่างเตาถ่านหอมกรุ่น น้ำจิ้มแจ่วรสเด็ด (พิกัดเดียวกับ Danaiหมูปิ้ง)</div>
+        <div class="shop-sub" id="display-shop-tagline">ย่างเตาถ่านหอมกรุ่น น้ำจิ้มแจ่วรสเด็ด</div>
         <div class="promo-pill" id="display-promo-badge">🛵 ส่งฟรี 1 กม. แรก • 🍽️ รับจองโต๊ะล่วงหน้า</div>
       </div>
       <button class="btn-settings" onclick="openAdminAuth()">⚙️ ตั้งค่าร้าน</button>
@@ -759,7 +759,7 @@
 
           <!-- GPS Settings -->
           <div style="background:#f1f5f9; padding:12px; border-radius:12px; margin:10px 0;">
-            <div style="font-weight:600; font-size:0.9rem; margin-bottom:6px;">📍 พิกัดที่ตั้งร้าน (เดียวกับ Danaiหมูปิ้ง)</div>
+            <div style="font-weight:600; font-size:0.9rem; margin-bottom:6px;">📍 พิกัดที่ตั้งร้าน</div>
             <button class="btn-gps" onclick="captureShopGPS()" style="margin-bottom:8px;">
               📡 ดึงพิกัดปัจจุบันตั้งเป็นพิกัดร้าน
             </button>
@@ -867,7 +867,7 @@
   {
     "config": {
       "shopName": "ร้านดนัยคอหมูย่าง",
-      "tagline": "ย่างเตาถ่านหอมกรุ่น น้ำจิ้มแจ่วรสเด็ด (พิกัดเดียวกับ Danaiหมูปิ้ง)",
+      "tagline": "ย่างเตาถ่านหอมกรุ่น น้ำจิ้มแจ่วรสเด็ด",
       "lineOaId": "@603atvqb",
       "bankName": "พร้อมเพย์",
       "accNo": "089-000-0000",
@@ -883,7 +883,7 @@
     "menus": [
       { "id": 1, "name": "คอหมูย่างเตาถ่าน (ชุดเล็ก)", "price": 80, "cat": "เมนูย่าง", "desc": "คอหมูแท้มันแทรกกำลังดี พร้อมน้ำจิ้มแจ่ว", "emoji": "🥩", "img": "" },
       { "id": 2, "name": "คอหมูย่างเตาถ่าน (ชุดใหญ่)", "price": 150, "cat": "เมนูย่าง", "desc": "จุใจสำหรับทาน 2-3 ท่าน แถมผักสด", "emoji": "🥩", "img": "" },
-      { "id": 3, "name": "หมูปิ้งนมสดสูตรดนัย (ไม้ละ)", "price": 10, "cat": "เมนูย่าง", "desc": "หมูนุ่มชุ่มฉ่ำสูตรต้นตำรับ Danaiหมูปิ้ง", "emoji": "🍢", "img": "" },
+      { "id": 3, "name": "หมูปิ้งนมสดสูตรดนัย (ไม้ละ)", "price": 10, "cat": "เมนูย่าง", "desc": "หมูนุ่มชุ่มฉ่ำสูตรต้นตำรับทางร้าน", "emoji": "🍢", "img": "" },
       { "id": 4, "name": "ชุดหมูปิ้ง 10 ไม้ + ข้าวเหนียว 2 ห่อ", "price": 115, "cat": "เมนูย่าง", "desc": "ชุดอิ่มคุ้มพร้อมทาน", "emoji": "🍢", "img": "" },
       { "id": 5, "name": "เสือร้องไห้ย่างจิ้มแจ่ว", "price": 120, "cat": "เมนูย่าง", "desc": "เนื้อติดมันย่างหอมๆ น้ำจิ้มขม/ไม่ขมเลือกได้", "emoji": "🔥", "img": "" },
       { "id": 6, "name": "สามชั้นย่างน้ำปลา", "price": 90, "cat": "เมนูย่าง", "desc": "หมูสามชั้นหมักน้ำปลาแท้ หนังกรอบเนื้อนุ่ม", "emoji": "🥓", "img": "" },
@@ -942,6 +942,10 @@
         }
       } else {
         storeData = embedded;
+      }
+
+      if (storeData.config.tagline) {
+        storeData.config.tagline = storeData.config.tagline.replace(/\s*\(พิกัดเดียวกับ\s*Danaiหมูปิ้ง\)/g, '').trim();
       }
 
       const today = new Date().toISOString().split('T')[0];
@@ -1308,7 +1312,7 @@
       }
     }
 
-    // 7. Admin Settings Functions (No default PIN hint shown)
+    // 7. Admin Settings Functions
     function openAdminAuth() {
       const pin = prompt('กรุณาใส่รหัสผ่านร้านค้า:');
       if (pin === null) return;
