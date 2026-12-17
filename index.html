@@ -216,6 +216,39 @@
     .btn-export { width: 100%; background: #16a34a; color: #fff; border: none; padding: 13px; border-radius: 12px; font-size: 0.95rem; font-weight: 600; cursor: pointer; margin-top: 10px; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .hint { font-size: 0.78rem; color: #64748b; margin-top: 4px; }
+    .btn-primary-full:disabled { opacity: 0.65; cursor: wait; }
+
+    /* Out of stock (สินค้าหมด) */
+    .food-card.sold-out { opacity: 0.88; }
+    .food-card.sold-out .food-img-wrap img,
+    .food-card.sold-out .food-emoji { filter: grayscale(75%); opacity: 0.5; }
+    .food-card.sold-out .food-price { color: var(--muted); }
+    .sold-out-badge {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      background: rgba(220, 38, 38, 0.92); color: #fff; font-size: 0.82rem; font-weight: 700;
+      padding: 4px 12px; border-radius: 999px; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,0.28);
+      z-index: 2;
+    }
+    .btn-sold-out {
+      background: #e2e8f0; color: #64748b; border: none; padding: 6px 12px;
+      border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: not-allowed; white-space: nowrap;
+    }
+    .admin-menu-item.sold-out { background: #fef2f2; border-color: #fecaca; }
+    .admin-menu-item.sold-out .admin-thumb img,
+    .admin-menu-item.sold-out .admin-thumb { opacity: 0.5; filter: grayscale(65%); }
+    .admin-sold-badge {
+      display: inline-block; background: #dc2626; color: #fff; font-size: 0.68rem;
+      font-weight: 600; padding: 1px 6px; border-radius: 999px; margin-left: 5px; vertical-align: middle;
+    }
+    .btn-sm.stock-on { background: #f0fdf4; border-color: #86efac; color: #166534; font-weight: 600; }
+    .btn-sm.stock-off { background: #dc2626; border-color: #dc2626; color: #fff; font-weight: 600; }
+    .stock-filter-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
+    .stock-filter-btn {
+      padding: 5px 10px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff;
+      color: #334155; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+    }
+    .stock-filter-btn.active { background: #1e293b; color: #fff; border-color: #1e293b; }
+    .stock-filter-btn.reset-all { margin-left: auto; background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
   </style>
 </head>
 <body>
@@ -409,11 +442,11 @@
             </div>
             <div class="row-2">
               <div class="form-group" style="margin-bottom:0;"><label class="form-label">ชื่อบัญชีรับเงิน</label><input type="text" id="cfg-acc-name" class="form-input" placeholder="นายดนัย ..." /></div>
-              <div class="form-group" style="margin-bottom:0;"><label class="form-label">อัพรูป QR ของร้านเอง (ถ้ามี)</label><input type="file" id="cfg-qr-file" accept="image/*" class="form-input" style="padding:5px;" /></div>
+              <div class="form-group" style="margin-bottom:0;"><label class="form-label">อัพรูป QR ของร้านเอง (ถ้ามี)</label><input type="file" id="cfg-qr-file" accept="image/*,.heic,.heif" class="form-input" style="padding:5px;" /></div>
             </div>
             <div class="hint" style="color:#1e40af;">* หากไม่อัพรูป QR ระบบจะสร้าง QR พร้อมเพย์จากเบอร์พร้อมเพย์ให้อัตโนมัติตามยอดสั่งซื้อ</div>
           </div>
-          <button class="btn-primary-full" onclick="saveStoreSettings()">💾 บันทึกการตั้งค่าร้าน</button>
+          <button id="btn-save-settings" class="btn-primary-full" onclick="saveStoreSettings()">💾 บันทึกการตั้งค่าร้าน</button>
         </div>
 
         <div class="admin-panel" id="admin-panel-1">
@@ -497,15 +530,27 @@
                 <input type="text" id="item-cat" list="cat-suggestions" class="form-input" placeholder="เลือกหรือพิมพ์หมวดหมู่" />
                 <datalist id="cat-suggestions"></datalist>
               </div>
-              <div class="form-group"><label class="form-label">เลือกรูปภาพ (ย่อขนาดอัตโนมัติ)</label><input type="file" id="item-image-file" accept="image/*" class="form-input" style="padding:6px;" /></div>
+              <div class="form-group"><label class="form-label">เลือกรูปภาพ (ย่อขนาดอัตโนมัติ)</label><input type="file" id="item-image-file" accept="image/*,.heic,.heif" class="form-input" style="padding:6px;" /></div>
             </div>
             <div class="form-group"><label class="form-label">รายละเอียดสั้นๆ</label><input type="text" id="item-desc" class="form-input" placeholder="เช่น รุ่นที่ใช้ได้ / จุดเด่นสินค้า" /></div>
+            <div class="form-group" style="margin-bottom:10px;">
+              <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.86rem; font-weight:600; color:#b91c1c;">
+                <input type="checkbox" id="item-sold-out" style="width:18px; height:18px; accent-color:#dc2626;" />
+                ⛔ สินค้าหมดชั่วคราว (ลูกค้าจะกดสั่งรายการนี้ไม่ได้)
+              </label>
+            </div>
             <div style="display:flex; gap:8px;">
-              <button class="btn-primary-full" onclick="saveMenuItem()" style="margin-top:0;">💾 บันทึกรายการนี้</button>
+              <button id="btn-save-item" class="btn-primary-full" onclick="saveMenuItem()" style="margin-top:0;">💾 บันทึกรายการนี้</button>
               <button class="btn-sm" onclick="resetItemForm()" style="padding:0 14px;">ล้างช่อง</button>
             </div>
           </div>
           <input type="text" id="admin-search-menu" class="search-box" placeholder="🔍 ค้นหารายการเพื่อแก้ไขหรืออัพรูป..." oninput="renderAdminMenuList()" style="margin-bottom:10px;" />
+          <div class="stock-filter-bar">
+            <button type="button" class="stock-filter-btn active" data-filter="all" onclick="setAdminStockFilter('all')">ทั้งหมด</button>
+            <button type="button" class="stock-filter-btn" data-filter="available" onclick="setAdminStockFilter('available')">✅ มีขาย</button>
+            <button type="button" class="stock-filter-btn" data-filter="soldout" onclick="setAdminStockFilter('soldout')">⛔ สินค้าหมด</button>
+            <button type="button" class="stock-filter-btn reset-all" id="btn-reset-all-stock" style="display:none;" onclick="resetAllSoldOut()">🔄 เปิดขายทั้งหมด</button>
+          </div>
           <div id="admin-menu-list"></div>
         </div>
 
@@ -591,7 +636,18 @@
   </script>
 
   <script>
-    const STORAGE_KEY = 'danai_kor_moo_yang_v3'; // หากใช้หลายร้านใน GitHub เดียวกัน ให้เปลี่ยนชื่อไม่ให้ซ้ำ
+    // แยกพื้นที่เก็บข้อมูลอัตโนมัติตามชื่อโฟลเดอร์ ป้องกันข้อมูลข้ามร้านชนกันบน GitHub บัญชีเดียว
+    const STORAGE_KEY = 'shop_data_' + location.pathname.replace(/index\.html$/i, '');
+
+    function escHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     const DEFAULT_THEME = {
       primary: '#ea580c', priceColor: '#ea580c', accent: '#fbbf24',
       headerBg: '#1c1917', headerText: '#d6d3d1',
@@ -624,7 +680,42 @@
       payModalTitle: '💳 ชำระเงินค่าอาหาร / มัดจำจองโต๊ะ',
       defaultEmoji: '🍖', defaultTime: '18:00'
     };
-    const ORIGINAL_MENUS = JSON.parse(document.getElementById('store-data-json').textContent).menus;
+
+    // ฝังเมนูต้นฉบับแยกไว้ในโค้ด เพื่อให้สลับกลับมาเป็นร้านดนัยคอหมูย่างได้เสมอแม้หลัง Export เป็นเทมเพลตอื่นไปแล้ว
+    const ORIGINAL_MENUS = [
+      { id: 1, name: 'คอหมูย่างเตาถ่าน (ชุดเล็ก)', price: 80, cat: 'เมนูย่าง', desc: 'คอหมูแท้มันแทรกกำลังดี พร้อมน้ำจิ้มแจ่ว', emoji: '🥩', img: '' },
+      { id: 2, name: 'คอหมูย่างเตาถ่าน (ชุดใหญ่)', price: 150, cat: 'เมนูย่าง', desc: 'จุใจสำหรับทาน 2-3 ท่าน แถมผักสด', emoji: '🥩', img: '' },
+      { id: 3, name: 'หมูปิ้งนมสดสูตรดนัย (ไม้ละ)', price: 10, cat: 'เมนูย่าง', desc: 'หมูนุ่มชุ่มฉ่ำสูตรต้นตำรับทางร้าน', emoji: '🍢', img: '' },
+      { id: 4, name: 'ชุดหมูปิ้ง 10 ไม้ + ข้าวเหนียว 2 ห่อ', price: 115, cat: 'เมนูย่าง', desc: 'ชุดอิ่มคุ้มพร้อมทาน', emoji: '🍢', img: '' },
+      { id: 5, name: 'เสือร้องไห้ย่างจิ้มแจ่ว', price: 120, cat: 'เมนูย่าง', desc: 'เนื้อติดมันย่างหอมๆ น้ำจิ้มขม/ไม่ขมเลือกได้', emoji: '🔥', img: '' },
+      { id: 6, name: 'สามชั้นย่างน้ำปลา', price: 90, cat: 'เมนูย่าง', desc: 'หมูสามชั้นหมักน้ำปลาแท้ หนังกรอบเนื้อนุ่ม', emoji: '🥓', img: '' },
+      { id: 7, name: 'ไส้อ่อนย่างกระเทียมพริกไทย', price: 85, cat: 'เมนูย่าง', desc: 'ล้างสะอาดไร้กลิ่น ย่างเกรียมกำลังดี', emoji: '🍖', img: '' },
+      { id: 8, name: 'ตับหวานย่างเตาถ่าน', price: 70, cat: 'เมนูย่าง', desc: 'ตับหมูสดย่างสุกกำลังดีไม่แข็ง', emoji: '🍖', img: '' },
+      { id: 9, name: 'ซี่โครงหมูย่างน้ำผึ้ง', price: 110, cat: 'เมนูย่าง', desc: 'หมักซอสสูตรพิเศษ หอมหวานกลมกล่อม', emoji: '🍖', img: '' },
+      { id: 10, name: 'ปีกไก่ย่างขมิ้น (3 ไม้)', price: 60, cat: 'เมนูย่าง', desc: 'ไก่ย่างสมุนไพรหอมเครื่องเทศ', emoji: '🍗', img: '' },
+      { id: 11, name: 'น้ำตกคอหมูย่าง', price: 85, cat: 'ยำ/ลาบ/ส้มตำ', desc: 'คอหมูย่างคลุกข้าวคั่วพริกป่นหอมๆ', emoji: '🥗', img: '' },
+      { id: 12, name: 'ลาบหมูสับสูตรอีสาน', price: 75, cat: 'ยำ/ลาบ/ส้มตำ', desc: 'รสจัดจ้าน หอมข้าวคั่วใหม่ทุกวัน', emoji: '🥗', img: '' },
+      { id: 13, name: 'ยำคอหมูย่างปลาร้าแซ่บ', price: 95, cat: 'ยำ/ลาบ/ส้มตำ', desc: 'น้ำยำปลาร้าต้มสุกนัวๆ', emoji: '🌶️', img: '' },
+      { id: 14, name: 'ยำคอหมูย่างน้ำใส (ไม่ปลาร้า)', price: 90, cat: 'ยำ/ลาบ/ส้มตำ', desc: 'เปรี้ยวหวานเผ็ดลงตัว มะนาวแท้', emoji: '🌶️', img: '' },
+      { id: 15, name: 'ส้มตำไทยไข่เค็ม', price: 60, cat: 'ยำ/ลาบ/ส้มตำ', desc: 'เส้นมะละกอกรอบ หวานเปรี้ยวกลมกล่อม', emoji: '🥗', img: '' },
+      { id: 16, name: 'ส้มตำปูปลาร้า', price: 50, cat: 'ยำ/ลาบ/ส้มตำ', desc: 'ปลาร้าต้มสุกสะอาด แซ่บนัว', emoji: '🌶️', img: '' },
+      { id: 17, name: 'ตำข้าวโพดไข่เค็ม', price: 65, cat: 'ยำ/ลาบ/ส้มตำ', desc: 'ข้าวโพดหวานกรอบเข้ากับไข่เค็มมันๆ', emoji: '🌽', img: '' },
+      { id: 18, name: 'ตำแตงหมูยอ', price: 60, cat: 'ยำ/ลาบ/ส้มตำ', desc: 'แตงกวากรอบๆ พร้อมหมูยออุบล', emoji: '🥒', img: '' },
+      { id: 19, name: 'ต้มแซ่บกระดูกอ่อน', price: 95, cat: 'ต้ม/แกง', desc: 'ซดร้อนๆ คล่องคอ กระดูกอ่อนเปื่อยนุ่ม', emoji: '🍲', img: '' },
+      { id: 20, name: 'ต้มแซ่บคอหมูย่าง', price: 95, cat: 'ต้ม/แกง', desc: 'น้ำซุปสมุนไพรหอมใบโหระพาและพริกแห้ง', emoji: '🍲', img: '' },
+      { id: 21, name: 'แกงอ่อมหมูใส่ผักชีลาว', price: 85, cat: 'ต้ม/แกง', desc: 'ผักแน่นๆ น้ำขลุกขลิกหอมกลิ่นอีสาน', emoji: '🍲', img: '' },
+      { id: 22, name: 'ข้าวหน้าคอหมูย่างจิ้มแจ่ว', price: 65, cat: 'จานเดียว', desc: 'ข้าวหอมมะลิร้อนๆ โปะคอหมูย่างเต็มจาน', emoji: '🍛', img: '' },
+      { id: 23, name: 'ข้าวกะเพราคอหมูย่าง', price: 70, cat: 'จานเดียว', desc: 'ผัดแห้งๆ หอมใบกะเพราแดง', emoji: '🍛', img: '' },
+      { id: 24, name: 'ข้าวเหนียวขาวนึ่งร้อน', price: 10, cat: 'ข้าว/เครื่องเคียง', desc: 'ข้าวเหนียวเขี้ยวงูนุ่มตลอดวัน', emoji: '🍚', img: '' },
+      { id: 25, name: 'ข้าวเหนียวดำ', price: 12, cat: 'ข้าว/เครื่องเคียง', desc: 'หอมมัน เคี้ยวหนึบ', emoji: '🍚', img: '' },
+      { id: 26, name: 'ข้าวสวยหอมมะลิ', price: 15, cat: 'ข้าว/เครื่องเคียง', desc: 'ข้าวหอมมะลิแท้ 100%', emoji: '🍚', img: '' },
+      { id: 27, name: 'ชุดผักสดพร้อมทาน', price: 15, cat: 'ข้าว/เครื่องเคียง', desc: 'กะหล่ำปลี แตงกวา โหระพา ล้างสะอาด', emoji: '🥬', img: '' },
+      { id: 28, name: 'น้ำจิ้มแจ่วเพิ่ม (ถ้วยใหญ่)', price: 15, cat: 'ข้าว/เครื่องเคียง', desc: 'สูตรเด็ดทางร้าน มะขามเปียกแท้', emoji: '🥣', img: '' },
+      { id: 29, name: 'น้ำเก๊กฮวยเย็นชื่นใจ', price: 20, cat: 'เครื่องดื่ม', desc: 'ต้มเองหวานน้อย แก้เผ็ดได้ดี', emoji: '🥤', img: '' },
+      { id: 30, name: 'น้ำกระเจี๊ยบพุทราจีน', price: 20, cat: 'เครื่องดื่ม', desc: 'เปรี้ยวอมหวาน สดชื่น', emoji: '🥤', img: '' },
+      { id: 31, name: 'น้ำอัดลม (กระป๋อง)', price: 20, cat: 'เครื่องดื่ม', desc: 'แช่เย็นเจี๊ยบ', emoji: '🥫', img: '' },
+      { id: 32, name: 'น้ำดื่มสะอาด (ขวด)', price: 10, cat: 'เครื่องดื่ม', desc: 'ขนาด 600 มล.', emoji: '💧', img: '' }
+    ];
 
     const SHOP_TEMPLATES = {
       kormooyang: {
@@ -928,10 +1019,10 @@
       const img = document.getElementById('pv-img'); img.style.background = t.imgBg; img.textContent = firstItem.emoji || '🛍️';
       document.getElementById('pv-name').style.color = t.text; document.getElementById('pv-name').textContent = firstItem.name;
       document.getElementById('pv-desc').style.color = t.muted; document.getElementById('pv-desc').textContent = firstItem.desc || '';
-      document.getElementById('pv-price').style.color = t.priceColor; document.getElementById('pv-price').textContent = `${firstItem.price} ฿`;
+      document.getElementById('pv-price').style.color = t.priceColor; document.getElementById('pv-price').textContent = `${Number(firstItem.price).toLocaleString()} ฿`;
       const btn = document.getElementById('pv-btn'); btn.style.background = t.primary; btn.style.color = primaryText;
       const ct = document.getElementById('pv-cart'); ct.style.background = t.cartBg; ct.style.color = t.cartText;
-      document.getElementById('pv-cart-price').style.color = cartAccent; document.getElementById('pv-cart-price').textContent = `${firstItem.price} ฿`;
+      document.getElementById('pv-cart-price').style.color = cartAccent; document.getElementById('pv-cart-price').textContent = `${Number(firstItem.price).toLocaleString()} ฿`;
     }
 
     function applyStoreLabels() {
@@ -960,7 +1051,7 @@
       const fillSel = (id, opts) => {
         const sel = document.getElementById(id); if (!sel) return;
         const arr = Array.isArray(opts) && opts.length ? opts : [];
-        sel.innerHTML = arr.map((o, i) => `<option value="${o}" ${i === 0 ? 'selected' : ''}>${o}</option>`).join('');
+        sel.innerHTML = arr.map((o, i) => `<option value="${escHtml(o)}" ${i === 0 ? 'selected' : ''}>${escHtml(o)}</option>`).join('');
       };
       fillSel('res-guests', L.secondOpt1);
       fillSel('res-zone', L.secondOpt2);
@@ -977,10 +1068,10 @@
             <div class="tpl-icon" style="background:${tpl.theme.imgBg};">${tpl.icon}</div>
             <div class="tpl-info">
               <div class="tpl-title-row">
-                <span class="tpl-name">${tpl.name}</span>
-                <span class="tpl-badge ${isCurrent ? 'active' : ''}">${isCurrent ? '✓ ใช้อยู่' : tpl.badge}</span>
+                <span class="tpl-name">${escHtml(tpl.name)}</span>
+                <span class="tpl-badge ${isCurrent ? 'active' : ''}">${isCurrent ? '✓ ใช้อยู่' : escHtml(tpl.badge)}</span>
               </div>
-              <div class="tpl-desc">${tpl.desc}</div>
+              <div class="tpl-desc">${escHtml(tpl.desc)}</div>
             </div>
           </div>
           <div class="tpl-bottom">
@@ -1045,10 +1136,10 @@
 
     function renderThemeControls() {
       document.getElementById('theme-presets').innerHTML = THEME_PRESETS.map((p, idx) =>
-        `<button type="button" class="preset-btn" onclick="applyThemePreset(${idx})"><span class="preset-dots"><span class="preset-dot" style="background:${p.t.headerBg}"></span><span class="preset-dot" style="background:${p.t.primary}"></span><span class="preset-dot" style="background:${p.t.bg}"></span></span><span>${p.name}</span></button>`
+        `<button type="button" class="preset-btn" onclick="applyThemePreset(${idx})"><span class="preset-dots"><span class="preset-dot" style="background:${p.t.headerBg}"></span><span class="preset-dot" style="background:${p.t.primary}"></span><span class="preset-dot" style="background:${p.t.bg}"></span></span><span>${escHtml(p.name)}</span></button>`
       ).join('');
       document.getElementById('color-picker-grid').innerHTML = THEME_FIELDS.map(([key, label]) =>
-        `<div class="color-item"><div class="color-meta"><div class="color-name">${label}</div><div class="color-hex" id="hex-${key}">-</div></div><input type="color" class="color-input" id="clr-${key}" oninput="onThemeColorInput('${key}', this.value)" /></div>`
+        `<div class="color-item"><div class="color-meta"><div class="color-name">${escHtml(label)}</div><div class="color-hex" id="hex-${key}">-</div></div><input type="color" class="color-input" id="clr-${key}" oninput="onThemeColorInput('${key}', this.value)" /></div>`
       ).join('');
       syncThemeInputs(storeData.config.theme);
     }
@@ -1135,11 +1226,15 @@
       const uniqueCats = [...new Set(storeData.menus.map(m => m.cat))];
       const cats = ['ทั้งหมด', ...uniqueCats];
       if (!cats.includes(selectedCategory)) selectedCategory = 'ทั้งหมด';
-      document.getElementById('category-tabs').innerHTML = cats.map(cat =>
-        `<button class="cat-btn ${cat === selectedCategory ? 'active' : ''}" onclick="selectCategory('${cat.replace(/'/g, "\\'")}')">${cat}</button>`
+      const wrap = document.getElementById('category-tabs');
+      wrap.innerHTML = cats.map((cat, idx) =>
+        `<button class="cat-btn ${cat === selectedCategory ? 'active' : ''}" data-cat-idx="${idx}">${escHtml(cat)}</button>`
       ).join('');
+      wrap.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => selectCategory(cats[Number(btn.dataset.catIdx)]));
+      });
       const datalist = document.getElementById('cat-suggestions');
-      if (datalist) datalist.innerHTML = uniqueCats.map(cat => `<option value="${cat}">`).join('');
+      if (datalist) datalist.innerHTML = uniqueCats.map(cat => `<option value="${escHtml(cat)}">`).join('');
     }
 
     function selectCategory(cat) { selectedCategory = cat; renderCategories(); renderMenu(); }
@@ -1153,16 +1248,27 @@
       );
       document.getElementById('menu-count-label').textContent = `แสดง ${filtered.length} รายการ (จากทั้งหมด ${storeData.menus.length} รายการ)`;
       document.getElementById('menu-grid').innerHTML = filtered.map(item => {
-        const qty = cart[item.id] || 0;
-        const imgHtml = item.img ? `<img src="${item.img}" alt="${item.name}" loading="lazy" />` : `<span class="food-emoji">${item.emoji || L.defaultEmoji || '🛍️'}</span>`;
-        const actionHtml = qty === 0
-          ? `<button class="btn-add" onclick="updateCart(${item.id}, 1)">+ เพิ่ม</button>`
-          : `<div class="qty-box"><button class="qty-btn" onclick="updateCart(${item.id}, -1)">-</button><span class="qty-num">${qty}</span><button class="qty-btn" onclick="updateCart(${item.id}, 1)">+</button></div>`;
-        return `<div class="food-card"><div class="food-img-wrap"><span class="food-cat-badge">${item.cat}</span>${imgHtml}</div><div class="food-body"><div><div class="food-name">${item.name}</div><div class="food-desc">${item.desc || ''}</div></div><div class="food-footer"><div class="food-price">${item.price.toLocaleString()} ฿</div>${actionHtml}</div></div></div>`;
+        const isSoldOut = Boolean(item.soldOut);
+        const qty = isSoldOut ? 0 : (cart[item.id] || 0);
+        const imgHtml = item.img ? `<img src="${escHtml(item.img)}" alt="${escHtml(item.name)}" loading="lazy" />` : `<span class="food-emoji">${escHtml(item.emoji || L.defaultEmoji || '🛍️')}</span>`;
+        const soldBadge = isSoldOut ? `<span class="sold-out-badge">สินค้าหมด</span>` : '';
+        const actionHtml = isSoldOut
+          ? `<button class="btn-sold-out" disabled>หมด</button>`
+          : (qty === 0
+              ? `<button class="btn-add" onclick="updateCart(${Number(item.id)}, 1)">+ เพิ่ม</button>`
+              : `<div class="qty-box"><button class="qty-btn" onclick="updateCart(${Number(item.id)}, -1)">-</button><span class="qty-num">${qty}</span><button class="qty-btn" onclick="updateCart(${Number(item.id)}, 1)">+</button></div>`);
+        return `<div class="food-card ${isSoldOut ? 'sold-out' : ''}"><div class="food-img-wrap"><span class="food-cat-badge">${escHtml(item.cat)}</span>${imgHtml}${soldBadge}</div><div class="food-body"><div><div class="food-name">${escHtml(item.name)}</div><div class="food-desc">${escHtml(item.desc || '')}</div></div><div class="food-footer"><div class="food-price">${Number(item.price).toLocaleString()} ฿</div>${actionHtml}</div></div></div>`;
       }).join('');
     }
 
     function updateCart(id, delta) {
+      if (delta > 0) {
+        const item = storeData.menus.find(m => m.id == id);
+        if (!item || item.soldOut) {
+          alert('ขออภัยครับ รายการนี้สินค้าหมดชั่วคราว');
+          return;
+        }
+      }
       const next = (cart[id] || 0) + delta;
       if (next <= 0) delete cart[id]; else cart[id] = next;
       renderMenu(); updateFloatingBar();
@@ -1173,7 +1279,7 @@
       let totalQty = 0, foodTotal = 0;
       Object.entries(cart).forEach(([id, qty]) => {
         const item = storeData.menus.find(m => m.id == id);
-        if (item) { totalQty += qty; foodTotal += item.price * qty; }
+        if (item && !item.soldOut) { totalQty += qty; foodTotal += item.price * qty; }
       });
       return { totalQty, foodTotal };
     }
@@ -1343,7 +1449,7 @@
         }
         const textOnly = raw.replace(urlMatch[0], '').trim();
         if (textOnly.length >= 3) { const byName = await searchPlaceByName(textOnly); if (byName) { setCustomerPin(byName.lat, byName.lng, true); return; } }
-        statusEl.innerHTML = `⚠️ ไม่สามารถเปิดลิงก์ย่อนี้ได้ — <b>กรุณาเลื่อนแผนที่ด้านบนแล้ว${L.deliveryTypeHint}โดยตรงได้เลยครับ</b>`;
+        statusEl.innerHTML = `⚠️ ไม่สามารถเปิดลิงก์ย่อนี้ได้ — <b>กรุณาเลื่อนแผนที่ด้านบนแล้ว${escHtml(L.deliveryTypeHint)}โดยตรงได้เลยครับ</b>`;
         return;
       }
       statusEl.innerHTML = '⏳ กำลังค้นหาตำแหน่งบนแผนที่...';
@@ -1351,7 +1457,7 @@
       if (found) {
         setCustomerPin(found.lat, found.lng, true);
         const addrInput = document.getElementById('cust-address'); if (!addrInput.value.trim()) addrInput.value = raw;
-      } else statusEl.innerHTML = `⚠️ ไม่พบชื่อสถานที่นี้ — <b>กรุณาเลื่อนแผนที่ด้านบนแล้ว${L.deliveryTypeHint}โดยตรงได้เลยครับ</b>`;
+      } else statusEl.innerHTML = `⚠️ ไม่พบชื่อสถานที่นี้ — <b>กรุณาเลื่อนแผนที่ด้านบนแล้ว${escHtml(L.deliveryTypeHint)}โดยตรงได้เลยครับ</b>`;
     }
 
     function isInAppBrowser() { return /FBAN|FBAV|Messenger|Line/i.test(navigator.userAgent || ''); }
@@ -1365,7 +1471,7 @@
         () => {
           statusEl.innerHTML = isInAppBrowser()
             ? '⚠️ <b>แอป Messenger / LINE บล็อกระบบ GPS</b> — กรุณาเลื่อนแผนที่ด้านบนแล้ว <b>แตะปักหมุดจุดส่ง</b> (หรือกด <b>📍 ปักหมุดตรงกลางจอ</b>) ครับ'
-            : `⚠️ ดึงพิกัดไม่สำเร็จ — กรุณาเลื่อนแผนที่ด้านบนแล้ว <b>${L.deliveryTypeHint}</b> ครับ`;
+            : `⚠️ ดึงพิกัดไม่สำเร็จ — กรุณาเลื่อนแผนที่ด้านบนแล้ว <b>${escHtml(L.deliveryTypeHint)}</b> ครับ`;
         },
         { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
       );
@@ -1376,23 +1482,24 @@
       const listEl = document.getElementById('cart-items-list');
       const entries = Object.entries(cart);
       listEl.innerHTML = entries.length === 0
-        ? `<div style="text-align:center; padding:14px; color:#64748b; background:#f8fafc; border-radius:10px;">${L.emptyCartMsg}</div>`
+        ? `<div style="text-align:center; padding:14px; color:#64748b; background:#f8fafc; border-radius:10px;">${escHtml(L.emptyCartMsg)}</div>`
         : entries.map(([id, qty]) => {
             const item = storeData.menus.find(m => m.id == id); if (!item) return '';
-            return `<div class="cart-item-row"><div style="flex:1;"><div style="font-weight:600; font-size:0.92rem;">${item.name}</div><div style="font-size:0.8rem; color:#64748b;">${item.price.toLocaleString()} ฿ x ${qty}</div></div><div class="qty-box"><button class="qty-btn" onclick="updateCart(${item.id}, -1)">-</button><span class="qty-num">${qty}</span><button class="qty-btn" onclick="updateCart(${item.id}, 1)">+</button></div><div style="font-weight:700; min-width:60px; text-align:right;">${(item.price * qty).toLocaleString()} ฿</div></div>`;
+            const soldTag = item.soldOut ? ' <span style="color:#dc2626; font-size:0.75rem; font-weight:600;">(สินค้าหมด - ไม่ถูกคิดยอด)</span>' : '';
+            return `<div class="cart-item-row" style="${item.soldOut ? 'opacity:0.6;' : ''}"><div style="flex:1;"><div style="font-weight:600; font-size:0.92rem;">${escHtml(item.name)}${soldTag}</div><div style="font-size:0.8rem; color:#64748b;">${Number(item.price).toLocaleString()} ฿ x ${qty}</div></div><div class="qty-box"><button class="qty-btn" onclick="updateCart(${Number(item.id)}, -1)">-</button><span class="qty-num">${qty}</span><button class="qty-btn" onclick="updateCart(${Number(item.id)}, 1)" ${item.soldOut ? 'disabled style="opacity:0.35;cursor:not-allowed;"' : ''}>+</button></div><div style="font-weight:700; min-width:60px; text-align:right;">${item.soldOut ? '0' : (item.price * qty).toLocaleString()} ฿</div></div>`;
           }).join('');
       const { foodTotal } = getCartTotals();
       const deliveryFee = calculateDeliveryFee(customerDistanceKm);
       const grandTotal = foodTotal + deliveryFee;
       const statusEl = document.getElementById('distance-status'), distLabelEl = document.getElementById('summary-dist-label');
       if (customerDistanceKm === null) {
-        statusEl.innerHTML = `👆 กรุณาวางลิงก์แผนที่ หรือ${L.deliveryTypeHint}ด้านบน (${L.freeShippingWord}ไม่เกิน ${storeData.config.freeKm} กม.)`;
+        statusEl.innerHTML = `👆 กรุณาวางลิงก์แผนที่ หรือ${escHtml(L.deliveryTypeHint)}ด้านบน (${escHtml(L.freeShippingWord)}ไม่เกิน ${storeData.config.freeKm} กม.)`;
         distLabelEl.textContent = 'รอปักหมุดจุดส่ง';
       } else if (customerDistanceKm <= Number(storeData.config.freeKm)) {
-        statusEl.innerHTML = `✅ ปักหมุดเรียบร้อย • ระยะทาง <b>${customerDistanceKm} กม.</b> (ไม่เกิน ${storeData.config.freeKm} กม.) — <b style="color:#16a34a;">${L.freeShippingWord}!</b>`;
+        statusEl.innerHTML = `✅ ปักหมุดเรียบร้อย • ระยะทาง <b>${customerDistanceKm} กม.</b> (ไม่เกิน ${storeData.config.freeKm} กม.) — <b style="color:#16a34a;">${escHtml(L.freeShippingWord)}!</b>`;
         distLabelEl.textContent = `${customerDistanceKm} กม. - ${L.freeShippingWord}`;
       } else {
-        statusEl.innerHTML = `🛵 ปักหมุดเรียบร้อย • ระยะทาง <b>${customerDistanceKm} กม.</b> (เกิน ${storeData.config.freeKm} กม.) — ${L.shippingWord} <b>${deliveryFee} บาท</b>`;
+        statusEl.innerHTML = `🛵 ปักหมุดเรียบร้อย • ระยะทาง <b>${customerDistanceKm} กม.</b> (เกิน ${storeData.config.freeKm} กม.) — ${escHtml(L.shippingWord)} <b>${deliveryFee} บาท</b>`;
         distLabelEl.textContent = `${customerDistanceKm} กม.`;
       }
       document.getElementById('summary-food').textContent = `${foodTotal.toLocaleString()} ฿`;
@@ -1447,7 +1554,7 @@
       if (totalQty > 0) {
         Object.entries(cart).forEach(([id, qty]) => {
           const item = storeData.menus.find(m => m.id == id);
-          if (item) lines.push(`• ${item.name} x${qty} = ${(item.price * qty).toLocaleString()} ฿`);
+          if (item && !item.soldOut) lines.push(`• ${item.name} x${qty} = ${(item.price * qty).toLocaleString()} ฿`);
         });
         lines.push(`--------------------`, `${L.itemTotalLabel}: ${foodTotal.toLocaleString()} ฿`);
         if (orderMode === 'delivery') {
@@ -1577,50 +1684,151 @@
       );
     }
 
-    async function saveStoreSettings() {
-      let rawOa = document.getElementById('cfg-line-oa').value.trim().replace(/\s+/g, '');
-      if (rawOa && !rawOa.startsWith('@')) rawOa = '@' + rawOa;
-      let qrData = storeData.config.paymentQrImg || '';
-      const qrFile = document.getElementById('cfg-qr-file');
-      if (qrFile.files && qrFile.files[0]) qrData = await compressImageFile(qrFile.files[0]);
-      storeData.config = {
-        ...storeData.config,
-        shopName: document.getElementById('cfg-shop-name').value.trim() || 'ร้านดนัยคอหมูย่าง',
-        tagline: document.getElementById('cfg-shop-tagline').value.trim(),
-        lineOaId: rawOa,
-        bankName: document.getElementById('cfg-bank-name').value.trim() || 'พร้อมเพย์',
-        accNo: document.getElementById('cfg-acc-no').value.trim(),
-        accName: document.getElementById('cfg-acc-name').value.trim(),
-        paymentQrImg: qrData,
-        adminPin: document.getElementById('cfg-admin-pin').value.trim() || '9515',
-        lat: Number(document.getElementById('cfg-lat').value) || 13.8350,
-        lng: Number(document.getElementById('cfg-lng').value) || 100.5730,
-        freeKm: Number(document.getElementById('cfg-free-km').value) || 1,
-        baseFee: Number(document.getElementById('cfg-base-fee').value) || 15,
-        perKmFee: Number(document.getElementById('cfg-per-km-fee').value) || 10,
-        configUpdatedAt: Date.now()
-      };
-      persistLocal(); applyStoreHeader(); applyTheme(storeData.config.theme);
-      if (customerCoords) setCustomerPin(customerCoords.lat, customerCoords.lng, false);
-      alert('✅ บันทึกการตั้งค่าร้านเรียบร้อย! ไปที่แท็บ "5. ขึ้น GitHub" เพื่อดาวน์โหลดไฟล์ไปอัปทับบนเว็บจริงครับ');
+    function isQuotaExceededError(err) {
+      return Boolean(err) && (
+        err.name === 'QuotaExceededError' ||
+        err.name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
+        err.code === 22 ||
+        err.code === 1014
+      );
     }
 
-    function compressImageFile(file) {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.createElement('canvas');
-            const scale = Math.min(1, 420 / img.width);
-            canvas.width = img.width * scale; canvas.height = img.height * scale;
-            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL('image/jpeg', 0.75));
-          };
-          img.src = e.target.result;
+    function getStorageUsageMB() {
+      const bytes = Object.keys(localStorage).reduce(
+        (sum, k) => sum + (k.length + (localStorage.getItem(k)?.length || 0)) * 2,
+        0
+      );
+      return (bytes / 1024 / 1024).toFixed(2);
+    }
+
+    function showSaveError(err, fallbackTitle = 'บันทึกไม่สำเร็จ') {
+      console.error(fallbackTitle, err);
+      if (isQuotaExceededError(err)) {
+        alert(
+          `❌ พื้นที่เก็บข้อมูลในเบราว์เซอร์เต็มแล้ว (ใช้ไปประมาณ ${getStorageUsageMB()} MB)\n` +
+          `แนะนำให้ลบรูปหรือรายการที่ไม่ใช้ออก หรือลดขนาดรูปลงครับ`
+        );
+      } else {
+        alert(`❌ ${fallbackTitle}: ${(err && err.message) || 'เกิดข้อผิดพลาดที่ไม่ทราบสาเหตุ'}`);
+      }
+    }
+
+    async function compressImageFile(file, maxSize = 420, quality = 0.72, maxChars = 55000) {
+      if (!file) throw new Error('ไม่พบไฟล์รูปภาพ');
+
+      const fileName = file.name || 'รูปภาพ';
+      const isHeic = /heic|heif/i.test(file.type || '') || /\.(heic|heif)$/i.test(fileName);
+
+      const decodeToCanvas = async (blob) => {
+        const objectUrl = URL.createObjectURL(blob);
+        try {
+          const img = await new Promise((resolve, reject) => {
+            const image = new Image();
+            image.onload = () => resolve(image);
+            image.onerror = () => reject(new Error(`ไม่สามารถอ่านไฟล์รูป "${fileName}" ได้`));
+            image.src = objectUrl;
+          });
+
+          const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+          const width = Math.max(1, Math.round(img.width * scale));
+          const height = Math.max(1, Math.round(img.height * scale));
+
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+
+          const ctx = canvas.getContext('2d');
+          if (!ctx) throw new Error('ไม่สามารถสร้าง Canvas เพื่อย่อรูปได้');
+
+          // ถมพื้นหลังขาว กัน PNG/WebP พื้นใสกลายเป็นสีดำตอนแปลงเป็น JPEG
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, width, height);
+          ctx.drawImage(img, 0, 0, width, height);
+
+          let dataUrl = canvas.toDataURL('image/jpeg', quality);
+          // ค่อยๆ ลด quality ลงเมื่อรูปยังใหญ่เกิน maxChars (กัน localStorage เต็มเร็ว)
+          let q = quality;
+          while (dataUrl.length > maxChars && q > 0.45) {
+            q = Number((q - 0.1).toFixed(2));
+            dataUrl = canvas.toDataURL('image/jpeg', q);
+          }
+          return dataUrl;
+        } finally {
+          URL.revokeObjectURL(objectUrl);
+        }
+      };
+
+      try {
+        // ลองอ่านตรงๆ ก่อน (Safari บน macOS/iOS บางเวอร์ชันอ่าน HEIC ได้เองทันที)
+        return await decodeToCanvas(file);
+      } catch (err) {
+        if (!isHeic) throw err;
+
+        // ถ้าเป็น HEIC และมีการโหลดไลบรารี heic2any ใน <head> ไว้ จะแปลงเป็น JPEG ให้อัตโนมัติ
+        const converter = typeof window.heic2any === 'function' ? window.heic2any : null;
+        if (!converter) {
+          throw new Error(
+            `เบราว์เซอร์นี้ยังไม่รองรับไฟล์ "${fileName}" (.HEIC/.HEIF) ` +
+            `กรุณาแปลงเป็น .JPG หรือเพิ่มสคริปต์ heic2any ใน <head>`
+          );
+        }
+        const converted = await converter({
+          blob: file,
+          toType: 'image/jpeg',
+          quality: 0.85
+        });
+        const jpegBlob = Array.isArray(converted) ? converted[0] : converted;
+        return await decodeToCanvas(jpegBlob);
+      }
+    }
+
+    async function saveStoreSettings() {
+      const btn = document.getElementById('btn-save-settings');
+      const originalText = btn ? btn.textContent : '';
+      const qrFile = document.getElementById('cfg-qr-file');
+      const prevConfig = storeData.config;
+
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ กำลังบันทึก...'; }
+      try {
+        let rawOa = document.getElementById('cfg-line-oa').value.trim().replace(/\s+/g, '');
+        if (rawOa && !rawOa.startsWith('@')) rawOa = '@' + rawOa;
+
+        let qrData = storeData.config.paymentQrImg || '';
+        if (qrFile.files && qrFile.files[0]) {
+          // ให้รูป QR คมชัดกว่าภาพสินค้าเล็กน้อย
+          qrData = await compressImageFile(qrFile.files[0], 500, 0.85, 140000);
+        }
+
+        storeData.config = {
+          ...storeData.config,
+          shopName: document.getElementById('cfg-shop-name').value.trim() || storeData.config.shopName || 'ร้านค้าออนไลน์',
+          tagline: document.getElementById('cfg-shop-tagline').value.trim(),
+          lineOaId: rawOa,
+          bankName: document.getElementById('cfg-bank-name').value.trim() || 'พร้อมเพย์',
+          accNo: document.getElementById('cfg-acc-no').value.trim(),
+          accName: document.getElementById('cfg-acc-name').value.trim(),
+          paymentQrImg: qrData,
+          adminPin: document.getElementById('cfg-admin-pin').value.trim() || '9515',
+          lat: Number(document.getElementById('cfg-lat').value) || 13.8350,
+          lng: Number(document.getElementById('cfg-lng').value) || 100.5730,
+          freeKm: Number(document.getElementById('cfg-free-km').value) || 1,
+          baseFee: Number(document.getElementById('cfg-base-fee').value) || 15,
+          perKmFee: Number(document.getElementById('cfg-per-km-fee').value) || 10,
+          configUpdatedAt: Date.now()
         };
-        reader.readAsDataURL(file);
-      });
+
+        persistLocal();
+        qrFile.value = '';
+        applyStoreHeader();
+        applyTheme(storeData.config.theme);
+        if (customerCoords) setCustomerPin(customerCoords.lat, customerCoords.lng, false);
+        alert('✅ บันทึกการตั้งค่าร้านเรียบร้อย! ไปที่แท็บ "5. ขึ้น GitHub" เพื่อดาวน์โหลดไฟล์ไปอัปทับบนเว็บจริงครับ');
+      } catch (err) {
+        storeData.config = prevConfig;
+        showSaveError(err, 'บันทึกการตั้งค่าร้านไม่สำเร็จ');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = originalText; }
+      }
     }
 
     function openAddMenuForm() {
@@ -1630,32 +1838,144 @@
       document.getElementById('admin-item-form-card').classList.add('open');
       document.getElementById('item-name').focus();
     }
-    function closeItemForm() { resetItemForm(); document.getElementById('admin-item-form-card').classList.remove('open'); }
+
+    function closeItemForm() {
+      resetItemForm();
+      document.getElementById('admin-item-form-card').classList.remove('open');
+    }
+
+    let adminStockFilter = 'all';
+
+    function setAdminStockFilter(filter) {
+      adminStockFilter = filter;
+      document.querySelectorAll('.stock-filter-btn[data-filter]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === filter);
+      });
+      renderAdminMenuList();
+    }
+
+    function toggleSoldOut(id) {
+      const item = storeData.menus.find(m => m.id == id);
+      if (!item) return;
+
+      const prevSoldOut = Boolean(item.soldOut);
+      const prevUpdatedAt = storeData.config.configUpdatedAt;
+      const hadCartQty = cart[id];
+
+      item.soldOut = !prevSoldOut;
+      if (item.soldOut && hadCartQty) delete cart[id];
+      storeData.config.configUpdatedAt = Date.now();
+
+      try {
+        persistLocal();
+      } catch (err) {
+        item.soldOut = prevSoldOut;
+        storeData.config.configUpdatedAt = prevUpdatedAt;
+        if (hadCartQty) cart[id] = hadCartQty;
+        showSaveError(err, 'บันทึกสถานะสินค้าไม่สำเร็จ');
+        return;
+      }
+
+      renderMenu();
+      renderAdminMenuList();
+      updateFloatingBar();
+      if (document.getElementById('cart-modal').classList.contains('open')) renderCartModal();
+    }
+
+    function resetAllSoldOut() {
+      const soldIds = storeData.menus.filter(m => m.soldOut).map(m => m.id);
+      if (soldIds.length === 0) return;
+      if (!confirm(`ต้องการเปลี่ยนสถานะสินค้าหมด ${soldIds.length} รายการ กลับมาเป็น "มีขาย" ทั้งหมดใช่ไหมครับ?`)) return;
+
+      const prevUpdatedAt = storeData.config.configUpdatedAt;
+      storeData.menus.forEach(m => { m.soldOut = false; });
+      storeData.config.configUpdatedAt = Date.now();
+
+      try {
+        persistLocal();
+      } catch (err) {
+        storeData.menus.forEach(m => { if (soldIds.includes(m.id)) m.soldOut = true; });
+        storeData.config.configUpdatedAt = prevUpdatedAt;
+        showSaveError(err, 'บันทึกสถานะสินค้าไม่สำเร็จ');
+        return;
+      }
+
+      renderMenu();
+      renderAdminMenuList();
+    }
 
     async function saveMenuItem() {
       const L = getLabels();
       const editId = document.getElementById('edit-item-id').value;
       const name = document.getElementById('item-name').value.trim();
-      const price = Number(document.getElementById('item-price').value);
+      const priceRaw = document.getElementById('item-price').value.trim();
+      const price = Number(priceRaw);
       const cat = document.getElementById('item-cat').value.trim() || 'ทั่วไป';
       const desc = document.getElementById('item-desc').value.trim();
+      const soldOut = Boolean(document.getElementById('item-sold-out').checked);
       const fileInput = document.getElementById('item-image-file');
-      if (!name || isNaN(price)) { alert('กรุณากรอกชื่อรายการและราคาให้ครบครับ'); return; }
-      let imgData = null; if (fileInput.files && fileInput.files[0]) imgData = await compressImageFile(fileInput.files[0]);
-      if (editId) {
-        const idx = storeData.menus.findIndex(m => m.id == editId);
-        if (idx !== -1) {
-          storeData.menus[idx].name = name; storeData.menus[idx].price = price;
-          storeData.menus[idx].cat = cat; storeData.menus[idx].desc = desc;
-          if (imgData) storeData.menus[idx].img = imgData;
-        }
-      } else {
-        const newId = storeData.menus.length > 0 ? Math.max(...storeData.menus.map(m => m.id)) + 1 : 1;
-        storeData.menus.unshift({ id: newId, name, price, cat, desc, emoji: L.defaultEmoji || '🛍️', img: imgData || '' });
+
+      if (!name || priceRaw === '' || isNaN(price) || price < 0) {
+        alert('กรุณากรอกชื่อรายการและราคาที่ถูกต้อง (0 ขึ้นไป) ให้ครบครับ');
+        return;
       }
-      storeData.config.configUpdatedAt = Date.now();
-      persistLocal(); closeItemForm(); renderCategories(); renderMenu(); renderAdminMenuList();
-      alert('✅ บันทึกรายการเรียบร้อย!');
+
+      const btn = document.getElementById('btn-save-item');
+      const originalText = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ กำลังจัดการรูปและบันทึก...'; }
+
+      const prevUpdatedAt = storeData.config.configUpdatedAt;
+      let editedIdx = -1, prevItem = null, wasAdded = false, prevCartQty = null;
+
+      try {
+        let imgData = null;
+        if (fileInput.files && fileInput.files[0]) {
+          imgData = await compressImageFile(fileInput.files[0]);
+        }
+
+        if (editId) {
+          editedIdx = storeData.menus.findIndex(m => m.id == editId);
+          if (editedIdx === -1) throw new Error('ไม่พบรายการที่ต้องการแก้ไข');
+          prevItem = { ...storeData.menus[editedIdx] };
+          prevCartQty = cart[editId];
+          storeData.menus[editedIdx].name = name;
+          storeData.menus[editedIdx].price = price;
+          storeData.menus[editedIdx].cat = cat;
+          storeData.menus[editedIdx].desc = desc;
+          storeData.menus[editedIdx].soldOut = soldOut;
+          if (imgData) storeData.menus[editedIdx].img = imgData;
+          if (soldOut && prevCartQty) delete cart[editId];
+        } else {
+          const newId = storeData.menus.length > 0 ? Math.max(...storeData.menus.map(m => m.id)) + 1 : 1;
+          storeData.menus.unshift({
+            id: newId, name, price, cat, desc,
+            emoji: L.defaultEmoji || '🛍️',
+            img: imgData || '',
+            soldOut
+          });
+          wasAdded = true;
+        }
+
+        storeData.config.configUpdatedAt = Date.now();
+        persistLocal();
+        closeItemForm();
+        renderCategories();
+        renderMenu();
+        renderAdminMenuList();
+        updateFloatingBar();
+        if (document.getElementById('cart-modal').classList.contains('open')) renderCartModal();
+        alert('✅ บันทึกรายการเรียบร้อย!');
+      } catch (err) {
+        if (editedIdx !== -1 && prevItem) {
+          storeData.menus[editedIdx] = prevItem;
+          if (prevCartQty) cart[editId] = prevCartQty;
+        }
+        if (wasAdded) storeData.menus.shift();
+        storeData.config.configUpdatedAt = prevUpdatedAt;
+        showSaveError(err, 'บันทึกรายการไม่สำเร็จ');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = originalText; }
+      }
     }
 
     function editMenuItem(id) {
@@ -1667,38 +1987,105 @@
       document.getElementById('item-price').value = item.price;
       document.getElementById('item-cat').value = item.cat;
       document.getElementById('item-desc').value = item.desc || '';
+      document.getElementById('item-sold-out').checked = Boolean(item.soldOut);
       document.getElementById('item-image-file').value = '';
       document.getElementById('admin-panel-3').scrollIntoView({ behavior: 'smooth' });
     }
 
     function resetItemForm() {
       document.getElementById('form-item-heading').textContent = '➕ เพิ่มรายการใหม่';
-      ['edit-item-id', 'item-name', 'item-price', 'item-desc', 'item-image-file'].forEach(id => document.getElementById(id).value = '');
+      ['edit-item-id', 'item-name', 'item-price', 'item-desc', 'item-image-file'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      const soldEl = document.getElementById('item-sold-out');
+      if (soldEl) soldEl.checked = false;
     }
 
     async function quickUploadPhoto(id, inputEl) {
       if (!inputEl.files || !inputEl.files[0]) return;
-      const imgData = await compressImageFile(inputEl.files[0]);
+      const label = inputEl.closest('label');
+      const textSpan = label ? label.querySelector('span') : null;
+      const originalLabel = textSpan ? textSpan.textContent : '';
       const item = storeData.menus.find(m => m.id == id);
-      if (item) { item.img = imgData; storeData.config.configUpdatedAt = Date.now(); persistLocal(); renderMenu(); renderAdminMenuList(); }
+      if (!item) { inputEl.value = ''; return; }
+
+      const prevImg = item.img;
+      const prevUpdatedAt = storeData.config.configUpdatedAt;
+      inputEl.disabled = true;
+      if (label) label.style.pointerEvents = 'none';
+      if (textSpan) textSpan.textContent = '⏳ กำลังอัพ...';
+
+      try {
+        const imgData = await compressImageFile(inputEl.files[0]);
+        item.img = imgData;
+        storeData.config.configUpdatedAt = Date.now();
+        persistLocal();
+        renderMenu();
+        renderAdminMenuList();
+      } catch (err) {
+        item.img = prevImg;
+        storeData.config.configUpdatedAt = prevUpdatedAt;
+        showSaveError(err, 'อัพรูปไม่สำเร็จ');
+      } finally {
+        inputEl.value = '';
+        inputEl.disabled = false;
+        if (label && document.body.contains(label)) label.style.pointerEvents = '';
+        if (textSpan && document.body.contains(textSpan)) textSpan.textContent = originalLabel;
+      }
     }
 
     function deleteMenuItem(id) {
       if (!confirm('ต้องการลบรายการนี้ใช่ไหมครับ?')) return;
+      const prevMenus = storeData.menus;
+      const hadCartQty = cart[id];
+      const prevUpdatedAt = storeData.config.configUpdatedAt;
+
       storeData.menus = storeData.menus.filter(m => m.id != id);
       delete cart[id];
       storeData.config.configUpdatedAt = Date.now();
-      persistLocal(); renderCategories(); renderMenu(); renderAdminMenuList(); updateFloatingBar();
+
+      try {
+        persistLocal();
+      } catch (err) {
+        storeData.menus = prevMenus;
+        if (hadCartQty) cart[id] = hadCartQty;
+        storeData.config.configUpdatedAt = prevUpdatedAt;
+        showSaveError(err, 'ลบรายการไม่สำเร็จ');
+        return;
+      }
+      renderCategories(); renderMenu(); renderAdminMenuList(); updateFloatingBar();
     }
 
     function renderAdminMenuList() {
       const L = getLabels();
       const q = document.getElementById('admin-search-menu').value.trim().toLowerCase();
-      const list = storeData.menus.filter(m => m.name.toLowerCase().includes(q));
-      document.getElementById('admin-total-menu-label').textContent = `รายการทั้งหมด (${storeData.menus.length} รายการ)`;
-      document.getElementById('admin-menu-list').innerHTML = list.map(m =>
-        `<div class="admin-menu-item"><div class="admin-thumb">${m.img ? `<img src="${m.img}" />` : (m.emoji || L.defaultEmoji || '🛍️')}</div><div style="flex:1; min-width:0;"><div style="font-weight:600; font-size:0.88rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${m.name}</div><div style="font-size:0.78rem; color:#64748b;">${m.cat} • ${m.price.toLocaleString()} ฿</div></div><div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;"><label class="btn-sm upload">📷 อัพรูป<input type="file" accept="image/*" style="display:none;" onchange="quickUploadPhoto(${m.id}, this)" /></label><button class="btn-sm" onclick="editMenuItem(${m.id})">แก้ไข</button><button class="btn-sm del" onclick="deleteMenuItem(${m.id})">ลบ</button></div></div>`
-      ).join('');
+      const soldCount = storeData.menus.filter(m => m.soldOut).length;
+
+      document.getElementById('admin-total-menu-label').textContent = soldCount > 0
+        ? `รายการทั้งหมด (${storeData.menus.length} รายการ • หมด ${soldCount})`
+        : `รายการทั้งหมด (${storeData.menus.length} รายการ)`;
+
+      const resetBtn = document.getElementById('btn-reset-all-stock');
+      if (resetBtn) resetBtn.style.display = soldCount > 0 ? 'inline-block' : 'none';
+
+      const list = storeData.menus.filter(m => {
+        const matchText = m.name.toLowerCase().includes(q);
+        if (!matchText) return false;
+        if (adminStockFilter === 'soldout') return Boolean(m.soldOut);
+        if (adminStockFilter === 'available') return !m.soldOut;
+        return true;
+      });
+
+      const listEl = document.getElementById('admin-menu-list');
+      if (list.length === 0) {
+        listEl.innerHTML = `<div style="text-align:center; padding:18px; color:#64748b; background:#f8fafc; border-radius:12px; border:1px dashed #cbd5e1; font-size:0.86rem;">ไม่พบรายการที่ตรงกับเงื่อนไข</div>`;
+        return;
+      }
+
+      listEl.innerHTML = list.map(m => {
+        const isSoldOut = Boolean(m.soldOut);
+        return `<div class="admin-menu-item ${isSoldOut ? 'sold-out' : ''}"><div class="admin-thumb">${m.img ? `<img src="${escHtml(m.img)}" />` : escHtml(m.emoji || L.defaultEmoji || '🛍️')}</div><div style="flex:1; min-width:0;"><div style="font-weight:600; font-size:0.88rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escHtml(m.name)}${isSoldOut ? '<span class="admin-sold-badge">หมด</span>' : ''}</div><div style="font-size:0.78rem; color:#64748b;">${escHtml(m.cat)} • ${Number(m.price).toLocaleString()} ฿</div></div><div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;"><button type="button" class="btn-sm ${isSoldOut ? 'stock-off' : 'stock-on'}" onclick="toggleSoldOut(${Number(m.id)})">${isSoldOut ? '⛔ หมด' : '✅ มีขาย'}</button><label class="btn-sm upload"><span>📷 อัพรูป</span><input type="file" accept="image/*,.heic,.heif" style="display:none;" onchange="quickUploadPhoto(${Number(m.id)}, this)" /></label><button class="btn-sm" onclick="editMenuItem(${Number(m.id)})">แก้ไข</button><button class="btn-sm del" onclick="deleteMenuItem(${Number(m.id)})">ลบ</button></div></div>`;
+      }).join('');
     }
 
     function exportStandaloneHTML() {
@@ -1706,7 +2093,11 @@
       if (isValidLatLng(latInput, lngInput)) { storeData.config.lat = latInput; storeData.config.lng = lngInput; }
       if (document.getElementById('clr-primary')) storeData.config.theme = readThemeInputs();
       storeData.config.configUpdatedAt = Date.now();
-      persistLocal();
+      try {
+        persistLocal();
+      } catch (err) {
+        showSaveError(err, 'บันทึกลงเครื่องก่อนส่งออกไม่สำเร็จ (กำลังสร้างไฟล์ดาวน์โหลดต่อ)');
+      }
       applyTheme(storeData.config.theme);
       const clone = document.documentElement.cloneNode(true);
       ['#menu-grid', '#category-tabs', '#cart-items-list', '#admin-menu-list', '#template-list', '#theme-presets', '#color-picker-grid'].forEach(sel => {
@@ -1714,9 +2105,21 @@
       });
       clone.querySelector('#admin-item-form-card').classList.remove('open');
       clone.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
+      clone.querySelectorAll('.stock-filter-btn[data-filter]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === 'all');
+      });
+      const resetStockBtn = clone.querySelector('#btn-reset-all-stock');
+      if (resetStockBtn) resetStockBtn.style.display = 'none';
+      const soldCheckbox = clone.querySelector('#item-sold-out');
+      if (soldCheckbox) { soldCheckbox.removeAttribute('checked'); soldCheckbox.checked = false; }
+      ['#btn-save-settings', '#btn-save-item'].forEach(sel => {
+        const b = clone.querySelector(sel); if (b) b.removeAttribute('disabled');
+      });
+      const searchMenu = clone.querySelector('#admin-search-menu');
+      if (searchMenu) searchMenu.setAttribute('value', '');
       const cMap = clone.querySelector('#customer-map'); if (cMap) { cMap.innerHTML = ''; cMap.className = 'map-box'; cMap.removeAttribute('style'); }
       const sMap = clone.querySelector('#shop-map'); if (sMap) { sMap.innerHTML = ''; sMap.className = 'map-box'; sMap.setAttribute('style', 'height:200px; border-color:#cbd5e1;'); }
-      clone.querySelector('#store-data-json').textContent = JSON.stringify(storeData);
+      clone.querySelector('#store-data-json').textContent = JSON.stringify(storeData).replace(/</g, '\\u003c');
       const blob = new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = 'index.html'; a.click();
