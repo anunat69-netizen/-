@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="th" data-template="grill">
+<html lang="th">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -82,64 +82,6 @@
     .qty-box { display: flex; align-items: center; gap: 6px; background: var(--primary-soft); border: 1px solid var(--primary); border-radius: 8px; padding: 2px 6px; color: var(--text); }
     .qty-btn { background: none; border: none; color: var(--primary-ink); font-weight: 700; font-size: 1rem; width: 22px; height: 24px; cursor: pointer; }
     .qty-num { font-size: 0.88rem; font-weight: 600; min-width: 16px; text-align: center; }
-
-    /* ======================================================
-       4 DISTINCT CUSTOMER-SIDE TEMPLATE LAYOUTS
-       ====================================================== */
-    html[data-template="noodle"] header { padding: 12px 16px; }
-    html[data-template="noodle"] .shop-title { font-size: 1.18rem; }
-    html[data-template="noodle"] .cat-btn { border-radius: 8px; font-weight: 500; border-width: 1.5px; }
-    html[data-template="noodle"] .search-box { border-radius: 8px; }
-    html[data-template="noodle"] .menu-grid { grid-template-columns: 1fr; gap: 10px; }
-    @media (min-width: 720px) {
-      html[data-template="noodle"] .menu-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    }
-    html[data-template="noodle"] .food-card { flex-direction: row; border-radius: 10px; align-items: stretch; border-width: 1.5px; }
-    html[data-template="noodle"] .food-img-wrap { width: 108px; min-width: 108px; aspect-ratio: 1 / 1; height: auto; flex-shrink: 0; }
-    html[data-template="noodle"] .food-cat-badge { font-size: 0.62rem; top: 5px; left: 5px; padding: 1px 6px; border-radius: 4px; }
-    html[data-template="noodle"] .food-emoji { font-size: 2.3rem; }
-    html[data-template="noodle"] .food-body { padding: 10px 12px; min-width: 0; }
-    html[data-template="noodle"] .food-name { font-size: 0.94rem; }
-    html[data-template="noodle"] .food-footer { margin-top: 8px; }
-    html[data-template="noodle"] .btn-add { border-radius: 6px; padding: 6px 14px; font-weight: 600; }
-
-    html[data-template="cafe"] header { padding: 20px 16px 18px; }
-    html[data-template="cafe"] .header-inner { flex-direction: column; text-align: center; gap: 10px; }
-    html[data-template="cafe"] .header-actions { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 8px; }
-    html[data-template="cafe"] .btn-settings { border-radius: 999px; padding: 6px 14px; }
-    html[data-template="cafe"] .shop-title { font-size: 1.4rem; letter-spacing: 0.01em; }
-    html[data-template="cafe"] .search-box { border-radius: 999px; padding-left: 18px; padding-right: 18px; text-align: center; }
-    html[data-template="cafe"] .cat-tabs { justify-content: flex-start; }
-    @media (min-width: 600px) { html[data-template="cafe"] .cat-tabs { justify-content: center; } }
-    html[data-template="cafe"] .food-card { border-radius: 22px; border: none; box-shadow: 0 8px 20px rgba(0,0,0,0.06); }
-    html[data-template="cafe"] .food-img-wrap { aspect-ratio: 1 / 1; }
-    html[data-template="cafe"] .food-cat-badge {
-      top: 10px; left: 50%; transform: translateX(-50%); border-radius: 999px;
-      background: rgba(255,255,255,0.92); color: #1e293b; font-weight: 600; box-shadow: 0 2px 6px rgba(0,0,0,0.12);
-    }
-    html[data-template="cafe"] .food-body { text-align: center; align-items: center; padding: 14px 12px 16px; }
-    html[data-template="cafe"] .food-footer { width: 100%; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    html[data-template="cafe"] .btn-add,
-    html[data-template="cafe"] .btn-sold-out,
-    html[data-template="cafe"] .qty-box { border-radius: 999px; padding-left: 14px; padding-right: 14px; }
-
-    html[data-template="fresh"] header { border-bottom: 4px solid var(--primary); }
-    html[data-template="fresh"] .food-card { border-radius: 18px; border: 1.5px solid var(--primary-border); box-shadow: 0 4px 14px rgba(0,0,0,0.04); }
-    html[data-template="fresh"] .food-card.is-featured { grid-column: 1 / -1; border-width: 2px; border-color: var(--primary); }
-    html[data-template="fresh"] .food-card.is-featured .food-img-wrap { aspect-ratio: 16 / 9; }
-    html[data-template="fresh"] .food-card.is-featured .food-name { font-size: 1.12rem; }
-    @media (min-width: 600px) {
-      html[data-template="fresh"] .food-card.is-featured { flex-direction: row; }
-      html[data-template="fresh"] .food-card.is-featured .food-img-wrap { width: 44%; flex-shrink: 0; aspect-ratio: 4 / 3; }
-      html[data-template="fresh"] .food-card.is-featured .food-body { justify-content: center; padding: 20px; gap: 8px; }
-    }
-    html[data-template="fresh"] .cat-btn { border-color: var(--primary-border); }
-
-    .featured-ribbon {
-      position: absolute; top: 8px; right: 8px; background: var(--primary); color: var(--primary-text);
-      font-size: 0.7rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; z-index: 2;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-    }
 
     .cart-bar {
       position: fixed; bottom: calc(16px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: calc(100% - 32px); max-width: 600px;
@@ -262,31 +204,14 @@
       font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap;
     }
 
-    /* Admin Tabs */
-    .admin-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 14px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; }
-    .admin-tab { flex: 1 1 30%; padding: 8px 5px; border-radius: 8px; border: 1px solid #e2e8f0; background: #f8fafc; color: #334155; font-size: 0.76rem; font-weight: 600; cursor: pointer; text-align: center; white-space: nowrap; }
+    /* Admin Tabs (4 tabs: ร้าน & ค่าส่ง, สี & ธีม, เมนู & รูป, ขึ้น GitHub) */
+    .admin-tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 14px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; }
+    @media (min-width: 520px) { .admin-tabs { grid-template-columns: repeat(4, 1fr); } }
+    .admin-tab { padding: 8px 6px; border-radius: 8px; border: 1px solid #e2e8f0; background: #f8fafc; color: #334155; font-size: 0.78rem; font-weight: 600; cursor: pointer; text-align: center; white-space: nowrap; }
     .admin-tab.active { background: #1e293b; color: #fff; border-color: #1e293b; }
     .admin-panel { display: none; }
     .admin-panel.active { display: block; }
 
-    /* Template Selector Cards */
-    .tpl-options-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; margin: 10px 0 12px; }
-    .tpl-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin-top: 6px; font-size: 0.8rem; color: #1e293b; }
-    .tpl-checks label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
-    .tpl-list { display: flex; flex-direction: column; gap: 10px; }
-    .tpl-card { border: 2px solid #e2e8f0; border-radius: 14px; padding: 12px; background: #fff; display: flex; flex-direction: column; gap: 8px; transition: 0.15s; }
-    .tpl-card.current { border-color: #16a34a; background: #f0fdf4; }
-    .tpl-top { display: flex; align-items: flex-start; gap: 10px; }
-    .tpl-icon { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; flex-shrink: 0; }
-    .tpl-info { flex: 1; min-width: 0; }
-    .tpl-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-    .tpl-name { font-weight: 700; font-size: 0.94rem; color: #0f172a; }
-    .tpl-badge { font-size: 0.68rem; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: #f1f5f9; color: #334155; }
-    .tpl-badge.active { background: #16a34a; color: #fff; }
-    .tpl-desc { font-size: 0.77rem; color: #475569; margin-top: 2px; line-height: 1.4; }
-    .tpl-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .btn-apply-tpl { background: #1e293b; color: #fff; border: none; padding: 7px 13px; border-radius: 9px; font-size: 0.8rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
-    .btn-apply-tpl:hover { opacity: 0.9; }
     .btn-preview-live {
       width: 100%; background: #eff6ff; color: #1d4ed8; border: 1.5px solid #93c5fd;
       padding: 10px; border-radius: 10px; font-size: 0.88rem; font-weight: 600; cursor: pointer; margin-top: 10px;
@@ -418,7 +343,7 @@
   <div class="modal-backdrop" id="cart-modal">
     <div class="modal-card">
       <div class="modal-header">
-        <div class="modal-title" id="cart-modal-title">🛒 สั่งอาหาร / จองโต๊ะ / ชำระเงิน <span class="ver-pill">v3.1</span></div>
+        <div class="modal-title" id="cart-modal-title">🛒 สั่งอาหาร / จองโต๊ะ / ชำระเงิน <span class="ver-pill">v3.2</span></div>
         <button type="button" class="btn-close" onclick="closeModal('cart-modal')">✕</button>
       </div>
       <div class="modal-body">
@@ -544,21 +469,20 @@
   <div class="modal-backdrop" id="admin-modal">
     <div class="modal-card">
       <div class="modal-header">
-        <div class="modal-title">⚙️ ตั้งค่าร้าน &amp; จัดการสินค้า <span class="ver-pill">v3.1</span></div>
+        <div class="modal-title">⚙️ ตั้งค่าร้าน &amp; จัดการสินค้า <span class="ver-pill">v3.2</span></div>
         <button type="button" class="btn-close" onclick="closeModal('admin-modal')">✕</button>
       </div>
       <div class="modal-body">
         <div id="unpublished-banner" class="unpublished-banner">
-          <span>⚠️ <b>มีการแก้ไขที่ลูกค้ายังไม่เห็น!</b> การเปลี่ยนแปลงยังอยู่แค่ในเครื่องนี้ ต้องเผยแพร่ขึ้น GitHub เพื่อให้ลูกค้าทุกคนเห็นครับ</span>
-          <button type="button" class="btn-go-publish" onclick="switchAdminTab(4)">ไปเผยแพร่</button>
+          <span>⚠️ <b>มีการแก้ไขที่ลูกค้ายังไม่เห็น!</b> การเปลี่ยนแปลง (สี/รูป/เมนู/ตั้งค่า) ยังอยู่แค่ในเครื่องนี้ ต้องเผยแพร่ขึ้น GitHub เพื่อให้ลูกค้าทุกคนเห็นครับ</span>
+          <button type="button" class="btn-go-publish" onclick="switchAdminTab(3)">ไปเผยแพร่</button>
         </div>
 
         <div class="admin-tabs">
           <button type="button" class="admin-tab active" onclick="switchAdminTab(0)">1. ร้าน &amp; ค่าส่ง</button>
-          <button type="button" class="admin-tab" onclick="switchAdminTab(1)">2. เทมเพลต</button>
-          <button type="button" class="admin-tab" onclick="switchAdminTab(2)">3. สี &amp; ธีม</button>
-          <button type="button" class="admin-tab" onclick="switchAdminTab(3)">4. เมนู &amp; รูป</button>
-          <button type="button" class="admin-tab" onclick="switchAdminTab(4)">5. ขึ้น GitHub</button>
+          <button type="button" class="admin-tab" onclick="switchAdminTab(1)">2. สี &amp; ธีม</button>
+          <button type="button" class="admin-tab" onclick="switchAdminTab(2)">3. เมนู &amp; รูป</button>
+          <button type="button" class="admin-tab" onclick="switchAdminTab(3)">4. ขึ้น GitHub</button>
         </div>
 
         <!-- Panel 0: Shop Settings -->
@@ -614,43 +538,27 @@
           <button type="button" class="btn-preview-live" onclick="previewCustomerView()">👀 ดูหน้าลูกค้าตอนนี้</button>
         </div>
 
-        <!-- Panel 1: Templates -->
+        <!-- Panel 1: Theme & Colors -->
         <div class="admin-panel" id="admin-panel-1">
           <div class="warn-box">
-            <b>สำคัญ:</b> กดเลือกเทมเพลตแล้วจะเปลี่ยน<b>ทั้งเลย์เอาต์และสีหน้าร้าน</b>ในเครื่องนี้ทันที (กดปุ่ม <b>👀 ดูหน้าลูกค้า</b> ด้านล่างเพื่อเช็ก)<br />
-            แต่ลูกค้าเครื่องอื่นจะเห็นก็ต่อเมื่อไปกดเผยแพร่ในแท็บ <b>5. ขึ้น GitHub</b> ครับ
+            <b>สำคัญ:</b> หลังเลือกชุดสีหรือปรับสีเสร็จ อย่าลืมไปกดเผยแพร่ในแท็บ <b>4. ขึ้น GitHub</b> เพื่อให้ลูกค้าทุกเครื่องเห็นสีใหม่ครับ
           </div>
-          <div class="tpl-options-box">
-            <div style="font-size:0.82rem; font-weight:700; color:#1e293b;">เลือกสิ่งที่จะปรับตามเทมเพลต:</div>
-            <div class="tpl-checks">
-              <label><input type="checkbox" id="tpl-opt-theme" checked /> ชุดสี &amp; ธีม</label>
-              <label><input type="checkbox" id="tpl-opt-text" checked /> คำโปรย &amp; ป้ายโปรฯ</label>
-              <label><input type="checkbox" id="tpl-opt-cats" /> หมวดหมู่หลัก (เมนูเดิมไม่หาย)</label>
-              <label><input type="checkbox" id="tpl-opt-zone" checked /> โซนที่นั่งจองโต๊ะ</label>
-            </div>
-          </div>
-          <div class="tpl-list" id="tpl-list"></div>
-          <button type="button" class="btn-preview-live" onclick="previewCustomerView()">👀 ปิดหน้าต่างนี้เพื่อดูหน้าลูกค้าจริง</button>
-        </div>
-
-        <!-- Panel 2: Theme & Colors -->
-        <div class="admin-panel" id="admin-panel-2">
-          <div style="font-size:0.86rem; font-weight:700;">ชุดสีสำเร็จรูป</div>
+          <div style="font-size:0.86rem; font-weight:700;">ชุดสีสำเร็จรูป (ธีม)</div>
           <div class="preset-grid" id="theme-preset-grid"></div>
           <div style="font-size:0.84rem; font-weight:700; margin-bottom:6px;">ตัวอย่างหน้าตาหน้าร้าน</div>
           <div class="theme-preview" id="theme-preview"></div>
           <div style="font-size:0.84rem; font-weight:700; margin-bottom:6px;">ปรับสีเองแบบละเอียด</div>
           <div class="color-grid" id="color-picker-grid"></div>
           <button type="button" class="btn-primary-full" onclick="saveThemeSettings()">💾 บันทึกชุดสีนี้</button>
-          <button type="button" class="btn-outline-full" onclick="resetDefaultTheme()">↺ คืนค่าสีตามเทมเพลตปัจจุบัน</button>
+          <button type="button" class="btn-outline-full" onclick="resetDefaultTheme()">↺ คืนค่าสีเริ่มต้น</button>
           <button type="button" class="btn-preview-live" onclick="previewCustomerView()">👀 ปิดหน้าต่างนี้เพื่อดูหน้าลูกค้าจริง</button>
         </div>
 
-        <!-- Panel 3: Menu & Photos -->
-        <div class="admin-panel" id="admin-panel-3">
+        <!-- Panel 2: Menu & Photos -->
+        <div class="admin-panel" id="admin-panel-2">
           <div class="warn-box">
             💡 อัปโหลดรูปเมนูแล้วระบบจะ <b>ย่อขนาดให้อัตโนมัติ</b> เพื่อไม่ให้ไฟล์ใหญ่เกินไป<br />
-            หลังจัดการเสร็จ ต้องไปแท็บ <b>5. ขึ้น GitHub</b> เพื่ออัปเดตให้ลูกค้าทุกเครื่องเห็นครับ
+            หลังจัดการเสร็จ ต้องไปแท็บ <b>4. ขึ้น GitHub</b> เพื่ออัปเดตให้ลูกค้าทุกเครื่องเห็นครับ
           </div>
           <div class="admin-menu-toolbar">
             <div style="font-weight:700; font-size:0.92rem;">รายการเมนู (<span id="admin-menu-count">0</span>)</div>
@@ -700,8 +608,8 @@
           <div id="admin-menu-list"></div>
         </div>
 
-        <!-- Panel 4: Publish & Export to GitHub -->
-        <div class="admin-panel" id="admin-panel-4">
+        <!-- Panel 3: Publish & Export to GitHub -->
+        <div class="admin-panel" id="admin-panel-3">
           <div class="gh-box">
             <div style="font-weight:700; font-size:0.93rem; color:#0f172a; margin-bottom:4px;">🚀 เผยแพร่ขึ้น GitHub ในคลิกเดียว (แนะนำ)</div>
             <div class="hint" style="margin-top:0; margin-bottom:10px;">
@@ -725,12 +633,11 @@
               <button type="button" class="btn-sm del" onclick="clearGithubToken()">ลบ Token จากเครื่องนี้</button>
             </div>
             <div style="margin-top:8px;">
-              <a id="gh-live-link" href="https://anunat69-netizen.github.io/-/?v=3.1" target="_blank" rel="noopener noreferrer" class="btn-sm upload">🔗 เปิดลิงก์หน้าเว็บลูกค้าจริง</a>
+              <a id="gh-live-link" href="https://anunat69-netizen.github.io/-/?v=3.2" target="_blank" rel="noopener noreferrer" class="btn-sm upload">🔗 เปิดลิงก์หน้าเว็บลูกค้าจริง</a>
             </div>
           </div>
 
           <div class="summary-box" style="margin-top:0; margin-bottom:10px; font-size:0.86rem;">
-            <div class="summary-row"><span>เทมเพลตปัจจุบัน</span><b id="exp-template-name">-</b></div>
             <div class="summary-row"><span>พิกัดร้านสำหรับคำนวณค่าส่ง</span><b id="exp-shop-coords">-</b></div>
             <div class="summary-row"><span>จำนวนเมนูทั้งหมด</span><b id="exp-menu-count">0 รายการ</b></div>
             <div class="summary-row"><span>เมนูที่มีรูปภาพ</span><b id="exp-photo-count">0 รายการ</b></div>
@@ -741,7 +648,7 @@
             <b>วิธีสำรองแบบอัปโหลดเอง (กรณีไม่ใส่ Token):</b><br />
             1. กดปุ่มสีเขียว <b>ดาวน์โหลดไฟล์ index.html ใหม่</b> ด้านล่าง<br />
             2. เข้าหน้า GitHub ของร้าน → ไฟล์ <b>index.html</b> → ลบโค้ดเก่าทั้งหมดแล้ววางทับ → กด <b>Commit changes</b><br />
-            3. รอ 1–2 นาที แล้วเปิดลิงก์ร้านใหม่ (เติม <code>?v=3.1</code> ท้ายลิงก์เพื่อล้างแคชเก่าครับ)
+            3. รอ 1–2 นาที แล้วเปิดลิงก์ร้านใหม่ (เติม <code>?v=3.2</code> ท้ายลิงก์เพื่อล้างแคชเก่าครับ)
           </div>
 
           <button type="button" class="btn-export" onclick="exportHtmlFile()">⬇️ ดาวน์โหลดไฟล์ index.html ใหม่</button>
@@ -759,11 +666,10 @@
 
   <div class="toast-msg" id="toast-msg"></div>
 
-  <!-- ข้อมูลร้าน v3.1 (ยังไม่ใส่พิกัดเดามั่ว กรุณาตั้งพิกัดร้านจริงผ่านหน้าตั้งค่าร้านหรือใส่ใน SHOP_LAT/SHOP_LNG) -->
+  <!-- ข้อมูลร้าน v3.2 (ยังไม่ใส่พิกัดเดามั่ว กรุณาตั้งพิกัดร้านจริงผ่านหน้าตั้งค่าร้านหรือใส่ใน SHOP_LAT/SHOP_LNG) -->
   <script id="embedded-app-data" type="application/json">
   {
     "updatedAt": 1797514200000,
-    "templateId": "grill",
     "shopName": "ร้านดนัยคอหมูย่าง",
     "shopTagline": "ย่างเตาถ่านหอมกรุ่น น้ำจิ้มแจ่วรสเด็ด",
     "promoBadge": "🛵 ส่งฟรี 1.5 กม. แรก • รับจองโต๊ะล่วงหน้า",
@@ -866,49 +772,6 @@
       { id: 'dark', name: 'โมเดิร์นหรู', colors: { '--primary': '#d97706', '--primary-dark': '#b45309', '--accent': '#fcd34d', '--header-bg': '#09090b', '--header-bg-2': '#18181b', '--bg': '#f4f4f5', '--card': '#ffffff', '--img-bg': '#f4f4f5', '--price-color': '#b45309', '--cart-bg': '#09090b' } }
     ];
 
-    const TEMPLATES = [
-      {
-        id: 'grill', icon: '🥩', name: 'ร้านคอหมูย่าง / อาหารอีสาน',
-        layoutLabel: 'กริด 2 คอลัมน์',
-        desc: 'โทนเตาถ่านอบอุ่น การ์ดภาพ 4:3 เหมาะกับร้านปิ้งย่าง ส้มตำ ยำ ลาบ',
-        tagline: 'ย่างเตาถ่านหอมกรุ่น น้ำจิ้มแจ่วรสเด็ด',
-        promoBadge: '🛵 ส่งฟรี 1.5 กม. แรก • รับจองโต๊ะล่วงหน้า',
-        cats: ['เมนูย่าง', 'ยำ/ลาบ/ส้มตำ', 'ต้ม/แกง', 'ข้าว/เครื่องเคียง'],
-        zones: ['ในร้าน (ห้องแอร์)', 'ด้านนอก (รับลม)', 'ริมถนน/หน้าเตา', 'ไม่ระบุ (ตามร้านจัดให้)'],
-        theme: THEME_PRESETS[0].colors
-      },
-      {
-        id: 'noodle', icon: '🍜', name: 'ร้านก๋วยเตี๋ยว / อาหารตามสั่ง',
-        layoutLabel: 'รายการแนวนอนสั่งไว',
-        desc: 'โทนสีแดง-เหลือง การ์ดรูปซ้าย-ข้อความขวา เลื่อนสั่งได้รวดเร็วบนมือถือ',
-        tagline: 'ปรุงสดจานต่อจาน น้ำซุปเข้มข้นถึงเครื่อง',
-        promoBadge: '🔥 สั่งครบ 200 ฿ ส่งฟรีในพื้นที่',
-        cats: ['ก๋วยเตี๋ยว', 'อาหารตามสั่ง', 'ของทานเล่น', 'เครื่องดื่ม'],
-        zones: ['ในร้าน', 'ด้านหน้าร้าน', 'โต๊ะใหญ่สำหรับกลุ่ม'],
-        theme: THEME_PRESETS[2].colors
-      },
-      {
-        id: 'cafe', icon: '☕', name: 'คาเฟ่ / กาแฟ / เบเกอรี่',
-        layoutLabel: 'มินิมอลหัวกลาง',
-        desc: 'หัวร้านจัดกึ่งกลาง การ์ดโค้งมนภาพสี่เหลี่ยมจัตุรัส ปุ่มแคปซูลสบายตา',
-        tagline: 'กาแฟคั่วหอมกรุ่น เค้กโฮมเมดอบใหม่ทุกวัน',
-        promoBadge: '✨ รับสั่งเบรก & เค้กล่วงหน้า',
-        cats: ['กาแฟ', 'ชา/นม/โซดา', 'เบเกอรี่/เค้ก', 'อาหารเช้า'],
-        zones: ['มุมเงียบ/ทำงาน', 'ห้องแอร์', 'โซนสวนด้านนอก'],
-        theme: THEME_PRESETS[4].colors
-      },
-      {
-        id: 'fresh', icon: '🥬', name: 'ร้านอาหารเพื่อสุขภาพ / อาหารไทย',
-        layoutLabel: 'การ์ดใหญ่แนะนำ',
-        desc: 'โทนเขียวสดใส เมนูแรกแสดงเป็นการ์ดใหญ่เด่นเต็มแถว เหมาะกับร้านอาหารครอบครัว',
-        tagline: 'วัตถุดิบคัดสรรสดใหม่ ปรุงรสกลมกล่อม',
-        promoBadge: '🥗 ส่งสดใหม่ถึงหน้าบ้าน • รับจองโต๊ะ',
-        cats: ['เมนูแนะนำ', 'จานหลัก', 'สลัด/ยำ', 'น้ำผลไม้/สมูทตี้'],
-        zones: ['ในร้าน (ห้องแอร์)', 'โซนครอบครัว', 'ด้านนอก'],
-        theme: THEME_PRESETS[1].colors
-      }
-    ];
-
     const COLOR_FIELDS = [
       { key: '--primary', label: 'สีหลัก / ปุ่มสั่ง' },
       { key: '--primary-dark', label: 'สีหลักเข้ม (กดปุ่ม)' },
@@ -997,11 +860,12 @@
     function isSafeImgUrl(url) {
       if (!url || typeof url !== 'string') return false;
       const u = url.trim();
-      if (!u) return false;
+      if (!u || u.includes('..') || /[<>"'`]/.test(u)) return false;
       if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(u)) return true;
-      if (/^https?:\/\//i.test(u)) return true;
-      if (/^(\.\/|images\/|img\/|assets\/)/i.test(u) && !u.includes('..')) return true;
-      return /^[a-zA-Z0-9_\-/]+\.(png|jpe?g|webp|gif)$/i.test(u) && !u.includes('..');
+      if (/^https?:\/\/\S+$/i.test(u)) return true;
+      if (/^(javascript|vbscript|data|file):/i.test(u)) return false;
+      if (/^(\.\/|images\/|img\/|assets\/)/i.test(u)) return true;
+      return /\.(png|jpe?g|webp|gif)$/i.test(u);
     }
     function showToast(msg) {
       const el = document.getElementById('toast-msg');
@@ -1020,7 +884,7 @@
         return JSON.parse(el ? el.textContent : '{}');
       } catch (e) {
         return {
-          updatedAt: 0, templateId: 'grill', shopName: 'ร้านดนัยคอหมูย่าง', shopTagline: '', promoBadge: '',
+          updatedAt: 0, shopName: 'ร้านดนัยคอหมูย่าง', shopTagline: '', promoBadge: '',
           lineOa: '@603atvqb', adminPin: '1234',
           delivery: { freeKm: 1.5, baseFee: 15, perKmFee: 8, shopLat: null, shopLng: null },
           payment: { bankName: 'พร้อมเพย์', accName: '', accNo: '', qrUrl: '' },
@@ -1055,10 +919,10 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
         updatePublishBanner();
-        if (!silent) showToast('บันทึกในเครื่องแล้ว (อย่าลืมกดเผยแพร่ที่แท็บ 5)');
+        if (!silent) showToast('บันทึกในเครื่องแล้ว (อย่าลืมกดเผยแพร่ที่แท็บ 4)');
         return true;
       } catch (e) {
-        alert('ความจำเบราว์เซอร์เต็ม (อาจเพราะรูปเมนูเยอะ/ใหญ่เกินไป)\nแนะนำให้ไปแท็บ 5. ขึ้น GitHub แล้วกดดาวน์โหลด index.html เก็บไว้ หรือเปลี่ยนไปใส่ลิงก์รูปแทนครับ');
+        alert('ความจำเบราว์เซอร์เต็ม (อาจเพราะรูปเมนูเยอะ/ใหญ่เกินไป)\nแนะนำให้ไปแท็บ 4. ขึ้น GitHub แล้วกดดาวน์โหลด index.html เก็บไว้ หรือเปลี่ยนไปใส่ลิงก์รูปแทนครับ');
         return false;
       }
     }
@@ -1067,7 +931,6 @@
     document.addEventListener('DOMContentLoaded', () => {
       BASE_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       appData = loadAppData();
-      if (!appData.templateId || !TEMPLATES.some(t => t.id === appData.templateId)) appData.templateId = 'grill';
       if (!appData.delivery) appData.delivery = { freeKm: 1.5, baseFee: 15, perKmFee: 8, shopLat: null, shopLng: null };
       if (!appData.payment) appData.payment = { bankName: 'พร้อมเพย์', accName: appData.shopName, accNo: '', qrUrl: '' };
       if (!appData.booking) appData.booking = { guests: ['1-2 ท่าน', '3-4 ท่าน', '5-6 ท่าน', '7-10 ท่าน'], zones: ['ในร้าน', 'ด้านนอก'] };
@@ -1116,7 +979,6 @@
       root.setProperty('--primary-ink', mixHex(primaryDark, '#000000', 0.25));
     }
     function applyAllDisplay() {
-      document.documentElement.setAttribute('data-template', appData.templateId || 'grill');
       applyThemeToRoot(appData.theme);
       document.title = `${appData.shopName || 'ร้านอาหาร'} - สั่งอาหาร & จองโต๊ะออนไลน์`;
       document.getElementById('display-shop-name').textContent = appData.shopName || '';
@@ -1177,14 +1039,12 @@
       document.getElementById('menu-count-label').textContent = `แสดง ${filtered.length} รายการ (จากทั้งหมด ${total} รายการ)`;
       const grid = document.getElementById('menu-grid');
       if (!filtered.length) {
-        grid.innerHTML = `<div class="empty-state">${total ? 'ไม่พบเมนูที่ค้นหา' : 'ยังไม่มีเมนูอาหาร กรุณากด "⚙️ ตั้งค่าร้าน" → "4. เมนู & รูป" เพื่อเพิ่มเมนูครับ'}</div>`;
+        grid.innerHTML = `<div class="empty-state">${total ? 'ไม่พบเมนูที่ค้นหา' : 'ยังไม่มีเมนูอาหาร กรุณากด "⚙️ ตั้งค่าร้าน" → "3. เมนู & รูป" เพื่อเพิ่มเมนูครับ'}</div>`;
         return;
       }
-      const isFreshTpl = appData.templateId === 'fresh';
-      grid.innerHTML = filtered.map((item, idx) => {
+      grid.innerHTML = filtered.map(item => {
         const qty = cart[item.id] || 0;
         const soldOut = !!item.soldOut;
-        const isFeatured = isFreshTpl && !q && activeCategory === 'ทั้งหมด' && idx === 0 && filtered.length >= 2;
         const hasImg = isSafeImgUrl(item.img);
         const emoji = escapeHtml(item.emoji || '🍽️');
         const imgHtml = hasImg
@@ -1199,10 +1059,9 @@
           actionHtml = `<button type="button" class="btn-add" onclick="changeQty('${escapeJsAttr(item.id)}', 1)">+ เพิ่ม</button>`;
         }
         return `
-          <div class="food-card ${soldOut ? 'sold-out' : ''} ${isFeatured ? 'is-featured' : ''}">
+          <div class="food-card ${soldOut ? 'sold-out' : ''}">
             <div class="food-img-wrap">
               ${item.cat ? `<span class="food-cat-badge">${escapeHtml(item.cat)}</span>` : ''}
-              ${isFeatured ? `<span class="featured-ribbon">⭐ แนะนำ</span>` : ''}
               ${imgHtml}
               ${soldOut ? `<span class="sold-out-badge">หมดชั่วคราว</span>` : ''}
             </div>
@@ -1288,8 +1147,8 @@
       const s = raw.trim();
       const m = s.match(/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/) ||
         s.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/) ||
-        s.match(/[?&](?:q|ll|destination|query|daddr|saddr)=(-?\d+(?:\.\d+)?)(?:,|%2C)\s*\+?\s*(-?\d+(?:\.\d+)?)/i) ||
-        s.match(/\/(?:search|place|dir)\/[^/?]*?(-?\d{1,2}\.\d+)(?:,|%2C)\s*\+?\s*(-?\d{1,3}\.\d+)/i) ||
+        s.match(/[?&](?:q|ll|destination|query|daddr|saddr)=(?:loc:)?(-?\d+(?:\.\d+)?)(?:,|%2C)(?:\s|\+|%20)*(-?\d+(?:\.\d+)?)/i) ||
+        s.match(/\/(?:search|place)\/[^/?]*?(-?\d{1,2}\.\d+)(?:,|%2C)(?:\s|\+|%20)*(-?\d{1,3}\.\d+)/i) ||
         s.match(/^\s*(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)\s*$/) ||
         s.match(/^\s*(-?\d{1,2}\.\d+)\s+(-?\d{1,3}\.\d+)\s*$/);
       if (!m) return null;
@@ -1394,7 +1253,6 @@
         }
         return;
       }
-      // Clear stale link/pin if user replaces input with plain text
       custMapUrl = '';
       custPin = null;
       clearRouteState();
@@ -1780,9 +1638,8 @@
       const expected = String(appData.adminPin || '1234');
       const pin = prompt('กรุณากรอกรหัสผ่านเข้าหน้าตั้งค่าร้าน (PIN):');
       if (pin === null) return;
-      if (pin.trim() !== expected) return alert('รหัสผ่านไม่ถูกต้องครับ (ค่าเริ่มต้น: 1234)');
+      if (pin.trim() !== expected) return alert('กรุณาใส่รหัสผ่านให้ถูกต้องครับ');
       populateAdminSettingsForm();
-      renderTemplatesList();
       renderThemeEditor();
       renderAdminMenuList();
       populateGithubPublishForm();
@@ -1794,10 +1651,9 @@
     function switchAdminTab(idx) {
       document.querySelectorAll('.admin-tab').forEach((btn, i) => btn.classList.toggle('active', i === idx));
       document.querySelectorAll('.admin-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
-      if (idx === 1) renderTemplatesList();
-      if (idx === 2) renderThemeEditor();
-      if (idx === 3) renderAdminMenuList();
-      if (idx === 4) { populateGithubPublishForm(); updateExportInfo(); }
+      if (idx === 1) renderThemeEditor();
+      if (idx === 2) renderAdminMenuList();
+      if (idx === 3) { populateGithubPublishForm(); updateExportInfo(); }
     }
 
     // Panel 0: Shop Settings & Shop Coords
@@ -1885,14 +1741,16 @@
       try {
         appData.payment.qrUrl = await compressImageFile(file, 520, 0.9, 'image/jpeg');
         document.getElementById('cfg-qr-url').value = '';
-        document.getElementById('cfg-qr-status').textContent = 'อัปโหลดรูป QR พร้อมบันทึกแล้ว';
-        showToast('เตรียมรูป QR แล้ว กดบันทึกด้านล่าง');
+        saveAppData(true);
+        document.getElementById('cfg-qr-status').textContent = 'อัปโหลดรูป QR แล้ว (กดเผยแพร่ที่แท็บ 4)';
+        showToast('อัปโหลดรูป QR แล้ว — อย่าลืมเผยแพร่ที่แท็บ 4');
       } catch (e) { alert('อ่านไฟล์รูปไม่สำเร็จ'); }
       input.value = '';
     }
     function clearQrImage() {
       appData.payment.qrUrl = '';
       document.getElementById('cfg-qr-url').value = '';
+      saveAppData(true);
       document.getElementById('cfg-qr-status').textContent = 'ลบรูป QR แล้ว';
     }
     function saveShopSettings() {
@@ -1936,57 +1794,7 @@
       updateExportInfo();
     }
 
-    // Panel 1: Templates
-    function renderTemplatesList() {
-      document.getElementById('tpl-list').innerHTML = TEMPLATES.map(t => {
-        const isCurrent = appData.templateId === t.id;
-        return `
-          <div class="tpl-card ${isCurrent ? 'current' : ''}">
-            <div class="tpl-top">
-              <div class="tpl-icon" style="background:${t.theme['--img-bg']};">${t.icon}</div>
-              <div class="tpl-info">
-                <div class="tpl-title-row">
-                  <span class="tpl-name">${escapeHtml(t.name)}</span>
-                  <span class="tpl-badge">${escapeHtml(t.layoutLabel)}</span>
-                  ${isCurrent ? `<span class="tpl-badge active">กำลังใช้งาน</span>` : ''}
-                </div>
-                <div class="tpl-desc">${escapeHtml(t.desc)}</div>
-              </div>
-            </div>
-            <div class="tpl-bottom">
-              <div class="preset-dots">${['--primary', '--header-bg', '--accent', '--img-bg'].map(k => `<span class="preset-dot" style="background:${t.theme[k]};"></span>`).join('')}</div>
-              <button type="button" class="btn-apply-tpl" onclick="applyTemplate('${escapeJsAttr(t.id)}')">ใช้เทมเพลตนี้</button>
-            </div>
-          </div>`;
-      }).join('');
-    }
-    function applyTemplate(tplId) {
-      const t = TEMPLATES.find(x => x.id === tplId);
-      if (!t) return;
-      appData.templateId = t.id;
-      if (document.getElementById('tpl-opt-theme').checked) {
-        appData.theme = Object.assign({}, t.theme);
-        draftTheme = Object.assign({}, t.theme);
-      }
-      if (document.getElementById('tpl-opt-text').checked) {
-        appData.shopTagline = t.tagline;
-        appData.promoBadge = t.promoBadge;
-      }
-      if (document.getElementById('tpl-opt-cats').checked) {
-        appData.categories = [...t.cats];
-      }
-      if (document.getElementById('tpl-opt-zone').checked) {
-        appData.booking.zones = [...t.zones];
-      }
-      saveAppData(true);
-      applyAllDisplay();
-      populateAdminSettingsForm();
-      renderTemplatesList();
-      updateExportInfo();
-      showToast(`ใช้เทมเพลต "${t.name}" แล้ว — กดเผยแพร่ที่แท็บ 5 เพื่อให้ลูกค้าเห็น`);
-    }
-
-    // Panel 2: Theme Editor
+    // Panel 1: Theme Editor
     function renderThemeEditor() {
       draftTheme = Object.assign({}, THEME_PRESETS[0].colors, appData.theme);
       document.getElementById('theme-preset-grid').innerHTML = THEME_PRESETS.map(p => `
@@ -2005,9 +1813,13 @@
       const p = THEME_PRESETS.find(x => x.id === id);
       if (!p) return;
       draftTheme = Object.assign({}, p.colors);
-      applyThemeToRoot(draftTheme);
+      appData.theme = Object.assign({}, draftTheme);
+      saveAppData(true);
+      applyThemeToRoot(appData.theme);
       renderColorPickers();
       renderThemePreview();
+      updateExportInfo();
+      showToast(`เลือกธีม "${p.name}" แล้ว — กดเผยแพร่ที่แท็บ 4 เพื่อให้ลูกค้าเห็น`);
     }
     function renderColorPickers() {
       document.getElementById('color-picker-grid').innerHTML = COLOR_FIELDS.map(f => `
@@ -2016,7 +1828,7 @@
             <div class="color-name">${escapeHtml(f.label)}</div>
             <div class="color-hex" id="hex-${f.key}">${escapeHtml(draftTheme[f.key] || '#ffffff')}</div>
           </div>
-          <input type="color" class="color-input" value="${escapeAttr(draftTheme[f.key] || '#ffffff')}" oninput="onPickColor('${escapeJsAttr(f.key)}', this.value)" />
+          <input type="color" class="color-input" value="${escapeAttr(draftTheme[f.key] || '#ffffff')}" oninput="onPickColor('${escapeJsAttr(f.key)}', this.value)" onchange="commitPickedColor('${escapeJsAttr(f.key)}', this.value)" />
         </div>`).join('');
     }
     function onPickColor(key, val) {
@@ -2026,6 +1838,12 @@
       if (hex) hex.textContent = val;
       applyThemeToRoot(draftTheme);
       renderThemePreview();
+    }
+    function commitPickedColor(key, val) {
+      onPickColor(key, val);
+      appData.theme = Object.assign({}, draftTheme);
+      saveAppData(true);
+      updateExportInfo();
     }
     function renderThemePreview() {
       const t = draftTheme;
@@ -2059,17 +1877,18 @@
       appData.theme = Object.assign({}, draftTheme);
       saveAppData(false);
       applyThemeToRoot(appData.theme);
+      updateExportInfo();
     }
     function resetDefaultTheme() {
-      const tpl = TEMPLATES.find(x => x.id === appData.templateId);
-      draftTheme = Object.assign({}, tpl ? tpl.theme : THEME_PRESETS[0].colors);
+      draftTheme = Object.assign({}, THEME_PRESETS[0].colors);
       appData.theme = Object.assign({}, draftTheme);
       saveAppData(false);
       applyThemeToRoot(appData.theme);
       renderThemeEditor();
+      updateExportInfo();
     }
 
-    // Panel 3: Menu & Photos
+    // Panel 2: Menu & Photos
     function setStockFilter(f) {
       stockFilter = f;
       ['all', 'in', 'out'].forEach(k => document.getElementById('sf-' + k).classList.toggle('active', k === f));
@@ -2181,7 +2000,7 @@
       if (idx >= 0) appData.menu[idx] = entry;
       else appData.menu.push(entry);
       if (entry.soldOut) delete cart[entry.id];
-      saveAppData(false); closeMenuForm(); renderCategories(); renderMenu(); renderAdminMenuList(); updateCartBar();
+      saveAppData(false); closeMenuForm(); renderCategories(); renderMenu(); renderAdminMenuList(); updateCartBar(); updateExportInfo();
     }
     function triggerQuickPhoto(id) { quickPhotoTargetId = id; document.getElementById('quick-photo-file').click(); }
     async function handleQuickPhotoSelected(input) {
@@ -2191,7 +2010,7 @@
       if (!item) return;
       try {
         item.img = await compressImageFile(file, 480, 0.72, 'image/jpeg');
-        saveAppData(false); renderMenu(); renderAdminMenuList();
+        saveAppData(false); renderMenu(); renderAdminMenuList(); updateExportInfo();
       } catch (e) { alert('อัปโหลดรูปไม่สำเร็จ'); }
       input.value = ''; quickPhotoTargetId = null;
     }
@@ -2200,18 +2019,18 @@
       if (!item) return;
       item.soldOut = !item.soldOut;
       if (item.soldOut) delete cart[item.id];
-      saveAppData(true); renderMenu(); renderAdminMenuList(); updateCartBar();
-      showToast(item.soldOut ? `ตั้ง "${item.name}" เป็นหมด (กดเผยแพร่ที่แท็บ 5)` : `เปิดขาย "${item.name}" (กดเผยแพร่ที่แท็บ 5)`);
+      saveAppData(true); renderMenu(); renderAdminMenuList(); updateCartBar(); updateExportInfo();
+      showToast(item.soldOut ? `ตั้ง "${item.name}" เป็นหมด (กดเผยแพร่ที่แท็บ 4)` : `เปิดขาย "${item.name}" (กดเผยแพร่ที่แท็บ 4)`);
     }
     function resetAllStock() { appData.menu.forEach(m => { m.soldOut = false; }); saveAppData(false); renderMenu(); renderAdminMenuList(); }
     function deleteMenuItem(id) {
       const item = appData.menu.find(x => x.id === id);
       if (!item || !confirm(`ต้องการลบเมนู "${item.name}" หรือไม่?`)) return;
       appData.menu = appData.menu.filter(x => x.id !== id);
-      delete cart[id]; saveAppData(false); renderCategories(); renderMenu(); renderAdminMenuList(); updateCartBar();
+      delete cart[id]; saveAppData(false); renderCategories(); renderMenu(); renderAdminMenuList(); updateCartBar(); updateExportInfo();
     }
 
-    // Panel 4: Export & 1-Click GitHub Publish
+    // Panel 3: Export & 1-Click GitHub Publish
     function readGhConfig() {
       try {
         const saved = JSON.parse(localStorage.getItem(GH_CFG_KEY) || '{}');
@@ -2235,7 +2054,7 @@
       document.getElementById('gh-token').value = cfg.token;
       const liveLink = document.getElementById('gh-live-link');
       if (liveLink && cfg.owner && cfg.repo) {
-        liveLink.href = `https://${encodeURIComponent(cfg.owner)}.github.io/${encodeURIComponent(cfg.repo)}/?v=3.1`;
+        liveLink.href = `https://${encodeURIComponent(cfg.owner)}.github.io/${encodeURIComponent(cfg.repo)}/?v=3.2`;
       }
     }
     function clearGithubToken() {
@@ -2269,7 +2088,7 @@
       try { localStorage.setItem(GH_CFG_KEY, JSON.stringify({ owner, repo, branch, path, token })); } catch (e) {}
 
       const liveLink = document.getElementById('gh-live-link');
-      if (liveLink) liveLink.href = `https://${encodeURIComponent(owner)}.github.io/${encodeURIComponent(repo)}/?v=3.1`;
+      if (liveLink) liveLink.href = `https://${encodeURIComponent(owner)}.github.io/${encodeURIComponent(repo)}/?v=3.2`;
 
       btn.disabled = true;
       statusEl.textContent = '⏳ กำลังเตรียมไฟล์และตรวจสอบไฟล์เดิมบน GitHub...';
@@ -2298,7 +2117,7 @@
 
         statusEl.textContent = '⏳ กำลังอัปเดตไฟล์ขึ้น GitHub...';
         const body = {
-          message: `Update shop template/settings (${appData.templateId})`,
+          message: 'Update shop settings/theme/menu',
           content: utf8ToBase64(html),
           branch
         };
@@ -2327,18 +2146,13 @@
 
     function buildExportHtml(bumpTime) {
       if (bumpTime) appData.updatedAt = Date.now();
-      const safeTpl = TEMPLATES.some(t => t.id === appData.templateId) ? appData.templateId : 'grill';
       const jsonStr = safeJsonForScript(appData);
       const pattern = /(<script\b[^>]*\bid=["']embedded-app-data["'][^>]*>)([\s\S]*?)(<\/script>)/i;
       if (!pattern.test(BASE_HTML)) throw new Error('ไม่พบส่วนข้อมูล embedded-app-data');
-      return BASE_HTML
-        .replace(/(<html\b[^>]*\bdata-template=["'])[^"']*(['"])/i, (_, open, close) => open + safeTpl + close)
-        .replace(pattern, (_, open, _old, close) => open + '\n' + jsonStr + '\n  ' + close);
+      return BASE_HTML.replace(pattern, (_, open, _old, close) => open + '\n' + jsonStr + '\n  ' + close);
     }
     function updateExportInfo() {
-      const tpl = TEMPLATES.find(x => x.id === appData.templateId);
       const shop = getShopCoords();
-      document.getElementById('exp-template-name').textContent = tpl ? `${tpl.name} (${tpl.layoutLabel})` : appData.templateId;
       document.getElementById('exp-shop-coords').textContent = shop ? `✅ ${shop.lat.toFixed(5)}, ${shop.lng.toFixed(5)}` : '⚠️ ยังไม่ได้ตั้งค่า';
       document.getElementById('exp-menu-count').textContent = `${appData.menu.length} รายการ`;
       document.getElementById('exp-photo-count').textContent = `${appData.menu.filter(m => isSafeImgUrl(m.img)).length} รายการ`;
@@ -2389,8 +2203,7 @@
           const parsed = JSON.parse(ev.target.result);
           if (!parsed || !Array.isArray(parsed.menu)) throw new Error('ไฟล์ไม่ถูกต้อง');
           appData = parsed;
-          if (!appData.templateId) appData.templateId = 'grill';
-          saveAppData(false); applyAllDisplay(); populateAdminSettingsForm(); renderTemplatesList(); renderAdminMenuList(); updateExportInfo();
+          saveAppData(false); applyAllDisplay(); populateAdminSettingsForm(); renderThemeEditor(); renderAdminMenuList(); updateExportInfo();
         } catch (e) { alert('นำเข้าข้อมูลไม่สำเร็จ: ไฟล์ JSON ไม่ถูกต้อง'); }
       };
       reader.readAsText(file);
