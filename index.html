@@ -1,2128 +1,639 @@
-<!DOCTYPE html>
-<html lang="th" data-template="grill">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <title>ร้านดนัยคอหมูย่าง - สั่งอาหาร &amp; จองโต๊ะออนไลน์</title>
-  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <style>
-    :root {
-      --primary: #ea580c; --primary-dark: #c2410c; --primary-text: #ffffff;
-      --primary-soft: #fff7ed; --primary-border: #fdba74; --primary-ink: #9a3412;
-      --accent: #fbbf24; --header-bg: #1c1917; --header-bg-2: #292524;
-      --header-text: #d6d3d1; --header-fg: #ffffff;
-      --header-btn-bg: rgba(255,255,255,0.14); --header-btn-border: rgba(255,255,255,0.28);
-      --promo-bg: rgba(234,88,12,0.26);
-      --bg: #f8fafc; --card: #ffffff; --img-bg: #fff7ed; --cat-bg: #ffffff;
-      --price-color: #ea580c; --text: #1e293b; --muted: #64748b; --border: #e2e8f0;
-      --cart-bg: #1c1917; --cart-text: #ffffff; --cart-accent: #fbbf24;
-      --success: #16a34a; --danger: #dc2626; --blue: #2563eb;
-    }
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Prompt', sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 105px; transition: background 0.2s, color 0.2s; }
-    header {
-      background: linear-gradient(135deg, var(--header-bg) 0%, var(--header-bg-2) 100%);
-      color: var(--header-fg); padding: 18px 16px; position: sticky; top: 0; z-index: 40;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-    }
-    .header-inner { max-width: 960px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-    .header-actions { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
-    @media (min-width: 520px) { .header-actions { flex-direction: row; gap: 8px; } }
-    .shop-title { font-size: 1.3rem; font-weight: 700; color: var(--accent); line-height: 1.25; }
-    .shop-sub { font-size: 0.82rem; color: var(--header-text); margin-top: 2px; }
-    .promo-pill {
-      display: inline-block; background: var(--promo-bg); border: 1px solid var(--primary);
-      color: var(--header-fg); font-size: 0.75rem; padding: 2px 10px; border-radius: 999px; margin-top: 6px;
-    }
-    .btn-settings {
-      background: var(--header-btn-bg); color: var(--header-fg); border: 1px solid var(--header-btn-border);
-      padding: 7px 11px; border-radius: 10px; cursor: pointer; font-size: 0.82rem; white-space: nowrap;
-      transition: 0.2s; text-decoration: none; text-align: center; display: inline-block;
-    }
-    .btn-settings:hover { opacity: 0.85; }
-    .controls-wrap { max-width: 960px; margin: 14px auto 0; padding: 0 16px; }
-    .search-box { width: 100%; padding: 11px 16px; border-radius: 12px; border: 1px solid var(--border); font-size: 16px; background: var(--card); color: var(--text); outline: none; }
-    .search-box::placeholder { color: var(--muted); opacity: 0.85; }
-    .search-box:focus { border-color: var(--primary); }
-    .cat-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 12px 0 6px; scrollbar-width: none; }
-    .cat-tabs::-webkit-scrollbar { display: none; }
-    .cat-btn {
-      padding: 7px 15px; border-radius: 999px; border: 1px solid var(--border);
-      background: var(--cat-bg); color: var(--text); font-size: 0.85rem; cursor: pointer; white-space: nowrap; transition: 0.15s;
-    }
-    .cat-btn.active { background: var(--primary); color: var(--primary-text); border-color: var(--primary); font-weight: 500; }
-    .container { max-width: 960px; margin: 10px auto; padding: 0 16px; }
-    .menu-count { font-size: 0.85rem; color: var(--muted); margin-bottom: 10px; }
-    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 14px; }
-    @media (min-width: 640px) { .menu-grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); } }
-    .food-card {
-      background: var(--card); color: var(--text); border-radius: 14px; overflow: hidden; border: 1px solid var(--border);
-      display: flex; flex-direction: column; box-shadow: 0 2px 6px rgba(0,0,0,0.04); transition: transform 0.15s, box-shadow 0.15s;
-    }
-    .food-img-wrap {
-      width: 100%; aspect-ratio: 4 / 3; background: var(--img-bg);
-      display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative;
-    }
-    .food-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
-    .food-emoji { font-size: 3rem; }
-    .food-cat-badge {
-      position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,0.62);
-      color: #fff; font-size: 0.7rem; padding: 2px 8px; border-radius: 6px; z-index: 2;
-    }
-    .food-body { padding: 12px; display: flex; flex-direction: column; flex: 1; justify-content: space-between; }
-    .food-name { font-size: 0.95rem; font-weight: 600; line-height: 1.3; color: var(--text); }
-    .food-desc { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
-    .food-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 6px; }
-    .food-price { font-size: 1rem; font-weight: 700; color: var(--price-color); }
-    .btn-add { background: var(--primary); color: var(--primary-text); border: none; padding: 6px 12px; border-radius: 8px; font-size: 0.85rem; font-weight: 500; cursor: pointer; white-space: nowrap; }
-    .btn-add:hover { background: var(--primary-dark); }
-    .qty-box { display: flex; align-items: center; gap: 6px; background: var(--primary-soft); border: 1px solid var(--primary); border-radius: 8px; padding: 2px 6px; color: var(--text); }
-    .qty-btn { background: none; border: none; color: var(--primary-ink); font-weight: 700; font-size: 1rem; width: 22px; height: 24px; cursor: pointer; }
-    .qty-num { font-size: 0.88rem; font-weight: 600; min-width: 16px; text-align: center; }
+<!-- ===== 1) ส่วน HTML: วางแทนที่ <div class="delivery-box"> ... </div> เดิม ===== -->
+<div class="delivery-box">
+  <div class="box-title-orange">📍 ระบุจุดส่งอาหารเพื่อคำนวณระยะทางจากร้าน</div>
+  <a
+    id="delivery-shop-map-link"
+    href="https://maps.app.goo.gl/SQN5xq5KQNMbCMgT6?g_st=ic"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="shop-map-link-pill"
+  >🗺️ เปิดดูพิกัดร้านบน Google Maps</a>
 
-    /* ======================================================
-       REAL CUSTOMER-SIDE TEMPLATE LAYOUTS (data-template)
-       ====================================================== */
-    /* 1) NOODLE: Compact horizontal list layout for fast ordering */
-    html[data-template="noodle"] header { padding: 12px 16px; }
-    html[data-template="noodle"] .shop-title { font-size: 1.18rem; }
-    html[data-template="noodle"] .cat-btn { border-radius: 8px; font-weight: 500; border-width: 1.5px; }
-    html[data-template="noodle"] .search-box { border-radius: 8px; }
-    html[data-template="noodle"] .menu-grid { grid-template-columns: 1fr; gap: 10px; }
-    @media (min-width: 720px) {
-      html[data-template="noodle"] .menu-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    }
-    html[data-template="noodle"] .food-card {
-      flex-direction: row; border-radius: 10px; align-items: stretch; border-width: 1.5px;
-    }
-    html[data-template="noodle"] .food-img-wrap {
-      width: 108px; min-width: 108px; aspect-ratio: 1 / 1; height: auto; flex-shrink: 0;
-    }
-    html[data-template="noodle"] .food-cat-badge {
-      font-size: 0.62rem; top: 5px; left: 5px; padding: 1px 6px; border-radius: 4px;
-    }
-    html[data-template="noodle"] .food-emoji { font-size: 2.3rem; }
-    html[data-template="noodle"] .food-body { padding: 10px 12px; min-width: 0; }
-    html[data-template="noodle"] .food-name { font-size: 0.94rem; }
-    html[data-template="noodle"] .food-footer { margin-top: 8px; }
-    html[data-template="noodle"] .btn-add { border-radius: 6px; padding: 6px 14px; font-weight: 600; }
-
-    /* 2) CAFE: Centered minimal header + airy rounded square cards */
-    html[data-template="cafe"] header { padding: 20px 16px 18px; }
-    html[data-template="cafe"] .header-inner { flex-direction: column; text-align: center; gap: 10px; }
-    html[data-template="cafe"] .header-actions { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 8px; }
-    html[data-template="cafe"] .btn-settings { border-radius: 999px; padding: 6px 14px; }
-    html[data-template="cafe"] .shop-title { font-size: 1.4rem; letter-spacing: 0.01em; }
-    html[data-template="cafe"] .search-box { border-radius: 999px; padding-left: 18px; padding-right: 18px; text-align: center; }
-    html[data-template="cafe"] .cat-tabs { justify-content: flex-start; }
-    @media (min-width: 600px) { html[data-template="cafe"] .cat-tabs { justify-content: center; } }
-    html[data-template="cafe"] .food-card {
-      border-radius: 22px; border: none; box-shadow: 0 8px 20px rgba(0,0,0,0.06);
-    }
-    html[data-template="cafe"] .food-img-wrap { aspect-ratio: 1 / 1; }
-    html[data-template="cafe"] .food-cat-badge {
-      top: 10px; left: 50%; transform: translateX(-50%); border-radius: 999px;
-      background: rgba(255,255,255,0.9); color: #1e293b; font-weight: 600; box-shadow: 0 2px 6px rgba(0,0,0,0.12);
-    }
-    html[data-template="cafe"] .food-body { text-align: center; align-items: center; padding: 14px 12px 16px; }
-    html[data-template="cafe"] .food-footer { width: 100%; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-    html[data-template="cafe"] .btn-add,
-    html[data-template="cafe"] .btn-sold-out,
-    html[data-template="cafe"] .qty-box { border-radius: 999px; padding-left: 14px; padding-right: 14px; }
-
-    /* 3) FRESH: Clean accent bar header + featured full-width hero dish */
-    html[data-template="fresh"] header { border-bottom: 4px solid var(--primary); }
-    html[data-template="fresh"] .food-card {
-      border-radius: 18px; border: 1.5px solid var(--primary-border); box-shadow: 0 4px 14px rgba(0,0,0,0.04);
-    }
-    html[data-template="fresh"] .food-card.is-featured {
-      grid-column: 1 / -1; border-width: 2px; border-color: var(--primary);
-    }
-    html[data-template="fresh"] .food-card.is-featured .food-img-wrap { aspect-ratio: 16 / 9; }
-    html[data-template="fresh"] .food-card.is-featured .food-name { font-size: 1.12rem; }
-    @media (min-width: 600px) {
-      html[data-template="fresh"] .food-card.is-featured { flex-direction: row; }
-      html[data-template="fresh"] .food-card.is-featured .food-img-wrap { width: 44%; flex-shrink: 0; aspect-ratio: 4 / 3; }
-      html[data-template="fresh"] .food-card.is-featured .food-body { justify-content: center; padding: 20px; gap: 8px; }
-    }
-    html[data-template="fresh"] .cat-btn { border-color: var(--primary-border); }
-
-    .featured-ribbon {
-      position: absolute; top: 8px; right: 8px; background: var(--primary); color: var(--primary-text);
-      font-size: 0.7rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; z-index: 2;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-    }
-
-    .cart-bar {
-      position: fixed; bottom: calc(16px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); width: calc(100% - 32px); max-width: 600px;
-      background: var(--cart-bg); color: var(--cart-text); padding: 13px 18px; border-radius: 16px; display: flex;
-      justify-content: space-between; align-items: center; box-shadow: 0 10px 25px rgba(0,0,0,0.28); z-index: 50; cursor: pointer; gap: 10px;
-    }
-    .cart-bar-left { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 0.9rem; }
-    .cart-badge { background: var(--primary); color: var(--primary-text); font-weight: 700; padding: 4px 10px; border-radius: 999px; font-size: 0.88rem; white-space: nowrap; }
-    .cart-bar-right { font-weight: 600; color: var(--cart-accent); font-size: 1rem; white-space: nowrap; }
-
-    /* Modals */
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; align-items: flex-end; justify-content: center; z-index: 100; }
-    @media (min-width: 640px) { .modal-backdrop { align-items: center; padding: 16px; } }
-    .modal-backdrop.open { display: flex; }
-    .modal-card { background: #fff; color: #1e293b; width: 100%; max-width: 620px; max-height: 92vh; border-radius: 20px 20px 0 0; display: flex; flex-direction: column; overflow: hidden; }
-    @media (min-width: 640px) { .modal-card { border-radius: 20px; } }
-    .modal-header { padding: 16px 20px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; background: #fff; color: #1e293b; gap: 8px; }
-    .modal-title { font-size: 1.05rem; font-weight: 700; }
-    .btn-close { background: #f1f5f9; color: #1e293b; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; flex-shrink: 0; }
-    .modal-body { padding: 18px 20px; overflow-y: auto; flex: 1; background: #fff; color: #1e293b; }
-    .modal-body .search-box, .modal-body .form-input { background: #fff; color: #1e293b; border-color: #cbd5e1; }
-    .modal-body .search-box::placeholder { color: #64748b; }
-    .modal-body .qty-box { background: #fff; border-color: var(--primary-border); color: #1e293b; }
-    .modal-body .qty-btn { color: var(--primary-ink); }
-    .modal-body .hint { color: #64748b; }
-    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #f1f5f9; padding: 5px; border-radius: 12px; margin-bottom: 14px; }
-    .mode-btn { padding: 10px 6px; border: none; border-radius: 9px; background: transparent; font-weight: 600; font-size: 0.85rem; color: #64748b; cursor: pointer; transition: 0.15s; line-height: 1.25; }
-    .mode-btn.active { background: #fff; color: var(--primary-ink); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
-    .cart-item-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px dashed #e2e8f0; gap: 10px; }
-    .cart-item-price { font-weight: 700; min-width: 58px; text-align: right; color: var(--price-color); }
-    .delivery-box { background: var(--primary-soft); border: 1px solid var(--primary-border); border-radius: 14px; padding: 14px; margin: 14px 0; }
-    .reserve-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 14px; padding: 14px; margin: 14px 0; }
-    .box-title-orange { font-weight: 600; font-size: 0.94rem; color: var(--primary-ink); margin-bottom: 6px; }
-    .box-title-blue { font-weight: 600; font-size: 0.94rem; color: #1e40af; margin-bottom: 8px; }
-    .shop-map-link-pill {
-      display: inline-block; font-size: 0.78rem; font-weight: 600; color: #1d4ed8; background: #fff;
-      border: 1px solid #93c5fd; border-radius: 999px; padding: 3px 10px; text-decoration: none; margin-bottom: 8px;
-    }
-    .cust-link-preview {
-      display: none; font-size: 0.78rem; font-weight: 600; color: #15803d; background: #f0fdf4;
-      border: 1px solid #86efac; border-radius: 999px; padding: 3px 10px; text-decoration: none; margin-top: 6px;
-    }
-    .cust-link-preview.show { display: inline-block; }
-    .map-search-row { display: flex; gap: 6px; margin-bottom: 8px; }
-    .map-search-input { flex: 1; min-width: 0; padding: 10px 11px; border-radius: 10px; border: 1.5px solid var(--primary-border); font-size: 16px; background: #fff; color: #1e293b; }
-    .btn-map-find { background: #1e293b; color: #fff; border: none; padding: 0 13px; border-radius: 10px; font-size: 0.84rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
-    .map-panel-wrap { display: none; margin-top: 10px; }
-    .map-panel-wrap.open { display: block; }
-    .map-wrap { position: relative; width: 100%; }
-    .map-box { width: 100%; height: 220px; border-radius: 12px; border: 2px solid var(--primary-border); overflow: hidden; z-index: 1; background: #e2e8f0; }
-    .map-center-crosshair {
-      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      z-index: 400; pointer-events: none; font-size: 1.45rem; color: #dc2626; opacity: 0.7; text-shadow: 0 1px 3px #fff;
-    }
-    .map-actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
-    .btn-gps-sm { background: var(--primary); color: var(--primary-text); border: none; padding: 9px 10px; border-radius: 9px; font-size: 0.84rem; font-weight: 600; cursor: pointer; }
-    .btn-map-ext { background: #fff; color: var(--primary-ink); border: 1px solid var(--primary-border); padding: 9px 10px; border-radius: 9px; font-size: 0.84rem; font-weight: 600; cursor: pointer; }
-    .distance-status { font-size: 0.87rem; padding: 10px 11px; background: #fff; border-radius: 8px; border: 1px solid var(--primary-border); margin-top: 8px; line-height: 1.5; color: #1e293b; }
-    .map-layer-bar { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 6px; font-size: 0.76rem; color: #64748b; flex-wrap: wrap; }
-    .leaflet-tooltip.pin-label {
-      background: #1e293b; color: #fff; border: 1px solid #fff; border-radius: 999px;
-      padding: 2px 8px; font-size: 0.72rem; font-weight: 600; box-shadow: 0 2px 6px rgba(0,0,0,0.28);
-    }
-    .leaflet-tooltip.pin-label::before { display: none; }
-    .leaflet-tooltip.pin-label.customer { background: #dc2626; }
-    .custom-pin-dot { border-radius: 50%; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.35); }
-    .form-group { margin-bottom: 12px; }
-    .form-label { display: block; font-size: 0.85rem; font-weight: 500; margin-bottom: 4px; color: #1e293b; }
-    .form-input { width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 16px; background: #fff; color: #1e293b; }
-    .summary-box { background: #f8fafc; padding: 14px; border-radius: 12px; margin-top: 12px; border: 1px solid #e2e8f0; color: #1e293b; }
-    .summary-row { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.92rem; gap: 8px; }
-    .summary-total { display: flex; justify-content: space-between; font-size: 1.08rem; font-weight: 700; color: var(--price-color); border-top: 1px solid #e2e8f0; padding-top: 8px; margin-top: 6px; gap: 8px; }
-    .action-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 14px; }
-    @media (min-width: 480px) { .action-grid { grid-template-columns: 1fr 1fr; } }
-    .btn-pay {
-      grid-column: 1 / -1; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-      color: #fff; border: none; padding: 13px; border-radius: 12px; font-size: 1rem; font-weight: 700;
-      cursor: pointer; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
-    }
-    .btn-copy { background: #1e293b; color: #fff; border: none; padding: 11px; border-radius: 12px; font-weight: 600; cursor: pointer; font-size: 0.88rem; }
-    .btn-line { background: #06c755; color: #fff; border: none; padding: 11px; border-radius: 12px; font-weight: 600; cursor: pointer; font-size: 0.88rem; }
-    .qr-card { background: #f8fafc; border: 2px dashed #93c5fd; border-radius: 16px; padding: 16px; text-align: center; margin: 12px 0; }
-    .qr-img { width: 210px; height: 210px; object-fit: contain; background: #fff; padding: 8px; border-radius: 12px; border: 1px solid #e2e8f0; margin: 8px auto; display: block; }
-    .bank-info-box { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; margin-top: 10px; text-align: left; font-size: 0.9rem; color: #1e293b; }
-    .pay-amount-display { font-size: 2rem; font-weight: 700; color: var(--price-color); }
-    .pending-fee-banner {
-      display: none; background: #fffbeb; border: 1px solid #fcd34d; color: #92400e;
-      border-radius: 10px; padding: 9px 11px; font-size: 0.81rem; margin: 8px 0; line-height: 1.45; text-align: left;
-    }
-    .pending-fee-banner.show { display: block; }
-    .locked-shop-info {
-      background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 12px; padding: 11px 12px;
-      margin: 10px 0; font-size: 0.82rem; color: #334155; display: flex; justify-content: space-between;
-      align-items: center; gap: 10px; flex-wrap: wrap;
-    }
-
-    /* Unpublished Banner */
-    .unpublished-banner {
-      display: none; background: #fef3c7; border: 1px solid #f59e0b; color: #92400e;
-      border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 0.82rem;
-      line-height: 1.45; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-    }
-    .unpublished-banner.show { display: flex; }
-    .btn-go-publish {
-      background: #d97706; color: #fff; border: none; padding: 6px 12px; border-radius: 8px;
-      font-size: 0.78rem; font-weight: 700; cursor: pointer; white-space: nowrap;
-    }
-
-    /* Admin Tabs */
-    .admin-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 14px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; }
-    .admin-tab { flex: 1 1 30%; padding: 8px 5px; border-radius: 8px; border: 1px solid #e2e8f0; background: #f8fafc; color: #334155; font-size: 0.76rem; font-weight: 600; cursor: pointer; text-align: center; white-space: nowrap; }
-    .admin-tab.active { background: #1e293b; color: #fff; border-color: #1e293b; }
-    .admin-panel { display: none; }
-    .admin-panel.active { display: block; }
-
-    /* Template Selector Cards */
-    .tpl-options-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; margin: 10px 0 12px; }
-    .tpl-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin-top: 6px; font-size: 0.8rem; color: #1e293b; }
-    .tpl-checks label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
-    .tpl-list { display: flex; flex-direction: column; gap: 10px; }
-    .tpl-card { border: 2px solid #e2e8f0; border-radius: 14px; padding: 12px; background: #fff; display: flex; flex-direction: column; gap: 8px; transition: 0.15s; }
-    .tpl-card.current { border-color: #16a34a; background: #f0fdf4; }
-    .tpl-top { display: flex; align-items: flex-start; gap: 10px; }
-    .tpl-icon { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; flex-shrink: 0; }
-    .tpl-info { flex: 1; min-width: 0; }
-    .tpl-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-    .tpl-name { font-weight: 700; font-size: 0.94rem; color: #0f172a; }
-    .tpl-badge { font-size: 0.68rem; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: #f1f5f9; color: #334155; }
-    .tpl-badge.active { background: #16a34a; color: #fff; }
-    .tpl-desc { font-size: 0.77rem; color: #475569; margin-top: 2px; line-height: 1.4; }
-    .tpl-bottom { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .btn-apply-tpl { background: #1e293b; color: #fff; border: none; padding: 7px 13px; border-radius: 9px; font-size: 0.8rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
-    .btn-apply-tpl:hover { opacity: 0.9; }
-    .btn-preview-live {
-      width: 100%; background: #eff6ff; color: #1d4ed8; border: 1.5px solid #93c5fd;
-      padding: 10px; border-radius: 10px; font-size: 0.88rem; font-weight: 600; cursor: pointer; margin-top: 10px;
-    }
-
-    /* Theme Picker */
-    .preset-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin: 8px 0 12px; }
-    @media (min-width: 480px) { .preset-grid { grid-template-columns: repeat(3, 1fr); } }
-    .preset-btn { display: flex; align-items: center; gap: 7px; padding: 8px 9px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; color: #1e293b; font-size: 0.78rem; font-weight: 600; cursor: pointer; text-align: left; }
-    .preset-dots { display: flex; flex-shrink: 0; }
-    .preset-dot { width: 13px; height: 13px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.15); margin-left: -4px; }
-    .preset-dot:first-child { margin-left: 0; }
-    .theme-preview { border: 1px solid #cbd5e1; border-radius: 12px; overflow: hidden; margin-bottom: 12px; }
-    .pv-header { padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; }
-    .pv-body { padding: 10px 12px; }
-    .pv-cats { display: flex; gap: 6px; margin-bottom: 8px; }
-    .pv-pill { font-size: 0.7rem; padding: 3px 9px; border-radius: 999px; font-weight: 600; }
-    .pv-card { display: flex; gap: 10px; align-items: center; padding: 8px; border-radius: 10px; border: 1px solid; margin-bottom: 8px; }
-    .pv-thumb { width: 46px; height: 46px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0; }
-    .pv-cart { padding: 8px 12px; border-radius: 10px; display: flex; justify-content: space-between; font-size: 0.76rem; font-weight: 600; }
-    .color-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
-    .color-item { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 7px 9px; border: 1px solid #e2e8f0; border-radius: 10px; background: #f8fafc; }
-    .color-meta { min-width: 0; }
-    .color-name { font-size: 0.76rem; font-weight: 600; color: #1e293b; line-height: 1.2; }
-    .color-hex { font-size: 0.68rem; color: #64748b; text-transform: uppercase; }
-    .color-input { width: 34px; height: 30px; border: none; border-radius: 6px; padding: 0; background: none; cursor: pointer; flex-shrink: 0; }
-
-    /* Menu Admin */
-    .admin-menu-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
-    .btn-toggle-add { background: var(--primary); color: var(--primary-text); border: none; padding: 9px 14px; border-radius: 10px; font-size: 0.88rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
-    .admin-form-card { background: var(--primary-soft); padding: 14px; border-radius: 14px; border: 1px solid var(--primary-border); margin-bottom: 14px; display: none; }
-    .admin-form-card.open { display: block; }
-    .admin-menu-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px; border: 1px solid #e2e8f0; border-radius: 12px; margin-bottom: 8px; background: #fff; color: #1e293b; flex-wrap: wrap; }
-    .admin-thumb { width: 52px; height: 52px; border-radius: 8px; background: var(--img-bg); display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; font-size: 1.5rem; }
-    .admin-thumb img { width: 100%; height: 100%; object-fit: cover; }
-    .btn-sm { padding: 5px 9px; border-radius: 7px; border: 1px solid #cbd5e1; background: #f8fafc; color: #1e293b; font-size: 0.78rem; cursor: pointer; text-decoration: none; display: inline-block; }
-    .btn-sm.upload { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; font-weight: 500; }
-    .btn-sm.del { background: #fef2f2; border-color: #fecaca; color: #dc2626; }
-    .btn-primary-full { width: 100%; background: var(--primary); color: var(--primary-text); border: none; padding: 11px; border-radius: 10px; font-weight: 600; cursor: pointer; margin-top: 8px; }
-    .btn-export { width: 100%; background: #16a34a; color: #fff; border: none; padding: 13px; border-radius: 12px; font-size: 0.95rem; font-weight: 600; cursor: pointer; margin-top: 10px; }
-    .btn-gh-publish {
-      width: 100%; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-      color: #fff; border: none; padding: 13px; border-radius: 12px; font-size: 0.96rem;
-      font-weight: 700; cursor: pointer; margin-top: 8px;
-    }
-    .btn-gh-publish:disabled { opacity: 0.6; cursor: wait; }
-    .gh-box {
-      background: #f8fafc; border: 1.5px solid #94a3b8; border-radius: 12px;
-      padding: 13px; margin-bottom: 12px; font-size: 0.84rem;
-    }
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .hint { font-size: 0.78rem; color: #64748b; margin-top: 4px; line-height: 1.45; }
-    .btn-primary-full:disabled { opacity: 0.65; cursor: wait; }
-
-    /* Out of stock */
-    .food-card.sold-out { opacity: 0.88; }
-    .food-card.sold-out .food-img-wrap img,
-    .food-card.sold-out .food-emoji { filter: grayscale(75%); opacity: 0.5; }
-    .food-card.sold-out .food-price { color: var(--muted); }
-    .sold-out-badge {
-      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      background: rgba(220, 38, 38, 0.92); color: #fff; font-size: 0.82rem; font-weight: 700;
-      padding: 4px 12px; border-radius: 999px; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,0.28); z-index: 2;
-    }
-    .btn-sold-out {
-      background: #e2e8f0; color: #64748b; border: none; padding: 6px 12px;
-      border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: not-allowed; white-space: nowrap;
-    }
-    .admin-menu-item.sold-out { background: #fef2f2; border-color: #fecaca; }
-    .admin-menu-item.sold-out .admin-thumb img,
-    .admin-menu-item.sold-out .admin-thumb { opacity: 0.5; filter: grayscale(65%); }
-    .admin-sold-badge {
-      display: inline-block; background: #dc2626; color: #fff; font-size: 0.68rem;
-      font-weight: 600; padding: 1px 6px; border-radius: 999px; margin-left: 5px; vertical-align: middle;
-    }
-    .btn-sm.stock-on { background: #f0fdf4; border-color: #86efac; color: #166534; font-weight: 600; }
-    .btn-sm.stock-off { background: #dc2626; border-color: #dc2626; color: #fff; font-weight: 600; }
-    .stock-filter-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
-    .stock-filter-btn { padding: 5px 10px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; color: #334155; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
-    .stock-filter-btn.active { background: #1e293b; color: #fff; border-color: #1e293b; }
-    .stock-filter-btn.reset-all { margin-left: auto; background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
-    .github-step-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; padding: 13px; margin-bottom: 12px; font-size: 0.84rem; color: #14532d; line-height: 1.65; }
-    .warn-box { background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 11px 13px; margin-bottom: 12px; font-size: 0.81rem; color: #92400e; line-height: 1.55; }
-    .empty-state { grid-column: 1 / -1; text-align: center; padding: 36px 16px; color: var(--muted); background: var(--card); border: 1px dashed var(--border); border-radius: 14px; }
-    .btn-secondary-full { width: 100%; background: #1e293b; color: #fff; border: none; padding: 11px; border-radius: 10px; font-weight: 600; cursor: pointer; margin-top: 8px; }
-    .btn-outline-full { width: 100%; background: #fff; color: #334155; border: 1px solid #cbd5e1; padding: 10px; border-radius: 10px; font-weight: 600; cursor: pointer; margin-top: 8px; font-size: 0.86rem; }
-    .toast-msg {
-      position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff;
-      padding: 9px 16px; border-radius: 999px; font-size: 0.84rem; z-index: 999; box-shadow: 0 6px 16px rgba(0,0,0,0.28);
-      opacity: 0; pointer-events: none; transition: opacity 0.2s; max-width: calc(100% - 32px); text-align: center;
-    }
-    .toast-msg.show { opacity: 1; }
-  </style>
-</head>
-<body>
-  <header>
-    <div class="header-inner">
-      <div>
-        <div class="shop-title" id="display-shop-name">ร้านดนัยคอหมูย่าง</div>
-        <div class="shop-sub" id="display-shop-tagline">ย่างเตาถ่านหอมกรุ่น น้ำจิ้มแจ่วรสเด็ด</div>
-        <div class="promo-pill" id="display-promo-badge">🛵 ส่งฟรี 1.5 กม. แรก • รับจองโต๊ะล่วงหน้า</div>
-      </div>
-      <div class="header-actions">
-        <a id="header-shop-map-link" href="https://maps.app.goo.gl/SQN5xq5KQNMbCMgT6?g_st=ic" target="_blank" rel="noopener noreferrer" class="btn-settings">📍 แผนที่ร้าน</a>
-        <button type="button" class="btn-settings" onclick="openAdminAuth()">⚙️ ตั้งค่าร้าน</button>
-      </div>
-    </div>
-  </header>
-
-  <div class="controls-wrap">
-    <input type="text" id="search-input" class="search-box" placeholder="🔍 ค้นหาชื่อเมนูอาหาร..." oninput="renderMenu()" />
-    <div class="cat-tabs" id="category-tabs"></div>
+  <div class="hint" style="margin-bottom:8px;">
+    กด <b>ดึงตำแหน่งฉัน (GPS)</b> เพื่อคำนวณค่าส่งทันที หรือวางพิกัด/แตะตำแหน่งบ้านคุณบนแผนที่ด้านล่าง
   </div>
 
-  <main class="container">
-    <div class="menu-count" id="menu-count-label">แสดงทั้งหมด 0 รายการ</div>
-    <div class="menu-grid" id="menu-grid"></div>
-  </main>
-
-  <div class="cart-bar" id="floating-cart-bar" onclick="openCartModal()">
-    <div class="cart-bar-left">
-      <span class="cart-badge" id="cart-total-qty">0 รายการ</span>
-      <span id="cart-bar-label">ตะกร้า / จองโต๊ะ / ชำระเงิน</span>
-    </div>
-    <div class="cart-bar-right" id="cart-subtotal-bar">0 ฿</div>
+  <div class="map-actions-row" style="margin-bottom:8px;">
+    <button type="button" id="btn-get-gps" class="btn-gps-sm" onclick="getMyGPS()">📡 ดึงตำแหน่งฉัน (GPS)</button>
+    <button type="button" class="btn-map-ext" onclick="pinCenterOnMap()">📍 ปักหมุดตรงกลางจอ</button>
   </div>
 
-  <!-- Cart / Checkout Modal -->
-  <div class="modal-backdrop" id="cart-modal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div class="modal-title" id="cart-modal-title">🛒 สั่งอาหาร / จองโต๊ะ / ชำระเงิน</div>
-        <button type="button" class="btn-close" onclick="closeModal('cart-modal')">✕</button>
-      </div>
-      <div class="modal-body">
-        <div class="mode-switch">
-          <button type="button" class="mode-btn active" id="mode-btn-delivery" onclick="setOrderMode('delivery')">🛵 จัดส่งถึงบ้าน</button>
-          <button type="button" class="mode-btn" id="mode-btn-dinein" onclick="setOrderMode('dinein')">🍽️ จองโต๊ะระบุวัน-เวลา</button>
-        </div>
-        <div id="cart-items-list"></div>
+  <div class="map-search-row">
+    <input
+      type="text"
+      id="map-search-input"
+      class="map-search-input"
+      placeholder="วางพิกัด/ลิงก์ Google Maps หรือชื่อซอย..."
+      onkeydown="if(event.key==='Enter'){event.preventDefault();findFromSearchInput();}"
+    />
+    <button type="button" id="btn-map-find" class="btn-map-find" onclick="findFromSearchInput()">🔎 ปักหมุด</button>
+  </div>
 
-        <div class="delivery-box" id="section-delivery">
-          <div class="box-title-orange" id="delivery-box-title">📍 ส่งลิงก์ Google Maps จุดส่งให้ร้านคำนวณค่าจัดส่ง</div>
-          <a id="delivery-shop-map-link" href="https://maps.app.goo.gl/SQN5xq5KQNMbCMgT6?g_st=ic" target="_blank" rel="noopener noreferrer" class="shop-map-link-pill">🗺️ ดูตำแหน่งร้านบน Google Maps</a>
-          <div class="hint" style="color:var(--primary-ink); margin-bottom:8px;">กรุณากดแชร์ตำแหน่งจาก Google Maps แล้ว<b>วางลิงก์จุดส่ง</b>ด้านล่าง หรือกด <b>ดึงตำแหน่งฉัน (GPS)</b> เพื่อส่งลิงก์ให้ร้านคำนวณค่าส่งครับ</div>
-          <div class="map-search-row">
-            <input type="text" id="cust-map-input" class="map-search-input" placeholder="วางลิงก์ Google Maps ของคุณ (เช่น https://maps.app.goo.gl/...)" oninput="onCustomerMapTyping()" onkeydown="if(event.key==='Enter'){event.preventDefault(); handleCustomerMapInput();}" />
-            <button type="button" class="btn-map-find" onclick="handleCustomerMapInput()">ใช้ลิงก์นี้</button>
-          </div>
-          <a id="cust-link-preview" href="#" target="_blank" rel="noopener noreferrer" class="cust-link-preview">🔗 ทดสอบเปิดลิงก์จุดส่งที่ระบุ</a>
-          <div class="map-actions-row">
-            <button type="button" class="btn-gps-sm" onclick="getCustomerGPS()">📡 ดึงตำแหน่งฉัน (GPS)</button>
-            <button type="button" class="btn-map-ext" onclick="toggleCustomerMapPanel()" id="btn-toggle-cust-map">🗺️ แตะปักหมุดบนแผนที่</button>
-          </div>
-          <div class="map-panel-wrap" id="cust-map-panel">
-            <div class="map-wrap">
-              <div id="customer-map" class="map-box"></div>
-              <div class="map-center-crosshair">✚</div>
-            </div>
-            <div class="map-layer-bar">
-              <span id="cust-map-status-note"></span>
-              <button type="button" class="btn-sm" onclick="toggleMapLayer()">🗺️ สลับแผนที่ (<span class="map-layer-label-text">OSM ไทย</span>)</button>
-            </div>
-            <button type="button" class="btn-outline-full" style="margin-top:6px; border-color:var(--primary-border); color:var(--primary-ink);" onclick="pinAtMapCenter()">📍 ปักหมุดจุดส่งตรงกลางจอ</button>
-          </div>
-          <div class="distance-status" id="distance-status">👆 กรุณาวางลิงก์ Google Maps จุดส่ง หรือกด <b>ดึงตำแหน่งฉัน (GPS)</b> ด้านบนครับ (ส่งฟรีไม่เกิน <span id="rule-free-km-text">1.5</span> กม.)</div>
-          <div class="form-group" style="margin-top:10px; margin-bottom:0;">
-            <label class="form-label">รายละเอียดที่อยู่จัดส่ง / จุดสังเกต *</label>
-            <input type="text" id="cust-address" class="form-input" placeholder="เช่น บ้านเลขที่ 12/3 ซอย 5 รั้วสีเขียว" />
-          </div>
-        </div>
-
-        <div class="reserve-box" id="section-dinein" style="display:none;">
-          <div class="box-title-blue" id="reserve-box-title">🍽️ ข้อมูลการจองโต๊ะล่วงหน้า</div>
-          <a id="reserve-shop-map-link" href="https://maps.app.goo.gl/SQN5xq5KQNMbCMgT6?g_st=ic" target="_blank" rel="noopener noreferrer" class="shop-map-link-pill">📍 นำทางมาร้านบน Google Maps</a>
-          <div class="row-2">
-            <div class="form-group"><label class="form-label" id="res-date-label">วันที่ต้องการจอง *</label><input type="date" id="res-date" class="form-input" /></div>
-            <div class="form-group"><label class="form-label" id="res-time-label">เวลาที่เข้าร้าน *</label><input type="time" id="res-time" class="form-input" value="18:00" /></div>
-          </div>
-          <div class="row-2">
-            <div class="form-group" style="margin-bottom:0;">
-              <label class="form-label" id="res-guests-label">จำนวนลูกค้า (ท่าน)</label>
-              <select id="res-guests" class="form-input"></select>
-            </div>
-            <div class="form-group" style="margin-bottom:0;">
-              <label class="form-label" id="res-zone-label">โซนที่นั่งที่ต้องการ</label>
-              <select id="res-zone" class="form-input"></select>
-            </div>
-          </div>
-          <div class="hint" id="reserve-hint" style="color:#1e40af; margin-top:6px;">* สามารถกดจองโต๊ะอย่างเดียว หรือเลือกสั่งอาหารล่วงหน้าพร้อมกันได้เลยครับ</div>
-        </div>
-
-        <div class="row-2">
-          <div class="form-group"><label class="form-label">ชื่อผู้สั่ง / ผู้ติดต่อ *</label><input type="text" id="cust-name" class="form-input" placeholder="ระบุชื่อเล่น/ชื่อจริง" /></div>
-          <div class="form-group"><label class="form-label">เบอร์โทรติดต่อ *</label><input type="tel" id="cust-phone" class="form-input" placeholder="08x-xxx-xxxx" /></div>
-        </div>
-        <div class="form-group"><label class="form-label">หมายเหตุถึงร้าน</label><input type="text" id="cust-note" class="form-input" placeholder="เช่น ไม่ใส่พริก / แยกน้ำจิ้ม" /></div>
-
-        <div class="summary-box">
-          <div class="summary-row"><span id="summary-item-label">ค่าอาหารรวม</span><span id="summary-food">0 ฿</span></div>
-          <div class="summary-row" id="summary-delivery-row"><span><span id="summary-shipping-label">ค่าจัดส่ง</span> (<span id="summary-dist-label">รอระบุลิงก์จุดส่ง</span>)</span><span id="summary-delivery">รอร้านแจ้ง</span></div>
-          <div class="summary-total"><span id="summary-total-label">ยอดรวมค่าอาหาร</span><span id="summary-grand-total">0 ฿</span></div>
-        </div>
-
-        <div class="action-grid">
-          <button type="button" class="btn-pay" onclick="openPaymentModal()">💳 ชำระเงิน (สแกน QR / โอนบัญชี)</button>
-          <button type="button" class="btn-copy" onclick="copyOrderText()">📋 คัดลอกรายการ</button>
-          <button type="button" class="btn-line" onclick="sendOrderLine(false)">💬 ส่งออเดอร์ &amp; ลิงก์เข้า LINE ร้าน</button>
-        </div>
-      </div>
+  <div id="map-panel-wrap" class="map-panel-wrap open">
+    <div class="map-wrap">
+      <div id="delivery-map" class="map-box"></div>
+      <div class="map-center-crosshair" aria-hidden="true">📍</div>
+    </div>
+    <div class="map-layer-bar">
+      <span id="map-layer-label">แผนที่: OpenStreetMap</span>
+      <button type="button" class="btn-sm" onclick="toggleMapLayer()">🗺️ สลับแผนที่ (แผนที่สำรอง)</button>
     </div>
   </div>
 
-  <!-- Payment Modal -->
-  <div class="modal-backdrop" id="payment-modal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div class="modal-title" id="pay-modal-title">💳 ชำระเงินค่าอาหาร / มัดจำจองโต๊ะ</div>
-        <button type="button" class="btn-close" onclick="closeModal('payment-modal')">✕</button>
-      </div>
-      <div class="modal-body" style="text-align:center;">
-        <div style="font-size:0.9rem; color:#64748b;" id="pay-modal-subtitle">ยอดชำระสุทธิ</div>
-        <div class="pay-amount-display" id="pay-modal-amount">0 ฿</div>
-        <div id="pay-pending-banner" class="pending-fee-banner">
-          ⚠️ <b>ยอดนี้เป็นเฉพาะค่าอาหาร (ยังไม่รวมค่าจัดส่ง)</b> กรุณากดส่งออเดอร์พร้อมลิงก์แผนที่เข้าแชท LINE เพื่อรอร้านแจ้งค่าส่งสุทธิก่อนโอนเงินนะครับ
-        </div>
-        <div class="qr-card">
-          <div style="font-weight:600; font-size:0.92rem; color:#1e3a8a;">สแกน QR Code เพื่อชำระเงิน</div>
-          <img id="pay-qr-image" class="qr-img" src="" alt="QR Code ชำระเงิน" onerror="this.style.display='none'; document.getElementById('pay-qr-empty').style.display='block';" />
-          <div id="pay-qr-empty" class="hint" style="padding:14px 8px; display:none;">ยังไม่ได้ตั้งรูป QR Code (สามารถโอนผ่านเลขบัญชีด้านล่าง หรืออัปโหลด QR ในหน้าตั้งค่าร้าน)</div>
-          <div class="bank-info-box">
-            <div><b>ธนาคาร / ช่องทาง:</b> <span id="pay-bank-name">พร้อมเพย์</span></div>
-            <div><b>ชื่อบัญชี:</b> <span id="pay-acc-name">ร้านดนัยคอหมูย่าง</span></div>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px; gap:8px; flex-wrap:wrap;">
-              <span><b>เลขบัญชี / พร้อมเพย์:</b> <span id="pay-acc-no" style="color:#2563eb; font-weight:700;">089-000-0000</span></span>
-              <button type="button" class="btn-sm upload" onclick="copyBankAccount()">📋 คัดลอกเลข</button>
-            </div>
-          </div>
-        </div>
-        <div style="font-size:0.82rem; color:#64748b; margin-bottom:12px;">เมื่อโอนเงินเรียบร้อยแล้ว กดปุ่มสีเขียวด้านล่างเพื่อส่งรายการสั่งซื้อและแนบสลิปในแชท LINE OA ของร้านครับ</div>
-        <button type="button" class="btn-line" style="width:100%; padding:14px; font-size:1rem;" onclick="sendOrderLine(true)">✅ โอนเงินแล้ว — ส่งออเดอร์ &amp; แนบสลิปใน LINE ร้าน</button>
-      </div>
-    </div>
+  <div id="distance-status" class="distance-status">
+    แตะบนแผนที่ กดดึงตำแหน่ง GPS หรือวางพิกัดเพื่อคำนวณค่าจัดส่ง
   </div>
+  <a
+    id="cust-link-preview"
+    class="cust-link-preview"
+    href="#"
+    target="_blank"
+    rel="noopener noreferrer"
+  >🔗 เปิดตรวจหมุดจุดส่งลูกค้าบน Google Maps</a>
+</div>
 
-  <!-- Admin Modal -->
-  <div class="modal-backdrop" id="admin-modal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div class="modal-title">⚙️ ตั้งค่าร้าน &amp; จัดการสินค้า</div>
-        <button type="button" class="btn-close" onclick="closeModal('admin-modal')">✕</button>
-      </div>
-      <div class="modal-body">
-        <div id="unpublished-banner" class="unpublished-banner">
-          <span>⚠️ <b>มีการแก้ไขที่ลูกค้ายังไม่เห็น!</b> การเปลี่ยนแปลงยังอยู่แค่ในเครื่องนี้ ต้องเผยแพร่ขึ้น GitHub เพื่อให้ลูกค้าทุกคนเห็นครับ</span>
-          <button type="button" class="btn-go-publish" onclick="switchAdminTab(4)">ไปเผยแพร่</button>
-        </div>
+<!-- ===== 2) ส่วน JavaScript: วางก่อนปิด </body> (แทนที่โค้ดแผนที่/ระยะทางเดิม) ===== -->
+<script>
+(() => {
+  'use strict';
 
-        <div class="admin-tabs">
-          <button type="button" class="admin-tab active" onclick="switchAdminTab(0)">1. ร้าน &amp; ค่าส่ง</button>
-          <button type="button" class="admin-tab" onclick="switchAdminTab(1)">2. เทมเพลต</button>
-          <button type="button" class="admin-tab" onclick="switchAdminTab(2)">3. สี &amp; ธีม</button>
-          <button type="button" class="admin-tab" onclick="switchAdminTab(3)">4. เมนู &amp; รูป</button>
-          <button type="button" class="admin-tab" onclick="switchAdminTab(4)">5. ขึ้น GitHub</button>
-        </div>
+  // *** จุดที่ต้องแก้ให้ตรงกับไฟล์เดิมของคุณ ***
+  const DELIVERY_CONFIG = {
+    shopName: 'ร้านดนัยคอหมูย่าง',
+    shopLat: 13.850000,      // <- แก้เป็นละติจูดร้านจริงจากไฟล์เดิม
+    shopLng: 100.580000,     // <- แก้เป็นลองจิจูดร้านจริงจากไฟล์เดิม
+    freeKm: 1.5,             // ส่งฟรี 1.5 กม. แรก
+    perKmRateAfterFree: 15,  // ตัวอย่างอัตราค่าส่ง (4.64 - 1.5 = 3.14 -> ~47 บาท) แก้ให้ตรงสูตรเดิมได้
+    roadFallbackFactor: 1.28,// ตัวคูณระยะเส้นตรงเมื่อ OSRM ใช้งานไม่ได้ชั่วคราว
+    shortLinkResolverUrl: '' // (ไม่บังคับ) ใส่ URL ของ Cloudflare Worker / Apps Script หากต้องการคลี่ลิงก์ย่ออัตโนมัติ
+  };
 
-        <!-- Panel 0: Shop Settings -->
-        <div class="admin-panel active" id="admin-panel-0">
-          <div class="form-group"><label class="form-label">ชื่อร้านค้า</label><input type="text" id="cfg-shop-name" class="form-input" /></div>
-          <div class="form-group"><label class="form-label">คำโปรยหน้าร้าน</label><input type="text" id="cfg-shop-tagline" class="form-input" /></div>
-          <div class="form-group"><label class="form-label">ป้ายโปรโมชันใต้ชื่อร้าน (ใส่ข้อความและอีโมจิเองได้)</label><input type="text" id="cfg-promo-badge" class="form-input" /></div>
-          <div class="row-2">
-            <div class="form-group"><label class="form-label">LINE OA ID รับออเดอร์ (มี @)</label><input type="text" id="cfg-line-oa" class="form-input" placeholder="@603atvqb" /></div>
-            <div class="form-group"><label class="form-label">รหัสผ่านเข้าหน้าตั้งค่า (PIN)</label><input type="text" id="cfg-admin-pin" class="form-input" /></div>
-          </div>
-
-          <div class="locked-shop-info">
-            <span>📍 ลิงก์ที่ตั้งร้านล็อกไว้ในโค้ดแล้ว (ไม่ต้องตั้งค่าที่นี่)</span>
-            <a id="admin-shop-map-link" href="https://maps.app.goo.gl/SQN5xq5KQNMbCMgT6?g_st=ic" target="_blank" rel="noopener noreferrer" class="btn-sm upload">เปิดดูลิงก์ร้าน</a>
-          </div>
-
-          <div style="background:var(--primary-soft); padding:12px; border-radius:12px; margin:10px 0; border:1px solid var(--primary-border);">
-            <div style="font-weight:600; font-size:0.93rem; color:var(--primary-ink); margin-bottom:4px;">🛵 เกณฑ์ค่าจัดส่ง (ใช้คำนวณอัตโนมัติเมื่อระบุ SHOP_LAT/LNG ในโค้ด)</div>
-            <div class="row-2" style="margin-top:8px;">
-              <div class="form-group"><label class="form-label">ส่งฟรีไม่เกิน (กม.)</label><input type="number" step="0.1" min="0" id="cfg-free-km" class="form-input" /></div>
-              <div class="form-group"><label class="form-label">ค่าส่งเริ่มต้นเมื่อเกิน (฿)</label><input type="number" min="0" id="cfg-base-fee" class="form-input" /></div>
-            </div>
-            <div class="form-group" style="margin-bottom:0;"><label class="form-label">เพิ่มกิโลเมตรละ (฿/กม. ปัดขึ้น)</label><input type="number" min="0" id="cfg-per-km-fee" class="form-input" /></div>
-          </div>
-
-          <div style="background:#eff6ff; padding:12px; border-radius:12px; margin:10px 0; border:1px solid #bfdbfe;">
-            <div style="font-weight:600; font-size:0.93rem; color:#1e40af; margin-bottom:8px;">💳 ข้อมูลรับชำระเงิน &amp; QR Code</div>
-            <div class="row-2">
-              <div class="form-group"><label class="form-label">ธนาคาร / ช่องทาง</label><input type="text" id="cfg-bank-name" class="form-input" /></div>
-              <div class="form-group"><label class="form-label">เลขบัญชี / พร้อมเพย์</label><input type="text" id="cfg-acc-no" class="form-input" /></div>
-            </div>
-            <div class="form-group"><label class="form-label">ชื่อบัญชี</label><input type="text" id="cfg-acc-name" class="form-input" /></div>
-            <div class="form-group"><label class="form-label">ลิงก์รูป QR Code (หรือกดอัปโหลดด้านล่าง)</label><input type="text" id="cfg-qr-url" class="form-input" placeholder="https://... หรือเว้นว่างเพื่ออัปโหลด" /></div>
-            <input type="file" id="cfg-qr-file" accept="image/*" style="display:none;" onchange="handleQrUpload(this)" />
-            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-              <button type="button" class="btn-sm upload" onclick="document.getElementById('cfg-qr-file').click()">📤 อัปโหลดรูป QR จากเครื่อง</button>
-              <button type="button" class="btn-sm del" onclick="clearQrImage()">🗑️ ลบรูป QR</button>
-              <span class="hint" id="cfg-qr-status" style="margin:0;"></span>
-            </div>
-          </div>
-
-          <button type="button" class="btn-primary-full" onclick="saveShopSettings()">💾 บันทึกการตั้งค่าร้าน</button>
-          <button type="button" class="btn-preview-live" onclick="previewCustomerView()">👀 ดูหน้าลูกค้าตอนนี้</button>
-        </div>
-
-        <!-- Panel 1: Templates -->
-        <div class="admin-panel" id="admin-panel-1">
-          <div class="warn-box">
-            <b>สำคัญ:</b> กดเลือกเทมเพลตแล้วจะเปลี่ยน<b>ทั้งเลย์เอาต์และสีหน้าร้าน</b>ในเครื่องนี้ทันที (กดปุ่ม <b>👀 ดูหน้าลูกค้า</b> ด้านล่างเพื่อเช็ก)<br />
-            แต่ลูกค้าเครื่องอื่นจะเห็นก็ต่อเมื่อไปกดเผยแพร่ในแท็บ <b>5. ขึ้น GitHub</b> ครับ
-          </div>
-          <div class="tpl-options-box">
-            <div style="font-size:0.82rem; font-weight:700; color:#1e293b;">เลือกสิ่งที่จะปรับตามเทมเพลต:</div>
-            <div class="tpl-checks">
-              <label><input type="checkbox" id="tpl-opt-theme" checked /> ชุดสี &amp; ธีม</label>
-              <label><input type="checkbox" id="tpl-opt-text" checked /> คำโปรย &amp; ป้ายโปรฯ</label>
-              <label><input type="checkbox" id="tpl-opt-cats" /> หมวดหมู่หลัก (เมนูเดิมไม่หาย)</label>
-              <label><input type="checkbox" id="tpl-opt-zone" checked /> โซนที่นั่งจองโต๊ะ</label>
-            </div>
-          </div>
-          <div class="tpl-list" id="tpl-list"></div>
-          <button type="button" class="btn-preview-live" onclick="previewCustomerView()">👀 ปิดหน้าต่างนี้เพื่อดูหน้าลูกค้าจริง</button>
-        </div>
-
-        <!-- Panel 2: Theme & Colors -->
-        <div class="admin-panel" id="admin-panel-2">
-          <div style="font-size:0.86rem; font-weight:700;">ชุดสีสำเร็จรูป</div>
-          <div class="preset-grid" id="theme-preset-grid"></div>
-          <div style="font-size:0.84rem; font-weight:700; margin-bottom:6px;">ตัวอย่างหน้าตาหน้าร้าน</div>
-          <div class="theme-preview" id="theme-preview"></div>
-          <div style="font-size:0.84rem; font-weight:700; margin-bottom:6px;">ปรับสีเองแบบละเอียด</div>
-          <div class="color-grid" id="color-picker-grid"></div>
-          <button type="button" class="btn-primary-full" onclick="saveThemeSettings()">💾 บันทึกชุดสีนี้</button>
-          <button type="button" class="btn-outline-full" onclick="resetDefaultTheme()">↺ คืนค่าสีตามเทมเพลตปัจจุบัน</button>
-          <button type="button" class="btn-preview-live" onclick="previewCustomerView()">👀 ปิดหน้าต่างนี้เพื่อดูหน้าลูกค้าจริง</button>
-        </div>
-
-        <!-- Panel 3: Menu & Photos -->
-        <div class="admin-panel" id="admin-panel-3">
-          <div class="warn-box">
-            💡 อัปโหลดรูปเมนูแล้วระบบจะ <b>ย่อขนาดให้อัตโนมัติ</b> เพื่อไม่ให้ไฟล์ใหญ่เกินไป<br />
-            หลังจัดการเสร็จ ต้องไปแท็บ <b>5. ขึ้น GitHub</b> เพื่ออัปเดตให้ลูกค้าทุกเครื่องเห็นครับ
-          </div>
-          <div class="admin-menu-toolbar">
-            <div style="font-weight:700; font-size:0.92rem;">รายการเมนู (<span id="admin-menu-count">0</span>)</div>
-            <button type="button" class="btn-toggle-add" onclick="openAddMenuForm()">➕ เพิ่มเมนูใหม่</button>
-          </div>
-
-          <div class="admin-form-card" id="admin-menu-form">
-            <div style="font-weight:700; font-size:0.92rem; color:var(--primary-ink); margin-bottom:8px;" id="admin-form-title">➕ เพิ่มเมนูอาหารใหม่</div>
-            <input type="hidden" id="adm-item-id" />
-            <div class="form-group"><label class="form-label">ชื่อเมนู *</label><input type="text" id="adm-item-name" class="form-input" placeholder="เช่น คอหมูย่างเตาถ่าน (ชุดกลาง)" /></div>
-            <div class="row-2">
-              <div class="form-group">
-                <label class="form-label">หมวดหมู่ *</label>
-                <input type="text" id="adm-item-cat" class="form-input" list="cat-datalist" placeholder="เช่น เมนูย่าง" />
-                <datalist id="cat-datalist"></datalist>
-              </div>
-              <div class="form-group"><label class="form-label">ราคา (บาท) *</label><input type="number" min="0" id="adm-item-price" class="form-input" placeholder="80" /></div>
-            </div>
-            <div class="form-group"><label class="form-label">รายละเอียดสั้นๆ</label><input type="text" id="adm-item-desc" class="form-input" placeholder="เช่น พร้อมน้ำจิ้มแจ่วรสเด็ด" /></div>
-            <div class="row-2">
-              <div class="form-group"><label class="form-label">อีโมจิสำรอง (ตอนไม่มีรูป)</label><input type="text" id="adm-item-emoji" class="form-input" value="🥩" /></div>
-              <div class="form-group"><label class="form-label">สถานะสินค้า</label><select id="adm-item-stock" class="form-input"><option value="in">มีขายปกติ</option><option value="out">สินค้าหมด</option></select></div>
-            </div>
-            <div class="form-group">
-              <label class="form-label">รูปภาพเมนู (ใส่ลิงก์ / ชื่อไฟล์ในโฟลเดอร์ images/ หรืออัปโหลด)</label>
-              <input type="text" id="adm-item-img" class="form-input" placeholder="เช่น images/menu-01.jpg หรือ https://..." />
-              <div style="display:flex; gap:8px; align-items:center; margin-top:8px; flex-wrap:wrap;">
-                <input type="file" id="adm-item-file" accept="image/*" style="display:none;" onchange="handleFormImageUpload(this)" />
-                <button type="button" class="btn-sm upload" onclick="document.getElementById('adm-item-file').click()">📷 เลือกรูปจากมือถือ/คอมฯ</button>
-                <button type="button" class="btn-sm del" onclick="clearFormImage()">ลบรูป</button>
-                <span class="hint" id="adm-img-status" style="margin:0;"></span>
-              </div>
-            </div>
-            <div class="row-2">
-              <button type="button" class="btn-primary-full" style="margin-top:0;" onclick="saveMenuItem()">💾 บันทึกเมนู</button>
-              <button type="button" class="btn-outline-full" style="margin-top:0;" onclick="closeMenuForm()">ยกเลิก</button>
-            </div>
-          </div>
-
-          <div class="stock-filter-bar">
-            <button type="button" class="stock-filter-btn active" id="sf-all" onclick="setStockFilter('all')">ทั้งหมด</button>
-            <button type="button" class="stock-filter-btn" id="sf-in" onclick="setStockFilter('in')">มีขาย</button>
-            <button type="button" class="stock-filter-btn" id="sf-out" onclick="setStockFilter('out')">หมด</button>
-            <button type="button" class="stock-filter-btn reset-all" onclick="resetAllStock()">เปิดขายทั้งหมด</button>
-          </div>
-          <input type="file" id="quick-photo-file" accept="image/*" style="display:none;" onchange="handleQuickPhotoSelected(this)" />
-          <div id="admin-menu-list"></div>
-        </div>
-
-        <!-- Panel 4: Publish & Export to GitHub -->
-        <div class="admin-panel" id="admin-panel-4">
-          <div class="gh-box">
-            <div style="font-weight:700; font-size:0.93rem; color:#0f172a; margin-bottom:4px;">🚀 เผยแพร่ขึ้น GitHub ในคลิกเดียว (แนะนำ)</div>
-            <div class="hint" style="margin-top:0; margin-bottom:10px;">
-              Token นี้จะเก็บไว้ในเบราว์เซอร์<b>เครื่องนี้เท่านั้น</b> (ไม่ถูกฝังลงไฟล์เว็บที่ลูกค้าเปิด) — สร้างได้จาก GitHub → Settings → Developer settings → Personal access tokens (Fine-grained) โดยเปิดสิทธิ์ <b>Contents: Read and write</b> เฉพาะรีโพของร้าน
-            </div>
-            <div class="row-2">
-              <div class="form-group" style="margin-bottom:8px;"><label class="form-label">Owner / Username</label><input type="text" id="gh-owner" class="form-input" placeholder="anunat69-netizen" /></div>
-              <div class="form-group" style="margin-bottom:8px;"><label class="form-label">Repository</label><input type="text" id="gh-repo" class="form-input" placeholder="-" /></div>
-            </div>
-            <div class="row-2">
-              <div class="form-group" style="margin-bottom:8px;"><label class="form-label">Branch</label><input type="text" id="gh-branch" class="form-input" placeholder="main" /></div>
-              <div class="form-group" style="margin-bottom:8px;"><label class="form-label">ไฟล์ปลายทาง</label><input type="text" id="gh-path" class="form-input" placeholder="index.html" /></div>
-            </div>
-            <div class="form-group" style="margin-bottom:8px;">
-              <label class="form-label">GitHub Token (บันทึกเฉพาะเครื่องนี้)</label>
-              <input type="password" id="gh-token" class="form-input" placeholder="github_pat_... หรือ ghp_..." autocomplete="off" />
-            </div>
-            <button type="button" class="btn-gh-publish" id="btn-gh-publish" onclick="publishToGithub()">🚀 อัปเดตขึ้นเว็บ GitHub ให้ลูกค้าเห็นเลย</button>
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:8px; flex-wrap:wrap;">
-              <span class="hint" id="gh-pub-status" style="margin:0;"></span>
-              <button type="button" class="btn-sm del" onclick="clearGithubToken()">ลบ Token จากเครื่องนี้</button>
-            </div>
-            <div style="margin-top:8px;">
-              <a id="gh-live-link" href="https://anunat69-netizen.github.io/-/" target="_blank" rel="noopener noreferrer" class="btn-sm upload">🔗 เปิดลิงก์หน้าเว็บลูกค้าจริง</a>
-            </div>
-          </div>
-
-          <div class="summary-box" style="margin-top:0; margin-bottom:10px; font-size:0.86rem;">
-            <div class="summary-row"><span>เทมเพลตปัจจุบัน</span><b id="exp-template-name">-</b></div>
-            <div class="summary-row"><span>จำนวนเมนูทั้งหมด</span><b id="exp-menu-count">0 รายการ</b></div>
-            <div class="summary-row"><span>เมนูที่มีรูปภาพ</span><b id="exp-photo-count">0 รายการ</b></div>
-            <div class="summary-row" style="margin-bottom:0;"><span>ขนาดไฟล์โดยประมาณ</span><b id="exp-file-size">-</b></div>
-          </div>
-
-          <div class="github-step-box">
-            <b>วิธีสำรองแบบอัปโหลดเอง (กรณีไม่ใส่ Token):</b><br />
-            1. กดปุ่มสีเขียว <b>ดาวน์โหลดไฟล์ index.html ใหม่</b> ด้านล่าง<br />
-            2. เข้าหน้า GitHub ของร้าน → ไฟล์ <b>index.html</b> → แก้ไข/อัปโหลดทับ → กด <b>Commit changes</b><br />
-            3. รอ 1–2 นาที แล้วให้ลูกค้าเปิดลิงก์ใหม่ (หากมือถือยังจำหน้าเก่าให้กดรีเฟรชครับ)
-          </div>
-
-          <button type="button" class="btn-export" onclick="exportHtmlFile()">⬇️ ดาวน์โหลดไฟล์ index.html ใหม่</button>
-          <button type="button" class="btn-secondary-full" onclick="copyExportHtml()">📋 คัดลอกโค้ด HTML ทั้งหมด</button>
-          <div class="row-2" style="margin-top:8px;">
-            <button type="button" class="btn-outline-full" style="margin-top:0;" onclick="exportJsonBackup()">💾 สำรองข้อมูล (.json)</button>
-            <button type="button" class="btn-outline-full" style="margin-top:0;" onclick="document.getElementById('import-json-file').click()">📂 นำเข้าข้อมูล (.json)</button>
-          </div>
-          <input type="file" id="import-json-file" accept=".json,application/json" style="display:none;" onchange="importJsonBackup(this)" />
-          <button type="button" class="btn-outline-full" style="color:#dc2626; border-color:#fecaca;" onclick="resetLocalDraft()">↺ ล้างค่าที่แก้ค้างไว้ในเครื่องนี้ (ดึงค่าล่าสุดจากไฟล์เว็บ)</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="toast-msg" id="toast-msg"></div>
-
-  <!-- ข้อมูลร้าน (ไม่มีช่องที่ตั้งร้านในนี้แล้ว ลิงก์ร้านล็อกตายในตัวแปร SHOP_MAP_URL ด้านล่าง) -->
-  <script id="embedded-app-data" type="application/json">
-  {
-    "updatedAt": 1797509300000,
-    "templateId": "grill",
-    "shopName": "ร้านดนัยคอหมูย่าง",
-    "shopTagline": "ย่างเตาถ่านหอมกรุ่น น้ำจิ้มแจ่วรสเด็ด",
-    "promoBadge": "🛵 ส่งฟรี 1.5 กม. แรก • รับจองโต๊ะล่วงหน้า",
-    "lineOa": "@603atvqb",
-    "adminPin": "1234",
-    "delivery": {
-      "freeKm": 1.5,
-      "baseFee": 15,
-      "perKmFee": 8
-    },
-    "payment": {
-      "bankName": "พร้อมเพย์",
-      "accName": "ร้านดนัยคอหมูย่าง",
-      "accNo": "089-000-0000",
-      "qrUrl": ""
-    },
-    "booking": {
-      "guests": ["1-2 ท่าน", "3-4 ท่าน", "5-6 ท่าน", "7-10 ท่าน", "มากกว่า 10 ท่าน"],
-      "zones": ["ในร้าน (ห้องแอร์)", "ด้านนอก (รับลม)", "ริมถนน/หน้าเตา", "ไม่ระบุ (ตามร้านจัดให้)"]
-    },
-    "categories": ["เมนูย่าง", "ยำ/ลาบ/ส้มตำ", "ต้ม/แกง"],
-    "theme": {
-      "--primary": "#ea580c",
-      "--primary-dark": "#c2410c",
-      "--accent": "#fbbf24",
-      "--header-bg": "#1c1917",
-      "--header-bg-2": "#292524",
-      "--bg": "#f8fafc",
-      "--card": "#ffffff",
-      "--img-bg": "#fff7ed",
-      "--price-color": "#ea580c",
-      "--cart-bg": "#1c1917"
-    },
-    "menu": [
-      {
-        "id": "m_1",
-        "name": "คอหมูย่างเตาถ่าน (ชุดเล็ก)",
-        "cat": "เมนูย่าง",
-        "price": 80,
-        "desc": "คอหมูแท้มันแทรกกำลังดี พร้อมน้ำจิ้มแจ่ว",
-        "emoji": "🥩",
-        "img": "",
-        "soldOut": false
-      },
-      {
-        "id": "m_2",
-        "name": "คอหมูย่างเตาถ่าน (ชุดใหญ่)",
-        "cat": "เมนูย่าง",
-        "price": 150,
-        "desc": "จุใจสำหรับทาน 2-3 ท่าน แถมผักสด",
-        "emoji": "🥩",
-        "img": "",
-        "soldOut": false
-      }
-    ]
+  // ตัวอย่างฟังก์ชันคิดค่าจัดส่ง — แก้ให้ตรงกับสูตรเดิมของร้านได้
+  function calcShippingFee(distKm) {
+    if (!Number.isFinite(distKm) || distKm <= DELIVERY_CONFIG.freeKm) return 0;
+    return Math.round((distKm - DELIVERY_CONFIG.freeKm) * DELIVERY_CONFIG.perKmRateAfterFree);
   }
-  </script>
 
-  <script>
-    // === ล็อกลิงก์ที่ตั้งร้านไว้ในโค้ดโดยตรง (ไม่ต้องตั้งค่าในหน้าแอดมิน) ===
-    const SHOP_MAP_URL = 'https://maps.app.goo.gl/SQN5xq5KQNMbCMgT6?g_st=ic';
-    // หากต้องการให้เว็บคำนวณกิโลเมตรอัตโนมัติ ให้แทน null ด้วยเลขพิกัดจริงของร้าน
-    const SHOP_LAT = null; // ตัวอย่าง: 13.876543
-    const SHOP_LNG = null; // ตัวอย่าง: 100.543210
+  // ใช้แผนที่ฟรีที่ไม่ต้องใช้ API Key (แทน CARTO ที่ขึ้น API KEY REQUIRED)
+  const TILE_LAYERS = [
+    {
+      name: 'OpenStreetMap',
+      url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+      options: { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }
+    },
+    {
+      name: 'Esri Street (สำรอง)',
+      url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+      options: { maxZoom: 19, attribution: 'Tiles &copy; Esri' }
+    }
+  ];
 
-    const STORAGE_KEY = 'danai_shop_data_v2';
-    const GH_CFG_KEY = 'danai_gh_publish_local'; // เก็บ Token เฉพาะเครื่องนี้เท่านั้น ไม่รวมในไฟล์ HTML
+  // สถานะสำหรับให้โค้ดสรุปยอด/ตะกร้าเดิมนำไปใช้งานต่อ
+  window.deliveryState = {
+    lat: null,
+    lng: null,
+    distanceKm: 0,
+    durationMin: null,
+    fee: 0,
+    isEstimate: false,
+    source: null
+  };
 
-    let BASE_HTML = '';
-    let EMBEDDED_UPDATED_AT = 0;
-    let appData = null;
-    let cart = {};
-    let activeCategory = 'ทั้งหมด';
-    let orderMode = 'delivery';
-    let stockFilter = 'all';
-    let quickPhotoTargetId = null;
+  let map = null;
+  let activeTileLayer = null;
+  let layerIndex = 0;
+  let tileErrorCount = 0;
+  let autoSwitched = false;
+  let shopMarker = null;
+  let customerMarker = null;
+  let routeLine = null;
+  let routeReqId = 0;
+  let routeAbortCtrl = null;
 
-    // Customer Delivery Location state
-    let custMapUrl = '';
-    let custPin = null;
-    let custMapPanelOpen = false;
-    let customerMap = null, custMarker = null, shopPinOnCustMap = null, routeLine = null;
-    let custTileLayer = null;
-    let useBackupTiles = false;
-    let custTileErrors = 0;
+  function isValidLatLng(lat, lng) {
+    return Number.isFinite(lat) && Number.isFinite(lng) &&
+      lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
+  }
 
-    const THEME_PRESETS = [
-      { id: 'grill', name: 'เตาถ่านดั้งเดิม', colors: { '--primary': '#ea580c', '--primary-dark': '#c2410c', '--accent': '#fbbf24', '--header-bg': '#1c1917', '--header-bg-2': '#292524', '--bg': '#f8fafc', '--card': '#ffffff', '--img-bg': '#fff7ed', '--price-color': '#ea580c', '--cart-bg': '#1c1917' } },
-      { id: 'green', name: 'เขียวใบตองสด', colors: { '--primary': '#16a34a', '--primary-dark': '#15803d', '--accent': '#fef08a', '--header-bg': '#14532d', '--header-bg-2': '#166534', '--bg': '#f0fdf4', '--card': '#ffffff', '--img-bg': '#dcfce7', '--price-color': '#15803d', '--cart-bg': '#14532d' } },
-      { id: 'chili', name: 'แดงแซ่บรสเด็ด', colors: { '--primary': '#dc2626', '--primary-dark': '#b91c1c', '--accent': '#fde047', '--header-bg': '#450a0a', '--header-bg-2': '#7f1d1d', '--bg': '#fef2f2', '--card': '#ffffff', '--img-bg': '#fee2e2', '--price-color': '#dc2626', '--cart-bg': '#450a0a' } },
-      { id: 'ocean', name: 'น้ำเงินทะเล', colors: { '--primary': '#2563eb', '--primary-dark': '#1d4ed8', '--accent': '#bae6fd', '--header-bg': '#0f172a', '--header-bg-2': '#1e3a8a', '--bg': '#eff6ff', '--card': '#ffffff', '--img-bg': '#dbeafe', '--price-color': '#1d4ed8', '--cart-bg': '#0f172a' } },
-      { id: 'cafe', name: 'น้ำตาลกาแฟ', colors: { '--primary': '#92400e', '--primary-dark': '#78350f', '--accent': '#fde68a', '--header-bg': '#292524', '--header-bg-2': '#451a03', '--bg': '#fffbeb', '--card': '#ffffff', '--img-bg': '#fef3c7', '--price-color': '#92400e', '--cart-bg': '#451a03' } },
-      { id: 'dark', name: 'โมเดิร์นหรู', colors: { '--primary': '#d97706', '--primary-dark': '#b45309', '--accent': '#fcd34d', '--header-bg': '#09090b', '--header-bg-2': '#18181b', '--bg': '#f4f4f5', '--card': '#ffffff', '--img-bg': '#f4f4f5', '--price-color': '#b45309', '--cart-bg': '#09090b' } }
-    ];
+  function safeDecode(str) {
+    try {
+      return decodeURIComponent(str.replace(/\+/g, ' '));
+    } catch {
+      return str;
+    }
+  }
 
-    const TEMPLATES = [
-      {
-        id: 'grill', icon: '🥩', name: 'ร้านคอหมูย่าง / อาหารอีสาน',
-        layoutLabel: 'กริด 2 คอลัมน์',
-        desc: 'โทนเตาถ่านอบอุ่น การ์ดภาพ 4:3 เหมาะกับร้านปิ้งย่าง ส้มตำ ยำ ลาบ',
-        tagline: 'ย่างเตาถ่านหอมกรุ่น น้ำจิ้มแจ่วรสเด็ด',
-        promoBadge: '🛵 ส่งฟรี 1.5 กม. แรก • รับจองโต๊ะล่วงหน้า',
-        cats: ['เมนูย่าง', 'ยำ/ลาบ/ส้มตำ', 'ต้ม/แกง', 'ข้าว/เครื่องเคียง'],
-        zones: ['ในร้าน (ห้องแอร์)', 'ด้านนอก (รับลม)', 'ริมถนน/หน้าเตา', 'ไม่ระบุ (ตามร้านจัดให้)'],
-        theme: THEME_PRESETS[0].colors
-      },
-      {
-        id: 'noodle', icon: '🍜', name: 'ร้านก๋วยเตี๋ยว / อาหารตามสั่ง',
-        layoutLabel: 'รายการแนวนอนสั่งไว',
-        desc: 'โทนสีแดง-เหลือง การ์ดรูปซ้าย-ข้อความขวา เลื่อนสั่งได้รวดเร็วบนมือถือ',
-        tagline: 'ปรุงสดจานต่อจาน น้ำซุปเข้มข้นถึงเครื่อง',
-        promoBadge: '🔥 สั่งครบ 200 ฿ ส่งฟรีในพื้นที่',
-        cats: ['ก๋วยเตี๋ยว', 'อาหารตามสั่ง', 'ของทานเล่น', 'เครื่องดื่ม'],
-        zones: ['ในร้าน', 'ด้านหน้าร้าน', 'โต๊ะใหญ่สำหรับกลุ่ม'],
-        theme: THEME_PRESETS[2].colors
-      },
-      {
-        id: 'cafe', icon: '☕', name: 'คาเฟ่ / กาแฟ / เบเกอรี่',
-        layoutLabel: 'มินิมอลหัวกลาง',
-        desc: 'หัวร้านจัดกึ่งกลาง การ์ดโค้งมนภาพสี่เหลี่ยมจัตุรัส ปุ่มแคปซูลสบายตา',
-        tagline: 'กาแฟคั่วหอมกรุ่น เค้กโฮมเมดอบใหม่ทุกวัน',
-        promoBadge: '✨ รับสั่งเบรก & เค้กล่วงหน้า',
-        cats: ['กาแฟ', 'ชา/นม/โซดา', 'เบเกอรี่/เค้ก', 'อาหารเช้า'],
-        zones: ['มุมเงียบ/ทำงาน', 'ห้องแอร์', 'โซนสวนด้านนอก'],
-        theme: THEME_PRESETS[4].colors
-      },
-      {
-        id: 'fresh', icon: '🥬', name: 'ร้านอาหารเพื่อสุขภาพ / อาหารไทย',
-        layoutLabel: 'การ์ดใหญ่แนะนำ',
-        desc: 'โทนเขียวสดใส เมนูแรกแสดงเป็นการ์ดใหญ่เด่นเต็มแถว เหมาะกับร้านอาหารครอบครัว',
-        tagline: 'วัตถุดิบคัดสรรสดใหม่ ปรุงรสกลมกล่อม',
-        promoBadge: '🥗 ส่งสดใหม่ถึงหน้าบ้าน • รับจองโต๊ะ',
-        cats: ['เมนูแนะนำ', 'จานหลัก', 'สลัด/ยำ', 'น้ำผลไม้/สมูทตี้'],
-        zones: ['ในร้าน (ห้องแอร์)', 'โซนครอบครัว', 'ด้านนอก'],
-        theme: THEME_PRESETS[1].colors
+  function setStatus(text, tone = 'normal') {
+    const el = document.getElementById('distance-status');
+    if (!el) return;
+    el.textContent = text;
+    if (tone === 'error') {
+      el.style.borderColor = '#fca5a5';
+      el.style.background = '#fef2f2';
+      el.style.color = '#991b1b';
+    } else if (tone === 'ok') {
+      el.style.borderColor = '#86efac';
+      el.style.background = '#f0fdf4';
+      el.style.color = '#14532d';
+    } else {
+      el.style.borderColor = 'var(--primary-border)';
+      el.style.background = '#fff';
+      el.style.color = '#1e293b';
+    }
+  }
+
+  function applyTileLayer(index) {
+    if (!map) return;
+    layerIndex = ((index % TILE_LAYERS.length) + TILE_LAYERS.length) % TILE_LAYERS.length;
+    tileErrorCount = 0;
+
+    if (activeTileLayer) {
+      map.removeLayer(activeTileLayer);
+    }
+    const cfg = TILE_LAYERS[layerIndex];
+    activeTileLayer = L.tileLayer(cfg.url, cfg.options);
+
+    activeTileLayer.on('tileerror', () => {
+      tileErrorCount += 1;
+      if (tileErrorCount >= 4 && !autoSwitched) {
+        autoSwitched = true;
+        applyTileLayer(layerIndex + 1);
       }
-    ];
-
-    const COLOR_FIELDS = [
-      { key: '--primary', label: 'สีหลัก / ปุ่มสั่ง' },
-      { key: '--primary-dark', label: 'สีหลักเข้ม (กดปุ่ม)' },
-      { key: '--accent', label: 'สีชื่อร้าน / ไฮไลต์' },
-      { key: '--header-bg', label: 'สีพื้นหลังหัวร้าน' },
-      { key: '--bg', label: 'สีพื้นหลังหน้าเว็บ' },
-      { key: '--card', label: 'สีพื้นการ์ดเมนู' },
-      { key: '--img-bg', label: 'สีพื้นกรอบรูปเมนู' },
-      { key: '--price-color', label: 'สีตัวเลขราคา' }
-    ];
-
-    let draftTheme = {};
-
-    // Color math helpers (ensure zero hardcoded leftover orange)
-    function hexToRgb(hex) {
-      if (!hex || typeof hex !== 'string') return null;
-      let h = hex.trim().replace('#', '');
-      if (h.length === 3) h = h.split('').map(c => c + c).join('');
-      if (!/^[0-9a-fA-F]{6}$/.test(h)) return null;
-      return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16) };
-    }
-    function mixHex(hex1, hex2, weight) {
-      const a = hexToRgb(hex1), b = hexToRgb(hex2);
-      if (!a || !b) return hex1;
-      const w = Math.max(0, Math.min(1, weight));
-      const toH = n => Math.round(n).toString(16).padStart(2, '0');
-      return '#' + toH(a.r * (1 - w) + b.r * w) + toH(a.g * (1 - w) + b.g * w) + toH(a.b * (1 - w) + b.b * w);
-    }
-    function rgbaFromHex(hex, alpha) {
-      const rgb = hexToRgb(hex);
-      return rgb ? `rgba(${rgb.r},${rgb.g},${rgb.b},${alpha})` : `rgba(234,88,12,${alpha})`;
-    }
-    function getContrastText(hex) {
-      const rgb = hexToRgb(hex);
-      if (!rgb) return '#ffffff';
-      const lum = (0.299 * rgb.r + 0.587 * rgb.g + 0.114 * rgb.b) / 255;
-      return lum > 0.62 ? '#0f172a' : '#ffffff';
-    }
-
-    // General helpers
-    function hasValidShopCoords() {
-      return typeof SHOP_LAT === 'number' && typeof SHOP_LNG === 'number' &&
-        isFinite(SHOP_LAT) && isFinite(SHOP_LNG) &&
-        Math.abs(SHOP_LAT) <= 90 && Math.abs(SHOP_LNG) <= 180;
-    }
-    function escapeHtml(str) {
-      return String(str == null ? '' : str)
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    }
-    function escapeAttr(str) { return escapeHtml(str); }
-    function escapeJsAttr(str) {
-      return escapeAttr(String(str == null ? '' : str)
-        .replace(/\\/g, '\\\\')
-        .replace(/'/g, "\\'")
-        .replace(/\r?\n/g, ' '));
-    }
-    function safeJsonForScript(obj) {
-      return JSON.stringify(obj)
-        .replace(/</g, '\\u003c').replace(/>/g, '\\u003e')
-        .replace(/&/g, '\\u0026')
-        .replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
-    }
-    function isSafeHttpUrl(url) {
-      return typeof url === 'string' && /^https?:\/\/\S+$/i.test(url.trim());
-    }
-    function extractFirstUrl(raw) {
-      if (!raw || typeof raw !== 'string') return '';
-      const m = raw.match(/https?:\/\/[^\s"'<>]+/i);
-      return m ? m[0] : '';
-    }
-    function isSafeImgUrl(url) {
-      if (!url || typeof url !== 'string') return false;
-      const u = url.trim();
-      if (!u) return false;
-      if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(u)) return true;
-      if (/^https?:\/\//i.test(u)) return true;
-      if (/^(\.\/|images\/|img\/|assets\/)/i.test(u) && !u.includes('..')) return true;
-      return /^[a-zA-Z0-9_\-/]+\.(png|jpe?g|webp|gif)$/i.test(u) && !u.includes('..');
-    }
-    function showToast(msg) {
-      const el = document.getElementById('toast-msg');
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove('show'), 2800);
-    }
-    function formatBaht(n) {
-      return (Number(n) || 0).toLocaleString('th-TH') + ' ฿';
-    }
-    function readEmbeddedData() {
-      try {
-        const el = document.getElementById('embedded-app-data');
-        return JSON.parse(el ? el.textContent : '{}');
-      } catch (e) {
-        return {
-          updatedAt: 0, templateId: 'grill', shopName: 'ร้านดนัยคอหมูย่าง', shopTagline: '', promoBadge: '',
-          lineOa: '@603atvqb', adminPin: '1234',
-          delivery: { freeKm: 1.5, baseFee: 15, perKmFee: 8 },
-          payment: { bankName: 'พร้อมเพย์', accName: '', accNo: '', qrUrl: '' },
-          booking: { guests: ['1-2 ท่าน', '3-4 ท่าน', '5-6 ท่าน'], zones: ['ในร้าน', 'ด้านนอก'] },
-          categories: ['เมนูย่าง'], theme: THEME_PRESETS[0].colors, menu: []
-        };
-      }
-    }
-    function loadAppData() {
-      const embedded = readEmbeddedData();
-      EMBEDDED_UPDATED_AT = Number(embedded.updatedAt) || 0;
-      let saved = null;
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) saved = JSON.parse(raw);
-      } catch (e) {}
-      if (saved && (Number(saved.updatedAt) || 0) > EMBEDDED_UPDATED_AT) {
-        return saved;
-      }
-      if (saved) {
-        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-      }
-      return embedded;
-    }
-    function updatePublishBanner() {
-      const banner = document.getElementById('unpublished-banner');
-      if (!banner) return;
-      const isDirty = (Number(appData.updatedAt) || 0) > EMBEDDED_UPDATED_AT;
-      banner.classList.toggle('show', isDirty);
-    }
-    function saveAppData(silent, keepTimestamp) {
-      if (!keepTimestamp) appData.updatedAt = Date.now();
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-        updatePublishBanner();
-        if (!silent) showToast('บันทึกในเครื่องแล้ว (อย่าลืมกดเผยแพร่ที่แท็บ 5)');
-        return true;
-      } catch (e) {
-        alert('ความจำเบราว์เซอร์เต็ม (อาจเพราะรูปเมนูเยอะ/ใหญ่เกินไป)\nแนะนำให้ไปแท็บ 5. ขึ้น GitHub แล้วกดดาวน์โหลด index.html เก็บไว้ หรือเปลี่ยนไปใส่ลิงก์รูปแทนครับ');
-        return false;
-      }
-    }
-
-    // Boot
-    document.addEventListener('DOMContentLoaded', () => {
-      BASE_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-      appData = loadAppData();
-      if (!appData.templateId || !TEMPLATES.some(t => t.id === appData.templateId)) appData.templateId = 'grill';
-      if (!appData.delivery) appData.delivery = { freeKm: 1.5, baseFee: 15, perKmFee: 8 };
-      if (!appData.payment) appData.payment = { bankName: 'พร้อมเพย์', accName: appData.shopName, accNo: '', qrUrl: '' };
-      if (!appData.booking) appData.booking = { guests: ['1-2 ท่าน', '3-4 ท่าน', '5-6 ท่าน', '7-10 ท่าน'], zones: ['ในร้าน', 'ด้านนอก'] };
-      if (!Array.isArray(appData.categories)) appData.categories = [];
-      if (!Array.isArray(appData.menu)) appData.menu = [];
-      if (!appData.theme) appData.theme = Object.assign({}, THEME_PRESETS[0].colors);
-      draftTheme = Object.assign({}, THEME_PRESETS[0].colors, appData.theme);
-
-      const dateInput = document.getElementById('res-date');
-      if (dateInput && !dateInput.value) {
-        const now = new Date();
-        const pad = n => String(n).padStart(2, '0');
-        dateInput.value = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-      }
-
-      if (location.protocol === 'file:') {
-        setMapStatusNote('กำลังเปิดไฟล์จากเครื่อง (หากแผนที่ติด 403 ให้อัปโหลดขึ้น GitHub)');
-      }
-
-      applyAllDisplay();
-      updatePublishBanner();
     });
 
-    function setMapStatusNote(msg) {
-      const el = document.getElementById('cust-map-status-note');
-      if (el) el.textContent = msg;
-    }
-    function applyThemeToRoot(themeObj) {
-      const t = Object.assign({}, THEME_PRESETS[0].colors, themeObj || {});
-      const root = document.documentElement.style;
-      Object.keys(t).forEach(k => root.setProperty(k, t[k]));
-      const primary = t['--primary'] || '#ea580c';
-      const primaryDark = t['--primary-dark'] || mixHex(primary, '#000000', 0.2);
-      const accent = t['--accent'] || '#fbbf24';
-      const headerBg = t['--header-bg'] || '#1c1917';
-      const cartBg = t['--cart-bg'] || headerBg;
-      const headerFg = getContrastText(headerBg);
-      root.setProperty('--primary-text', getContrastText(primary));
-      root.setProperty('--header-fg', headerFg);
-      root.setProperty('--header-text', mixHex(headerFg, headerBg, 0.22));
-      root.setProperty('--cart-text', getContrastText(cartBg));
-      root.setProperty('--cart-accent', accent);
-      root.setProperty('--promo-bg', rgbaFromHex(primary, 0.26));
-      root.setProperty('--primary-soft', mixHex(primary, '#ffffff', 0.90));
-      root.setProperty('--primary-border', mixHex(primary, '#ffffff', 0.62));
-      root.setProperty('--primary-ink', mixHex(primaryDark, '#000000', 0.25));
-    }
-    function applyAllDisplay() {
-      document.documentElement.setAttribute('data-template', appData.templateId || 'grill');
-      applyThemeToRoot(appData.theme);
-      document.title = `${appData.shopName || 'ร้านอาหาร'} - สั่งอาหาร & จองโต๊ะออนไลน์`;
-      document.getElementById('display-shop-name').textContent = appData.shopName || '';
-      document.getElementById('display-shop-tagline').textContent = appData.shopTagline || '';
-      const promoText = (appData.promoBadge || '').trim();
-      const promoEl = document.getElementById('display-promo-badge');
-      promoEl.textContent = promoText;
-      promoEl.style.display = promoText ? 'inline-block' : 'none';
-      document.getElementById('rule-free-km-text').textContent = appData.delivery.freeKm;
+    activeTileLayer.addTo(map);
+    const label = document.getElementById('map-layer-label');
+    if (label) label.textContent = `แผนที่: ${cfg.name}`;
+  }
 
-      ['header-shop-map-link', 'delivery-shop-map-link', 'reserve-shop-map-link', 'admin-shop-map-link'].forEach(id => {
-        const link = document.getElementById(id);
-        if (link && isSafeHttpUrl(SHOP_MAP_URL)) link.href = SHOP_MAP_URL;
+  function makePinIcon(color) {
+    return L.divIcon({
+      className: '',
+      html: `<div class="custom-pin-dot" style="width:18px;height:18px;background:${color};"></div>`,
+      iconSize: [18, 18],
+      iconAnchor: [9, 9]
+    });
+  }
+
+  function initDeliveryMap() {
+    const mapEl = document.getElementById('delivery-map');
+    if (!mapEl) return;
+    if (typeof L === 'undefined') {
+      setStatus('โหลดไลบรารีแผนที่ (Leaflet) ไม่สำเร็จ กรุณาตรวจสอบอินเทอร์เน็ตแล้วรีเฟรชหน้าเว็บ', 'error');
+      return;
+    }
+
+    if (map) {
+      setTimeout(() => map.invalidateSize(), 180);
+      return;
+    }
+
+    map = L.map(mapEl, {
+      center: [DELIVERY_CONFIG.shopLat, DELIVERY_CONFIG.shopLng],
+      zoom: 14,
+      zoomControl: true
+    });
+
+    applyTileLayer(0);
+
+    shopMarker = L.marker([DELIVERY_CONFIG.shopLat, DELIVERY_CONFIG.shopLng], {
+      icon: makePinIcon('#1e293b')
+    })
+      .addTo(map)
+      .bindTooltip(DELIVERY_CONFIG.shopName, {
+        permanent: true,
+        direction: 'top',
+        offset: [0, -10],
+        className: 'pin-label'
       });
 
-      const gSel = document.getElementById('res-guests');
-      gSel.innerHTML = (appData.booking.guests || ['1-2 ท่าน', '3-4 ท่าน', '5-6 ท่าน']).map(g => `<option value="${escapeAttr(g)}">${escapeHtml(g)}</option>`).join('');
-      const zSel = document.getElementById('res-zone');
-      zSel.innerHTML = (appData.booking.zones || ['ในร้าน', 'ด้านนอก']).map(z => `<option value="${escapeAttr(z)}">${escapeHtml(z)}</option>`).join('');
+    map.on('click', (e) => {
+      setCustomerLocation(e.latlng.lat, e.latlng.lng, 'map-tap');
+    });
 
-      renderCategories();
-      renderMenu();
-      updateCartBar();
-    }
+    setTimeout(() => map.invalidateSize(), 250);
+  }
 
-    function getAllCategories() {
-      const set = new Set();
-      (appData.categories || []).forEach(c => { if (c && c.trim()) set.add(c.trim()); });
-      (appData.menu || []).forEach(m => { if (m.cat && m.cat.trim()) set.add(m.cat.trim()); });
-      return Array.from(set);
-    }
-    function renderCategories() {
-      const cats = ['ทั้งหมด', ...getAllCategories()];
-      if (!cats.includes(activeCategory)) activeCategory = 'ทั้งหมด';
-      document.getElementById('category-tabs').innerHTML = cats.map(c =>
-        `<button type="button" class="cat-btn ${c === activeCategory ? 'active' : ''}" onclick="selectCategory('${escapeJsAttr(c)}')">${escapeHtml(c)}</button>`
-      ).join('');
-    }
-    function selectCategory(cat) {
-      activeCategory = cat;
-      renderCategories();
-      renderMenu();
-    }
-    function renderMenu() {
-      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
-      const total = appData.menu.length;
-      const filtered = appData.menu.filter(item => {
-        const matchCat = activeCategory === 'ทั้งหมด' || item.cat === activeCategory;
-        const matchQ = !q ||
-          (item.name || '').toLowerCase().includes(q) ||
-          (item.desc || '').toLowerCase().includes(q) ||
-          (item.cat || '').toLowerCase().includes(q);
-        return matchCat && matchQ;
-      });
-      document.getElementById('menu-count-label').textContent = `แสดง ${filtered.length} รายการ (จากทั้งหมด ${total} รายการ)`;
-      const grid = document.getElementById('menu-grid');
-      if (!filtered.length) {
-        grid.innerHTML = `<div class="empty-state">${total ? 'ไม่พบเมนูที่ค้นหา' : 'ยังไม่มีเมนูอาหาร กรุณากด "⚙️ ตั้งค่าร้าน" → "4. เมนู & รูป" เพื่อเพิ่มเมนูครับ'}</div>`;
-        return;
-      }
-      const isFreshTpl = appData.templateId === 'fresh';
-      grid.innerHTML = filtered.map((item, idx) => {
-        const qty = cart[item.id] || 0;
-        const soldOut = !!item.soldOut;
-        const isFeatured = isFreshTpl && !q && activeCategory === 'ทั้งหมด' && idx === 0 && filtered.length >= 2;
-        const hasImg = isSafeImgUrl(item.img);
-        const emoji = escapeHtml(item.emoji || '🍽️');
-        const imgHtml = hasImg
-          ? `<img src="${escapeAttr(item.img)}" alt="${escapeAttr(item.name)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';" /><span class="food-emoji" style="display:none;">${emoji}</span>`
-          : `<span class="food-emoji">${emoji}</span>`;
-        let actionHtml = '';
-        if (soldOut) {
-          actionHtml = `<button type="button" class="btn-sold-out" disabled>สินค้าหมด</button>`;
-        } else if (qty > 0) {
-          actionHtml = `<div class="qty-box"><button type="button" class="qty-btn" onclick="changeQty('${escapeJsAttr(item.id)}', -1)">−</button><span class="qty-num">${qty}</span><button type="button" class="qty-btn" onclick="changeQty('${escapeJsAttr(item.id)}', 1)">+</button></div>`;
-        } else {
-          actionHtml = `<button type="button" class="btn-add" onclick="changeQty('${escapeJsAttr(item.id)}', 1)">+ เพิ่ม</button>`;
-        }
-        return `
-          <div class="food-card ${soldOut ? 'sold-out' : ''} ${isFeatured ? 'is-featured' : ''}">
-            <div class="food-img-wrap">
-              ${item.cat ? `<span class="food-cat-badge">${escapeHtml(item.cat)}</span>` : ''}
-              ${isFeatured ? `<span class="featured-ribbon">⭐ แนะนำ</span>` : ''}
-              ${imgHtml}
-              ${soldOut ? `<span class="sold-out-badge">หมดชั่วคราว</span>` : ''}
-            </div>
-            <div class="food-body">
-              <div>
-                <div class="food-name">${escapeHtml(item.name)}</div>
-                ${item.desc ? `<div class="food-desc">${escapeHtml(item.desc)}</div>` : ''}
-              </div>
-              <div class="food-footer">
-                <span class="food-price">${formatBaht(item.price)}</span>
-                ${actionHtml}
-              </div>
-            </div>
-          </div>`;
-      }).join('');
-    }
-    function changeQty(id, delta) {
-      const item = appData.menu.find(m => m.id === id);
-      if (!item || item.soldOut) return;
-      const next = (cart[id] || 0) + delta;
-      if (next <= 0) delete cart[id];
-      else cart[id] = next;
-      renderMenu();
-      updateCartBar();
-      if (document.getElementById('cart-modal').classList.contains('open')) {
-        renderCartItems();
-        updateSummary();
-      }
-    }
-    function getCartTotals() {
-      let qty = 0, foodTotal = 0;
-      const items = [];
-      Object.keys(cart).forEach(id => {
-        const item = appData.menu.find(m => m.id === id);
-        if (!item || item.soldOut) { delete cart[id]; return; }
-        const q = cart[id];
-        if (q > 0) {
-          qty += q;
-          foodTotal += Number(item.price || 0) * q;
-          items.push({ item, qty: q });
-        }
-      });
-      const canAutoCalc = (orderMode === 'delivery' && hasValidShopCoords() && custPin !== null);
-      const distKm = canAutoCalc ? calcDistanceKm(SHOP_LAT, SHOP_LNG, custPin.lat, custPin.lng) : null;
-      const deliveryFee = (orderMode === 'delivery' && distKm !== null) ? calcDeliveryFee(distKm) : 0;
-      const needsShopQuote = (orderMode === 'delivery' && !canAutoCalc);
-      return { qty, foodTotal, distKm, deliveryFee, needsShopQuote, grandTotal: foodTotal + deliveryFee, items };
-    }
-    function updateCartBar() {
-      const { qty, foodTotal } = getCartTotals();
-      document.getElementById('cart-total-qty').textContent = `${qty} รายการ`;
-      document.getElementById('cart-subtotal-bar').textContent = formatBaht(foodTotal);
-    }
+  function toggleMapLayer() {
+    initDeliveryMap();
+    if (!map) return;
+    autoSwitched = true; // ผู้ใช้เลือกเองแล้ว ไม่ต้องสลับทับ
+    applyTileLayer(layerIndex + 1);
+  }
 
-    // Distance & Customer Location / Map
-    function calcDistanceKm(lat1, lng1, lat2, lng2) {
-      const R = 6371, toRad = d => d * Math.PI / 180;
-      const dLat = toRad(lat2 - lat1), dLng = toRad(lng2 - lng1);
-      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
-      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  function refreshDeliveryMapSize() {
+    if (!map) {
+      initDeliveryMap();
+      return;
     }
-    function calcDeliveryFee(distKm) {
-      const freeKm = isNaN(Number(appData.delivery.freeKm)) ? 0 : Number(appData.delivery.freeKm);
-      if (distKm <= freeKm) return 0;
-      const extraKm = Math.ceil(distKm - freeKm);
-      const baseFee = isNaN(Number(appData.delivery.baseFee)) ? 0 : Number(appData.delivery.baseFee);
-      const perKmFee = isNaN(Number(appData.delivery.perKmFee)) ? 0 : Number(appData.delivery.perKmFee);
-      return baseFee + (extraKm * perKmFee);
+    setTimeout(() => map.invalidateSize(), 220);
+  }
+
+  function fitMapToPoints() {
+    if (!map) return;
+    const layers = [];
+    if (shopMarker) layers.push(shopMarker);
+    if (customerMarker) layers.push(customerMarker);
+    if (routeLine) layers.push(routeLine);
+    if (layers.length === 0) return;
+
+    const group = L.featureGroup(layers);
+    map.fitBounds(group.getBounds(), { padding: [36, 36], maxZoom: 16 });
+  }
+
+  function haversineKm(lat1, lng1, lat2, lng2) {
+    const R = 6371;
+    const toRad = (d) => (d * Math.PI) / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLng = toRad(lng2 - lng1);
+    const a =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+    return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+  }
+
+  function updateCustLinkPreview(lat, lng) {
+    const link = document.getElementById('cust-link-preview');
+    if (!link) return;
+    link.href = `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`;
+    link.classList.add('show');
+  }
+
+  function updateDeliveryUI(distKm, durationMin, isEstimate) {
+    const fee = calcShippingFee(distKm);
+    window.deliveryState.distanceKm = distKm;
+    window.deliveryState.durationMin = durationMin;
+    window.deliveryState.fee = fee;
+    window.deliveryState.isEstimate = isEstimate;
+
+    const freeNote =
+      distKm <= DELIVERY_CONFIG.freeKm
+        ? `อยู่ในระยะส่งฟรี ${DELIVERY_CONFIG.freeKm} กม.`
+        : `เกิน ${DELIVERY_CONFIG.freeKm} กม.`;
+    const feeText = fee === 0 ? 'ส่งฟรี' : `ค่าจัดส่ง ${fee} บาท`;
+    const routeTag = isEstimate ? ' (ระยะประมาณการ — ดึงเส้นถนนไม่ได้ชั่วคราว)' : ' (ตามเส้นทางถนนจริง)';
+    const timeText = durationMin ? ` • ประมาณ ${durationMin} นาที` : '';
+
+    setStatus(
+      `📍 คำนวณเรียบร้อย • ระยะทาง ${distKm.toFixed(2)} กม.${routeTag}${timeText} (${freeNote}) — ${feeText}`,
+      'ok'
+    );
+
+    // เชื่อมกลับไปอัปเดตสรุปราคาตะกร้าเดิมของคุณ (ถ้ามีฟังก์ชันรับไว้)
+    if (typeof window.onDeliveryUpdated === 'function') {
+      window.onDeliveryUpdated({ ...window.deliveryState });
     }
-    function parseCoordsFromText(raw) {
-      if (!raw) return null;
-      const s = raw.trim();
-      const m = s.match(/@(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/) ||
-        s.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/) ||
-        s.match(/[?&](?:q|ll|destination|query)=(-?\d+(?:\.\d+)?)(?:,|%2C)\s*(-?\d+(?:\.\d+)?)/i) ||
-        s.match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);
-      if (!m) return null;
-      const lat = parseFloat(m[1]), lng = parseFloat(m[2]);
-      return (Math.abs(lat) <= 90 && Math.abs(lng) <= 180) ? { lat, lng } : null;
+  }
+
+  async function calculateRoadRoute(custLat, custLng) {
+    routeReqId += 1;
+    const myReq = routeReqId;
+
+    if (routeAbortCtrl) {
+      routeAbortCtrl.abort();
     }
-    function updateCustomerLinkPreview() {
-      const preview = document.getElementById('cust-link-preview');
-      if (!preview) return;
-      if (isSafeHttpUrl(custMapUrl)) { preview.href = custMapUrl; preview.classList.add('show'); }
-      else preview.classList.remove('show');
-    }
-    function syncCustomerMapFromInput() {
-      const input = document.getElementById('cust-map-input');
-      if (!input) return;
-      const raw = input.value.trim();
-      if (!raw) { custMapUrl = ''; custPin = null; updateCustomerLinkPreview(); return; }
-      const extractedUrl = extractFirstUrl(raw);
-      const coords = parseCoordsFromText(raw);
-      if (extractedUrl) {
-        custMapUrl = extractedUrl; custPin = coords || null; updateCustomerLinkPreview();
-        if (custPin && customerMap) drawCustomerPinOnMap(true);
-        return;
+    routeAbortCtrl = new AbortController();
+    const localCtrl = routeAbortCtrl;
+    const timer = setTimeout(() => localCtrl.abort(), 8000);
+
+    setStatus('⏳ กำลังคำนวณระยะทางตามเส้นทางถนนจริง...');
+
+    try {
+      // สำคัญ: OSRM ใช้ลำดับ lng,lat (ไม่ใช่ lat,lng)
+      const url =
+        `https://router.project-osrm.org/route/v1/driving/` +
+        `${DELIVERY_CONFIG.shopLng},${DELIVERY_CONFIG.shopLat};${custLng},${custLat}` +
+        `?overview=full&geometries=geojson`;
+
+      const res = await fetch(url, { signal: localCtrl.signal });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      if (myReq !== routeReqId) return;
+
+      if (data.code !== 'Ok' || !data.routes || !data.routes.length) {
+        throw new Error('NO_ROUTE');
       }
-      if (coords) {
-        custPin = coords; custMapUrl = `https://maps.google.com/?q=${coords.lat.toFixed(6)},${coords.lng.toFixed(6)}`;
-        updateCustomerLinkPreview();
-        if (customerMap) drawCustomerPinOnMap(true);
-      }
-    }
-    function onCustomerMapTyping() { syncCustomerMapFromInput(); updateSummary(); }
-    async function handleCustomerMapInput() {
-      const raw = document.getElementById('cust-map-input').value.trim();
-      if (!raw) { custMapUrl = ''; custPin = null; updateCustomerLinkPreview(); updateSummary(); return alert('กรุณาวางลิงก์ Google Maps ของจุดส่งครับ'); }
-      const extractedUrl = extractFirstUrl(raw);
-      const coords = parseCoordsFromText(raw);
-      if (extractedUrl) {
-        custMapUrl = extractedUrl; custPin = coords || null; updateCustomerLinkPreview();
-        if (custPin && customerMap) { customerMap.setView([custPin.lat, custPin.lng], 16); drawCustomerPinOnMap(true); }
-        updateSummary();
-        showToast(custPin && hasValidShopCoords() ? 'คำนวณระยะทางเรียบร้อยแล้ว' : 'รับลิงก์แผนที่แล้ว — พร้อมส่งให้ร้านคำนวณค่าส่ง');
-        return;
-      }
-      if (coords) {
-        setCustomerPin(coords.lat, coords.lng, true);
-        showToast(hasValidShopCoords() ? 'คำนวณระยะทางเรียบร้อยแล้ว' : 'รับพิกัดจุดส่งแล้ว — พร้อมส่งให้ร้านคำนวณค่าส่ง');
-        return;
-      }
-      showToast('กำลังค้นหาสถานที่...');
-      try {
-        const found = await geocodeThaiPlace(raw);
-        if (!found) return alert('ไม่พบสถานที่นี้ กรุณาวางลิงก์จากแอป Google Maps หรือกด "ดึงตำแหน่งฉัน (GPS)" แทนครับ');
-        setCustomerPin(found.lat, found.lng, true);
-        if (!custMapPanelOpen) toggleCustomerMapPanel();
-      } catch (e) {
-        alert('ค้นหาไม่สำเร็จ กรุณาวางลิงก์ Google Maps หรือกด "ดึงตำแหน่งฉัน (GPS)" แทนครับ');
-      }
-    }
-    async function geocodeThaiPlace(query) {
-      const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=th&accept-language=th&q=${encodeURIComponent(query)}`);
-      if (!res.ok) throw new Error('search failed');
-      const rows = await res.json();
-      return rows.length ? { lat: parseFloat(rows[0].lat), lng: parseFloat(rows[0].lon), name: rows[0].display_name } : null;
-    }
-    function createTileLayer() {
-      const url = useBackupTiles ? 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png' : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-      const opts = useBackupTiles
-        ? { subdomains: 'abcd', maxZoom: 20, attribution: '&copy; OpenStreetMap &copy; CARTO', referrerPolicy: 'strict-origin-when-cross-origin' }
-        : { maxZoom: 19, attribution: '&copy; OpenStreetMap', referrerPolicy: 'strict-origin-when-cross-origin' };
-      const layer = L.tileLayer(url, opts);
-      layer.on('tileerror', () => {
-        if (useBackupTiles) return;
-        if (++custTileErrors >= 2) { useBackupTiles = true; applyTileLayer(); setMapStatusNote('สลับไปใช้แผนที่สำรองอัตโนมัติแล้ว'); }
-      });
-      return layer;
-    }
-    function applyTileLayer() {
-      document.querySelectorAll('.map-layer-label-text').forEach(el => { el.textContent = useBackupTiles ? 'แผนที่สำรอง' : 'OSM ไทย'; });
-      if (customerMap) {
-        if (custTileLayer) customerMap.removeLayer(custTileLayer);
-        custTileLayer = createTileLayer().addTo(customerMap);
-      }
-    }
-    function toggleMapLayer() { useBackupTiles = !useBackupTiles; custTileErrors = 0; setMapStatusNote(''); applyTileLayer(); }
-    function makeDotIcon(color) {
-      return L.divIcon({ className: '', html: `<div class="custom-pin-dot" style="width:18px;height:18px;background:${color};"></div>`, iconSize: [18, 18], iconAnchor: [9, 9] });
-    }
-    function toggleCustomerMapPanel() {
-      custMapPanelOpen = !custMapPanelOpen;
-      document.getElementById('cust-map-panel').classList.toggle('open', custMapPanelOpen);
-      document.getElementById('btn-toggle-cust-map').textContent = custMapPanelOpen ? 'ซ่อนแผนที่' : '🗺️ แตะปักหมุดบนแผนที่';
-      if (custMapPanelOpen) initCustomerMap();
-    }
-    function initCustomerMap() {
-      if (typeof L === 'undefined') return setMapStatusNote('โหลดแผนที่ไม่สำเร็จ แต่ยังวางลิงก์หรือกด GPS ได้ครับ');
-      const startLat = custPin ? custPin.lat : (hasValidShopCoords() ? SHOP_LAT : 13.7563);
-      const startLng = custPin ? custPin.lng : (hasValidShopCoords() ? SHOP_LNG : 100.5018);
-      if (!customerMap) {
-        customerMap = L.map('customer-map').setView([startLat, startLng], custPin ? 16 : 13);
-        custTileLayer = createTileLayer().addTo(customerMap);
-        if (hasValidShopCoords()) {
-          shopPinOnCustMap = L.marker([SHOP_LAT, SHOP_LNG], { icon: makeDotIcon('#1e293b') })
-            .addTo(customerMap).bindTooltip(escapeHtml(appData.shopName || 'ร้านค้า'), { permanent: true, direction: 'top', offset: [0, -10], className: 'pin-label' });
-        }
-        customerMap.on('click', (e) => setCustomerPin(e.latlng.lat, e.latlng.lng, true));
-      } else if (shopPinOnCustMap && hasValidShopCoords()) {
-        shopPinOnCustMap.setTooltipContent(escapeHtml(appData.shopName || 'ร้านค้า'));
-      }
-      if (custPin) drawCustomerPinOnMap(false);
-      setTimeout(() => { if (customerMap) customerMap.invalidateSize(); }, 180);
-      setTimeout(() => { if (customerMap) customerMap.invalidateSize(); }, 420);
-    }
-    function drawCustomerPinOnMap(panTo) {
-      if (!customerMap || !custPin) return;
-      if (custMarker) custMarker.setLatLng([custPin.lat, custPin.lng]);
-      else {
-        custMarker = L.marker([custPin.lat, custPin.lng], { icon: makeDotIcon('#dc2626'), draggable: true })
-          .addTo(customerMap).bindTooltip('จุดส่งลูกค้า', { permanent: true, direction: 'top', offset: [0, -10], className: 'pin-label customer' });
-        custMarker.on('dragend', () => { const p = custMarker.getLatLng(); setCustomerPin(p.lat, p.lng, false); });
-      }
-      if (hasValidShopCoords()) {
-        if (routeLine) routeLine.setLatLngs([[SHOP_LAT, SHOP_LNG], [custPin.lat, custPin.lng]]);
-        else routeLine = L.polyline([[SHOP_LAT, SHOP_LNG], [custPin.lat, custPin.lng]], { color: '#ea580c', dashArray: '6, 6', weight: 3 }).addTo(customerMap);
-      }
-      if (panTo) customerMap.panTo([custPin.lat, custPin.lng]);
-    }
-    function setCustomerPin(lat, lng, panTo) {
-      custPin = { lat: Number(lat), lng: Number(lng) };
-      custMapUrl = `https://maps.google.com/?q=${custPin.lat.toFixed(6)},${custPin.lng.toFixed(6)}`;
-      document.getElementById('cust-map-input').value = custMapUrl;
-      updateCustomerLinkPreview();
-      if (customerMap) drawCustomerPinOnMap(panTo);
-      updateSummary();
-    }
-    function pinAtMapCenter() {
-      if (!customerMap) return;
-      const c = customerMap.getCenter();
-      setCustomerPin(c.lat, c.lng, false);
-      showToast('ปักหมุดจุดส่งและสร้างลิงก์เรียบร้อยแล้ว');
-    }
-    function getCustomerGPS() {
-      if (!navigator.geolocation) return alert('เบราว์เซอร์นี้ไม่รองรับ GPS กรุณาวางลิงก์จาก Google Maps แทนครับ');
-      showToast('กำลังดึงตำแหน่งปัจจุบัน...');
-      navigator.geolocation.getCurrentPosition(
-        pos => {
-          const { latitude, longitude } = pos.coords;
-          setCustomerPin(latitude, longitude, true);
-          if (customerMap) customerMap.setView([latitude, longitude], 16);
-          showToast(hasValidShopCoords() ? 'คำนวณระยะทางจากตำแหน่งปัจจุบันแล้ว' : 'สร้างลิงก์ตำแหน่งของคุณแล้ว พร้อมส่งให้ร้าน');
-        },
-        () => alert('ดึงตำแหน่งไม่สำเร็จ กรุณาเปิดอนุญาตตำแหน่ง หรือวางลิงก์จาก Google Maps แทนครับ'),
-        { enableHighAccuracy: true, timeout: 10000 }
+
+      const route = data.routes[0];
+      const latLngs = route.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+
+      if (routeLine) map.removeLayer(routeLine);
+      routeLine = L.polyline(latLngs, {
+        color: '#ea580c',
+        weight: 4,
+        opacity: 0.9
+      }).addTo(map);
+
+      const distKm = route.distance / 1000;
+      const durationMin = Math.max(1, Math.round(route.duration / 60));
+      fitMapToPoints();
+      updateDeliveryUI(distKm, durationMin, false);
+    } catch {
+      if (myReq !== routeReqId) return; // มีการปักหมุดใหม่ทับแล้ว
+
+      // Fallback เมื่อ OSRM ขัดข้องหรือช้าเกิน 8 วินาที
+      if (routeLine) map.removeLayer(routeLine);
+      routeLine = L.polyline(
+        [
+          [DELIVERY_CONFIG.shopLat, DELIVERY_CONFIG.shopLng],
+          [custLat, custLng]
+        ],
+        { color: '#ea580c', weight: 3, opacity: 0.75, dashArray: '6, 8' }
+      ).addTo(map);
+
+      const straightKm = haversineKm(
+        DELIVERY_CONFIG.shopLat,
+        DELIVERY_CONFIG.shopLng,
+        custLat,
+        custLng
       );
+      const estKm = straightKm * DELIVERY_CONFIG.roadFallbackFactor;
+      fitMapToPoints();
+      updateDeliveryUI(estKm, null, true);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function setCustomerLocation(lat, lng, source = 'manual') {
+    if (!isValidLatLng(lat, lng)) {
+      setStatus('พิกัดไม่ถูกต้อง กรุณาตรวจสอบค่าละติจูดและลองจิจูดอีกครั้ง', 'error');
+      return;
     }
 
-    // Cart Modal
-    function openCartModal() { renderCartItems(); openModal('cart-modal'); setOrderMode(orderMode); }
-    function setOrderMode(mode) {
-      orderMode = mode;
-      document.getElementById('mode-btn-delivery').classList.toggle('active', mode === 'delivery');
-      document.getElementById('mode-btn-dinein').classList.toggle('active', mode === 'dinein');
-      document.getElementById('section-delivery').style.display = mode === 'delivery' ? 'block' : 'none';
-      document.getElementById('section-dinein').style.display = mode === 'dinein' ? 'block' : 'none';
-      document.getElementById('summary-delivery-row').style.display = mode === 'delivery' ? 'flex' : 'none';
-      if (mode === 'delivery' && custMapPanelOpen) initCustomerMap();
-      updateSummary();
+    initDeliveryMap();
+    if (!map) return;
+
+    window.deliveryState.lat = lat;
+    window.deliveryState.lng = lng;
+    window.deliveryState.source = source;
+
+    if (!customerMarker) {
+      customerMarker = L.marker([lat, lng], {
+        icon: makePinIcon('#dc2626'),
+        draggable: true
+      })
+        .addTo(map)
+        .bindTooltip('จุดส่งลูกค้า', {
+          permanent: true,
+          direction: 'top',
+          offset: [0, -10],
+          className: 'pin-label customer'
+        });
+
+      customerMarker.on('dragend', () => {
+        const p = customerMarker.getLatLng();
+        setCustomerLocation(p.lat, p.lng, 'drag');
+      });
+    } else {
+      customerMarker.setLatLng([lat, lng]);
     }
-    function renderCartItems() {
-      const { items } = getCartTotals();
-      const el = document.getElementById('cart-items-list');
-      if (!items.length) {
-        el.innerHTML = `<div class="hint" style="padding:10px 0; text-align:center;">ยังไม่ได้เลือกอาหาร (หากต้องการจองโต๊ะอย่างเดียว สามารถกรอกวัน-เวลาด้านล่างได้เลย)</div>`;
+
+    updateCustLinkPreview(lat, lng);
+    calculateRoadRoute(lat, lng);
+  }
+
+  function pinCenterOnMap() {
+    initDeliveryMap();
+    if (!map) return;
+    const center = map.getCenter();
+    setCustomerLocation(center.lat, center.lng, 'center');
+  }
+
+  function getMyGPS() {
+    const btn = document.getElementById('btn-get-gps');
+    const originalLabel = '📡 ดึงตำแหน่งฉัน (GPS)';
+
+    // เบราว์เซอร์บังคับ HTTPS สำหรับ GPS (ยกเว้น localhost)
+    if (
+      !window.isSecureContext &&
+      !['localhost', '127.0.0.1'].includes(location.hostname)
+    ) {
+      setStatus(
+        'ไม่สามารถใช้ GPS ได้ เพราะหน้าเว็บไม่ได้เปิดผ่าน HTTPS (เช่น เปิดไฟล์ .html จากเครื่องโดยตรง) กรุณาเปิดผ่านลิงก์ https:// หรือปักหมุดบนแผนที่แทน',
+        'error'
+      );
+      return;
+    }
+
+    if (!navigator.geolocation) {
+      setStatus('อุปกรณ์หรือเบราว์เซอร์นี้ไม่รองรับการดึงตำแหน่ง GPS กรุณาแตะปักหมุดบนแผนที่แทน', 'error');
+      return;
+    }
+
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = '⏳ กำลังดึงพิกัด...';
+    }
+    setStatus('⏳ กำลังขอตำแหน่งปัจจุบันจาก GPS...');
+
+    const finish = () => {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = originalLabel;
+      }
+    };
+
+    const requestPosition = (highAcc, timeoutMs, maxAgeMs, allowRetry) => {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          finish();
+          setCustomerLocation(pos.coords.latitude, pos.coords.longitude, 'gps');
+        },
+        (err) => {
+          // ถ้าโหมดแม่นยำสูงหาไม่เจอ/timeout ให้ลองใหม่แบบ Wi-Fi/Cell อีก 1 ครั้ง
+          if (allowRetry && (err.code === 2 || err.code === 3)) {
+            requestPosition(false, 10000, 60000, false);
+            return;
+          }
+          finish();
+          let msg = 'ดึงตำแหน่ง GPS ไม่สำเร็จ กรุณาแตะตำแหน่งบนแผนที่หรือวางพิกัดแทน';
+          if (err.code === 1) {
+            msg = 'คุณยังไม่ได้อนุญาตให้เว็บไซต์เข้าถึงตำแหน่ง (Location) กรุณากดอนุญาตในเบราว์เซอร์ หรือแตะปักหมุดบนแผนที่แทน';
+          } else if (err.code === 2) {
+            msg = 'สัญญาณ GPS ไม่พร้อมใช้งานในขณะนี้ ลองเปิดบริการตำแหน่ง (Location Service) หรือแตะปักหมุดบนแผนที่แทน';
+          } else if (err.code === 3) {
+            msg = 'หมดเวลารอสัญญาณ GPS ลองกดใหม่อีกครั้ง หรือแตะปักหมุดบนแผนที่แทน';
+          }
+          setStatus(msg, 'error');
+        },
+        { enableHighAccuracy: highAcc, timeout: timeoutMs, maximumAge: maxAgeMs }
+      );
+    };
+
+    requestPosition(true, 12000, 15000, true);
+  }
+
+  function parseCoordsFromInput(raw) {
+    const text = (raw || '').trim();
+    if (!text) return { type: 'empty' };
+
+    // 1) พิกัดตัวเลขตรง ๆ เช่น "13.86123, 100.59123"
+    const plain = text.match(/^\(?\s*(-?\d{1,2}(?:\.\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:\.\d+)?)\s*\)?$/);
+    if (plain) {
+      const lat = parseFloat(plain[1]);
+      const lng = parseFloat(plain[2]);
+      if (isValidLatLng(lat, lng)) return { type: 'coords', lat, lng };
+    }
+
+    // 2) ลิงก์ย่อ Google Maps (เบราว์เซอร์คลี่ redirect ข้ามโดเมนเองไม่ได้เพราะ CORS)
+    if (/^https?:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps|g\.co\/kgs)\b/i.test(text)) {
+      return { type: 'shortlink', url: text };
+    }
+
+    const decoded = safeDecode(text);
+
+    // 3) ลิงก์เต็มที่มีหมุดจริง (!3dLAT!4dLNG)
+    const pinMatch = decoded.match(/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/);
+    if (pinMatch) {
+      const lat = parseFloat(pinMatch[1]);
+      const lng = parseFloat(pinMatch[2]);
+      if (isValidLatLng(lat, lng)) return { type: 'coords', lat, lng };
+    }
+
+    // 4) Query params (?q=, ?query=, ?ll=, ?destination=, ?center=)
+    const qMatch = decoded.match(
+      /[?&](?:q|query|ll|daddr|saddr|center|destination)=(?:loc:)?\s*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/i
+    );
+    if (qMatch) {
+      const lat = parseFloat(qMatch[1]);
+      const lng = parseFloat(qMatch[2]);
+      if (isValidLatLng(lat, lng)) return { type: 'coords', lat, lng };
+    }
+
+    // 5) OpenStreetMap (#map=zoom/lat/lng)
+    const osmMatch = decoded.match(/#map=\d+\/(-?\d{1,2}\.\d+)\/(-?\d{1,3}\.\d+)/);
+    if (osmMatch) {
+      const lat = parseFloat(osmMatch[1]);
+      const lng = parseFloat(osmMatch[2]);
+      if (isValidLatLng(lat, lng)) return { type: 'coords', lat, lng };
+    }
+
+    // 6) เส้นทาง /dir/, /place/, /search/ ก่อนถึงส่วน /@
+    if (/\/(?:dir|place|search)\//i.test(decoded)) {
+      const beforeAt = decoded.split('/@')[0].split('?')[0];
+      const matches = [...beforeAt.matchAll(/(-?\d{1,2}\.\d{2,})\s*,\s*(-?\d{1,3}\.\d{2,})/g)];
+      if (matches.length > 0) {
+        const last = matches[matches.length - 1];
+        const lat = parseFloat(last[1]);
+        const lng = parseFloat(last[2]);
+        if (isValidLatLng(lat, lng)) return { type: 'coords', lat, lng };
+      }
+    }
+
+    // 7) @lat,lng (ตำแหน่งกลางจอในลิงก์ Google Maps)
+    const atMatch = decoded.match(/@(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);
+    if (atMatch) {
+      const lat = parseFloat(atMatch[1]);
+      const lng = parseFloat(atMatch[2]);
+      if (isValidLatLng(lat, lng)) return { type: 'coords', lat, lng };
+    }
+
+    // 8) พิกัดทศนิยม >= 4 หลักที่ปนมากับข้อความแชท
+    const embedded = decoded.match(/(-?\d{1,2}\.\d{4,})\s*,\s*(-?\d{1,3}\.\d{4,})/);
+    if (embedded) {
+      const lat = parseFloat(embedded[1]);
+      const lng = parseFloat(embedded[2]);
+      if (isValidLatLng(lat, lng)) return { type: 'coords', lat, lng };
+    }
+
+    return { type: 'search', query: text };
+  }
+
+  async function findFromSearchInput() {
+    const input = document.getElementById('map-search-input');
+    const btn = document.getElementById('btn-map-find');
+    if (!input) return;
+
+    const parsed = parseCoordsFromInput(input.value);
+    if (parsed.type === 'empty') {
+      setStatus('กรุณาวางพิกัด ลิงก์ Google Maps หรือพิมพ์ชื่อซอย/สถานที่ก่อนกดปักหมุด', 'error');
+      return;
+    }
+
+    if (parsed.type === 'coords') {
+      setCustomerLocation(parsed.lat, parsed.lng, 'link');
+      return;
+    }
+
+    if (parsed.type === 'shortlink') {
+      if (DELIVERY_CONFIG.shortLinkResolverUrl) {
+        try {
+          if (btn) btn.disabled = true;
+          setStatus('⏳ กำลังอ่านพิกัดจากลิงก์ย่อ...');
+          const res = await fetch(
+            `${DELIVERY_CONFIG.shortLinkResolverUrl}?url=${encodeURIComponent(parsed.url)}`
+          );
+          if (!res.ok) throw new Error('RESOLVE_FAIL');
+          const data = await res.json();
+          if (isValidLatLng(Number(data.lat), Number(data.lng))) {
+            setCustomerLocation(Number(data.lat), Number(data.lng), 'shortlink');
+            return;
+          }
+          if (data.url) {
+            const inner = parseCoordsFromInput(data.url);
+            if (inner.type === 'coords') {
+              setCustomerLocation(inner.lat, inner.lng, 'shortlink');
+              return;
+            }
+          }
+          throw new Error('NO_COORDS');
+        } catch {
+          setStatus('ไม่สามารถคลี่ลิงก์ย่อนี้ได้ กรุณาวางพิกัดตัวเลขหรือ URL เต็มแทนครับ', 'error');
+        } finally {
+          if (btn) btn.disabled = false;
+        }
         return;
       }
-      el.innerHTML = items.map(({ item, qty }) => `
-        <div class="cart-item-row">
-          <div style="flex:1; min-width:0;">
-            <div style="font-weight:600; font-size:0.9rem;">${escapeHtml(item.name)}</div>
-            <div class="hint" style="margin:0;">${formatBaht(item.price)} / ชุด</div>
-          </div>
-          <div class="qty-box">
-            <button type="button" class="qty-btn" onclick="changeQty('${escapeJsAttr(item.id)}', -1)">−</button>
-            <span class="qty-num">${qty}</span>
-            <button type="button" class="qty-btn" onclick="changeQty('${escapeJsAttr(item.id)}', 1)">+</button>
-          </div>
-          <div class="cart-item-price">${formatBaht(Number(item.price) * qty)}</div>
-        </div>`).join('');
-    }
-    function updateSummary() {
-      const { foodTotal, distKm, deliveryFee, needsShopQuote, grandTotal } = getCartTotals();
-      document.getElementById('summary-food').textContent = formatBaht(foodTotal);
-      document.getElementById('summary-grand-total').textContent = formatBaht(grandTotal);
-      const totalLabel = document.getElementById('summary-total-label');
-      const statusEl = document.getElementById('distance-status');
-      const freeKm = isNaN(Number(appData.delivery.freeKm)) ? 0 : Number(appData.delivery.freeKm);
 
-      if (orderMode !== 'delivery') { totalLabel.textContent = 'ยอดชำระทั้งหมด'; return; }
-      if (distKm !== null) {
-        const feeText = deliveryFee === 0 ? 'ส่งฟรี' : `ค่าจัดส่ง ${deliveryFee} บาท`;
-        const ruleText = deliveryFee === 0 ? `ไม่เกิน ${freeKm} กม.` : `เกิน ${freeKm} กม.`;
-        document.getElementById('summary-dist-label').textContent = `${distKm.toFixed(2)} กม.`;
-        document.getElementById('summary-delivery').textContent = deliveryFee === 0 ? 'ฟรี' : formatBaht(deliveryFee);
-        totalLabel.textContent = 'ยอดชำระทั้งหมด';
-        statusEl.innerHTML = `📍 คำนวณเรียบร้อย • ระยะทาง <b>${distKm.toFixed(2)} กม.</b> (${ruleText}) — <b>${feeText}</b>`;
-      } else if (needsShopQuote && (custMapUrl || custPin)) {
-        document.getElementById('summary-dist-label').textContent = 'รอร้านคำนวณจากลิงก์';
-        document.getElementById('summary-delivery').textContent = 'รอร้านแจ้ง';
-        totalLabel.textContent = 'ยอดรวมค่าอาหาร (ยังไม่รวมค่าส่ง)';
-        statusEl.innerHTML = `✅ รับ${custPin ? 'พิกัด' : 'ลิงก์แผนที่'}จุดส่งเรียบร้อยแล้ว — ส่งออเดอร์เข้า LINE เพื่อให้ร้านเปิดเทียบระยะทางกับแผนที่ร้านและแจ้งค่าส่งครับ`;
-      } else {
-        document.getElementById('summary-dist-label').textContent = 'รอระบุลิงก์จุดส่ง';
-        document.getElementById('summary-delivery').textContent = 'รอร้านแจ้ง';
-        totalLabel.textContent = 'ยอดรวมค่าอาหาร (ยังไม่รวมค่าส่ง)';
-        statusEl.innerHTML = `👆 กรุณาวางลิงก์ Google Maps จุดส่ง หรือกด <b>ดึงตำแหน่งฉัน (GPS)</b> ด้านบนครับ (ส่งฟรีไม่เกิน <b>${freeKm}</b> กม.)`;
-      }
+      setStatus(
+        'ลิงก์ย่อ (maps.app.goo.gl) ไม่สามารถอ่านพิกัดจากหน้าเว็บโดยตรงได้ เพราะข้อจำกัดความปลอดภัยของเบราว์เซอร์ — กรุณาเปิดลิงก์ใน Google Maps แล้วคัดลอกพิกัดตัวเลข (เช่น 13.8612, 100.5912) หรือคัดลอก URL เต็มหลังเปิดหน้าเว็บมาวางแทนครับ',
+        'error'
+      );
+      return;
     }
 
-    // Order text & LINE & Payment
-    function buildOrderMessage(isPaid) {
-      syncCustomerMapFromInput();
-      const { items, foodTotal, distKm, deliveryFee, grandTotal } = getCartTotals();
-      const name = document.getElementById('cust-name').value.trim();
-      const phone = document.getElementById('cust-phone').value.trim();
-      const note = document.getElementById('cust-note').value.trim();
-      const lines = [`🧾 ออเดอร์จาก ${appData.shopName}`];
-      lines.push(orderMode === 'delivery' ? 'ประเภท: 🛵 จัดส่งถึงบ้าน' : 'ประเภท: 🍽️ จองโต๊ะล่วงหน้า');
-      if (items.length) {
-        lines.push('--- รายการอาหาร ---');
-        items.forEach(({ item, qty }) => lines.push(`• ${item.name} x${qty} = ${Number(item.price) * qty} ฿`));
-      } else {
-        lines.push('--- จองโต๊ะอย่างเดียว (ยังไม่สั่งอาหาร) ---');
-      }
-      if (orderMode === 'delivery') {
-        const addr = document.getElementById('cust-address').value.trim();
-        lines.push(`ค่าอาหาร: ${foodTotal} ฿`);
-        if (distKm !== null) {
-          lines.push(`ระยะทางโดยประมาณ: ${distKm.toFixed(2)} กม.`);
-          lines.push(`ค่าจัดส่ง: ${deliveryFee === 0 ? 'ฟรี' : deliveryFee + ' ฿'}`);
-          lines.push(`💰 ยอดชำระทั้งหมด: ${grandTotal} ฿`);
-        } else {
-          lines.push('ค่าจัดส่ง: รอร้านคำนวณจากลิงก์แผนที่');
-          lines.push(`💰 ยอดค่าอาหาร (ยังไม่รวมค่าส่ง): ${foodTotal} ฿`);
-        }
-        lines.push(`ที่อยู่จัดส่ง: ${addr || '-'}`);
-        lines.push(`ลิงก์จุดส่งลูกค้า: ${custMapUrl || '-'}`);
-        lines.push(`ลิงก์ร้าน (เทียบระยะทาง): ${SHOP_MAP_URL}`);
-      } else {
-        lines.push(`วันที่จอง: ${document.getElementById('res-date').value || '-'}`);
-        lines.push(`เวลา: ${document.getElementById('res-time').value || '-'}`);
-        lines.push(`จำนวน: ${document.getElementById('res-guests').value || '-'}`);
-        lines.push(`โซน: ${document.getElementById('res-zone').value || '-'}`);
-        lines.push(`💰 ยอดชำระทั้งหมด: ${grandTotal} ฿`);
-      }
-      lines.push(`ผู้ติดต่อ: ${name || '-'} (${phone || '-'})`);
-      if (note) lines.push(`หมายเหตุ: ${note}`);
-      if (isPaid) lines.push('✅ แจ้งโอนเงินแล้ว (กำลังส่งสลิปในแชทนี้ครับ)');
-      return lines.join('\n');
-    }
-    function validateOrderForm() {
-      syncCustomerMapFromInput();
-      const name = document.getElementById('cust-name').value.trim();
-      const phone = document.getElementById('cust-phone').value.trim();
-      const { items } = getCartTotals();
-      if (orderMode === 'delivery' && !items.length) { alert('กรุณาเลือกเมนูอาหารอย่างน้อย 1 รายการครับ'); return false; }
-      if (!name || !phone) { alert('กรุณากรอกชื่อผู้สั่งและเบอร์โทรติดต่อครับ'); return false; }
-      if (orderMode === 'delivery') {
-        if (!custMapUrl && !custPin) { alert('กรุณาวางลิงก์ Google Maps ของจุดส่ง หรือกดปุ่ม "ดึงตำแหน่งฉัน (GPS)" เพื่อให้ร้านคำนวณระยะทางครับ'); return false; }
-        if (!document.getElementById('cust-address').value.trim()) { alert('กรุณากรอกรายละเอียดที่อยู่จัดส่งครับ'); return false; }
-      }
-      if (orderMode === 'dinein' && !document.getElementById('res-date').value) { alert('กรุณาเลือกวันที่ต้องการจองโต๊ะครับ'); return false; }
-      return true;
-    }
-    function copyText(text, successMsg) {
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
-      } else fallbackCopy(text, successMsg);
-    }
-    function fallbackCopy(text, successMsg) {
-      const ta = document.createElement('textarea');
-      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); showToast(successMsg); } catch (e) { alert('คัดลอกไม่สำเร็จ กรุณาคัดลอกเองครับ'); }
-      document.body.removeChild(ta);
-    }
-    function copyOrderText() { copyText(buildOrderMessage(false), 'คัดลอกรายการสั่งซื้อและลิงก์แล้ว'); }
-    function openPaymentModal() {
-      if (!validateOrderForm()) return;
-      const { needsShopQuote, grandTotal } = getCartTotals();
-      document.getElementById('pay-modal-amount').textContent = formatBaht(grandTotal);
-      document.getElementById('pay-modal-subtitle').textContent = needsShopQuote ? 'ยอดค่าอาหาร (ยังไม่รวมค่าจัดส่ง)' : 'ยอดชำระสุทธิ';
-      document.getElementById('pay-pending-banner').classList.toggle('show', needsShopQuote);
-      document.getElementById('pay-bank-name').textContent = appData.payment.bankName || 'พร้อมเพย์';
-      document.getElementById('pay-acc-name').textContent = appData.payment.accName || appData.shopName;
-      document.getElementById('pay-acc-no').textContent = appData.payment.accNo || '-';
-      const img = document.getElementById('pay-qr-image');
-      const empty = document.getElementById('pay-qr-empty');
-      if (isSafeImgUrl(appData.payment.qrUrl)) { img.src = appData.payment.qrUrl; img.style.display = 'block'; empty.style.display = 'none'; }
-      else { img.style.display = 'none'; empty.style.display = 'block'; }
-      openModal('payment-modal');
-    }
-    function copyBankAccount() { copyText(appData.payment.accNo || '', 'คัดลอกเลขบัญชีแล้ว'); }
-    function sendOrderLine(isPaid) {
-      if (!validateOrderForm()) return;
-      const msg = buildOrderMessage(isPaid);
-      copyText(msg, 'คัดลอกออเดอร์แล้ว กำลังเปิดแชท LINE...');
-      let oa = (appData.lineOa || '').trim();
-      if (!oa) return alert('ร้านยังไม่ได้ตั้งค่า LINE OA ID');
-      if (!oa.startsWith('@')) oa = '@' + oa;
-      window.open(`https://line.me/R/oaMessage/${encodeURIComponent(oa)}/?${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
-    }
+    // ค้นหาจากชื่อซอย/สถานที่ผ่าน OpenStreetMap Nominatim
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    if (btn) btn.disabled = true;
+    setStatus(`⏳ กำลังค้นหาสถานที่ "${parsed.query}"...`);
 
-    // Modal utils
-    function openModal(id) { document.getElementById(id).classList.add('open'); }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-    function previewCustomerView() {
-      closeModal('admin-modal');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      showToast('กำลังแสดงหน้าลูกค้า — กด "⚙️ ตั้งค่าร้าน" เพื่อกลับไปแก้ไข');
-    }
-    document.querySelectorAll('.modal-backdrop').forEach(el => {
-      el.addEventListener('click', (e) => { if (e.target === el) el.classList.remove('open'); });
-    });
-
-    // Admin Auth & Tabs
-    function openAdminAuth() {
-      const expected = String(appData.adminPin || '1234');
-      const pin = prompt('กรุณากรอกรหัสผ่านเข้าหน้าตั้งค่าร้าน (PIN):');
-      if (pin === null) return;
-      if (pin.trim() !== expected) return alert('รหัสผ่านไม่ถูกต้องครับ (ค่าเริ่มต้น: 1234)');
-      populateAdminSettingsForm();
-      renderTemplatesList();
-      renderThemeEditor();
-      renderAdminMenuList();
-      populateGithubPublishForm();
-      updateExportInfo();
-      updatePublishBanner();
-      openModal('admin-modal');
-      switchAdminTab(0);
-    }
-    function switchAdminTab(idx) {
-      document.querySelectorAll('.admin-tab').forEach((btn, i) => btn.classList.toggle('active', i === idx));
-      document.querySelectorAll('.admin-panel').forEach((p, i) => p.classList.toggle('active', i === idx));
-      if (idx === 1) renderTemplatesList();
-      if (idx === 2) renderThemeEditor();
-      if (idx === 3) renderAdminMenuList();
-      if (idx === 4) { populateGithubPublishForm(); updateExportInfo(); }
-    }
-
-    // Panel 0: Shop Settings
-    function populateAdminSettingsForm() {
-      document.getElementById('cfg-shop-name').value = appData.shopName || '';
-      document.getElementById('cfg-shop-tagline').value = appData.shopTagline || '';
-      document.getElementById('cfg-promo-badge').value = appData.promoBadge || '';
-      document.getElementById('cfg-line-oa').value = appData.lineOa || '';
-      document.getElementById('cfg-admin-pin').value = appData.adminPin || '1234';
-      document.getElementById('cfg-free-km').value = appData.delivery.freeKm;
-      document.getElementById('cfg-base-fee').value = appData.delivery.baseFee;
-      document.getElementById('cfg-per-km-fee').value = appData.delivery.perKmFee;
-      document.getElementById('cfg-bank-name').value = appData.payment.bankName || '';
-      document.getElementById('cfg-acc-name').value = appData.payment.accName || '';
-      document.getElementById('cfg-acc-no').value = appData.payment.accNo || '';
-      document.getElementById('cfg-qr-url').value = (appData.payment.qrUrl && !appData.payment.qrUrl.startsWith('data:')) ? appData.payment.qrUrl : '';
-      document.getElementById('cfg-qr-status').textContent = appData.payment.qrUrl ? 'มีรูป QR แล้ว' : 'ยังไม่มีรูป QR';
-    }
-    function compressImageFile(file, maxSize, quality, mime) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = ev => {
-          const img = new Image();
-          img.onload = () => {
-            let w = img.width, h = img.height;
-            if (w > maxSize || h > maxSize) {
-              if (w > h) { h = Math.round(h * maxSize / w); w = maxSize; }
-              else { w = Math.round(w * maxSize / h); h = maxSize; }
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = w; canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL(mime || 'image/jpeg', quality || 0.72));
-          };
-          img.onerror = reject; img.src = ev.target.result;
-        };
-        reader.onerror = reject; reader.readAsDataURL(file);
-      });
-    }
-    async function handleQrUpload(input) {
-      const file = input.files && input.files[0];
-      if (!file) return;
-      try {
-        appData.payment.qrUrl = await compressImageFile(file, 520, 0.9, 'image/jpeg');
-        document.getElementById('cfg-qr-url').value = '';
-        document.getElementById('cfg-qr-status').textContent = 'อัปโหลดรูป QR พร้อมบันทึกแล้ว';
-        showToast('เตรียมรูป QR แล้ว กดบันทึกด้านล่าง');
-      } catch (e) { alert('อ่านไฟล์รูปไม่สำเร็จ'); }
-      input.value = '';
-    }
-    function clearQrImage() {
-      appData.payment.qrUrl = '';
-      document.getElementById('cfg-qr-url').value = '';
-      document.getElementById('cfg-qr-status').textContent = 'ลบรูป QR แล้ว';
-    }
-    function saveShopSettings() {
-      appData.shopName = document.getElementById('cfg-shop-name').value.trim() || 'ร้านดนัยคอหมูย่าง';
-      appData.shopTagline = document.getElementById('cfg-shop-tagline').value.trim();
-      appData.promoBadge = document.getElementById('cfg-promo-badge').value.trim();
-      appData.lineOa = document.getElementById('cfg-line-oa').value.trim();
-      appData.adminPin = document.getElementById('cfg-admin-pin').value.trim() || '1234';
-      const freeKm = parseFloat(document.getElementById('cfg-free-km').value);
-      const baseFee = parseFloat(document.getElementById('cfg-base-fee').value);
-      const perKmFee = parseFloat(document.getElementById('cfg-per-km-fee').value);
-      appData.delivery = {
-        freeKm: isNaN(freeKm) ? 0 : Math.max(0, freeKm),
-        baseFee: isNaN(baseFee) ? 0 : Math.max(0, baseFee),
-        perKmFee: isNaN(perKmFee) ? 0 : Math.max(0, perKmFee)
-      };
-      appData.payment.bankName = document.getElementById('cfg-bank-name').value.trim();
-      appData.payment.accName = document.getElementById('cfg-acc-name').value.trim();
-      appData.payment.accNo = document.getElementById('cfg-acc-no').value.trim();
-      const typedQr = document.getElementById('cfg-qr-url').value.trim();
-      if (typedQr) appData.payment.qrUrl = typedQr;
-      saveAppData(false);
-      applyAllDisplay();
-      updateSummary();
-    }
-
-    // Panel 1: Templates
-    function renderTemplatesList() {
-      document.getElementById('tpl-list').innerHTML = TEMPLATES.map(t => {
-        const isCurrent = appData.templateId === t.id;
-        return `
-          <div class="tpl-card ${isCurrent ? 'current' : ''}">
-            <div class="tpl-top">
-              <div class="tpl-icon" style="background:${t.theme['--img-bg']};">${t.icon}</div>
-              <div class="tpl-info">
-                <div class="tpl-title-row">
-                  <span class="tpl-name">${escapeHtml(t.name)}</span>
-                  <span class="tpl-badge">${escapeHtml(t.layoutLabel)}</span>
-                  ${isCurrent ? `<span class="tpl-badge active">กำลังใช้งาน</span>` : ''}
-                </div>
-                <div class="tpl-desc">${escapeHtml(t.desc)}</div>
-              </div>
-            </div>
-            <div class="tpl-bottom">
-              <div class="preset-dots">${['--primary', '--header-bg', '--accent', '--img-bg'].map(k => `<span class="preset-dot" style="background:${t.theme[k]};"></span>`).join('')}</div>
-              <button type="button" class="btn-apply-tpl" onclick="applyTemplate('${escapeJsAttr(t.id)}')">ใช้เทมเพลตนี้</button>
-            </div>
-          </div>`;
-      }).join('');
-    }
-    function applyTemplate(tplId) {
-      const t = TEMPLATES.find(x => x.id === tplId);
-      if (!t) return;
-      appData.templateId = t.id;
-      if (document.getElementById('tpl-opt-theme').checked) {
-        appData.theme = Object.assign({}, t.theme);
-        draftTheme = Object.assign({}, t.theme);
+    try {
+      const url =
+        `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=th&accept-language=th&q=` +
+        encodeURIComponent(parsed.query);
+      const res = await fetch(url, { signal: ctrl.signal });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const results = await res.json();
+      if (!Array.isArray(results) || results.length === 0) {
+        setStatus(
+          'ไม่พบสถานที่นี้ ลองเติมชื่อเขต/จังหวัด (เช่น "ลาดพร้าว 71 กรุงเทพ") หรือแตะปักหมุดบนแผนที่โดยตรงครับ',
+          'error'
+        );
+        return;
       }
-      if (document.getElementById('tpl-opt-text').checked) {
-        appData.shopTagline = t.tagline;
-        appData.promoBadge = t.promoBadge;
-      }
-      if (document.getElementById('tpl-opt-cats').checked) {
-        appData.categories = [...t.cats];
-      }
-      if (document.getElementById('tpl-opt-zone').checked) {
-        appData.booking.zones = [...t.zones];
-      }
-      saveAppData(true);
-      applyAllDisplay();
-      populateAdminSettingsForm();
-      renderTemplatesList();
-      updateExportInfo();
-      showToast(`ใช้เทมเพลต "${t.name}" แล้ว — กดเผยแพร่ที่แท็บ 5 เพื่อให้ลูกค้าเห็น`);
+      const lat = parseFloat(results[0].lat);
+      const lng = parseFloat(results[0].lon);
+      setCustomerLocation(lat, lng, 'search');
+    } catch {
+      setStatus('ค้นหาสถานที่ขัดข้องชั่วคราว กรุณาแตะปักหมุดบนแผนที่หรือวางพิกัดตัวเลขแทนครับ', 'error');
+    } finally {
+      clearTimeout(timer);
+      if (btn) btn.disabled = false;
     }
+  }
 
-    // Panel 2: Theme Editor
-    function renderThemeEditor() {
-      draftTheme = Object.assign({}, THEME_PRESETS[0].colors, appData.theme);
-      document.getElementById('theme-preset-grid').innerHTML = THEME_PRESETS.map(p => `
-        <button type="button" class="preset-btn" onclick="selectThemePreset('${escapeJsAttr(p.id)}')">
-          <span class="preset-dots">
-            <span class="preset-dot" style="background:${p.colors['--header-bg']};"></span>
-            <span class="preset-dot" style="background:${p.colors['--primary']};"></span>
-            <span class="preset-dot" style="background:${p.colors['--accent']};"></span>
-          </span>
-          <span>${escapeHtml(p.name)}</span>
-        </button>`).join('');
-      renderColorPickers();
-      renderThemePreview();
-    }
-    function selectThemePreset(id) {
-      const p = THEME_PRESETS.find(x => x.id === id);
-      if (!p) return;
-      draftTheme = Object.assign({}, p.colors);
-      applyThemeToRoot(draftTheme);
-      renderColorPickers();
-      renderThemePreview();
-    }
-    function renderColorPickers() {
-      document.getElementById('color-picker-grid').innerHTML = COLOR_FIELDS.map(f => `
-        <div class="color-item">
-          <div class="color-meta">
-            <div class="color-name">${escapeHtml(f.label)}</div>
-            <div class="color-hex" id="hex-${f.key}">${escapeHtml(draftTheme[f.key] || '#ffffff')}</div>
-          </div>
-          <input type="color" class="color-input" value="${escapeAttr(draftTheme[f.key] || '#ffffff')}" oninput="onPickColor('${escapeJsAttr(f.key)}', this.value)" />
-        </div>`).join('');
-    }
-    function onPickColor(key, val) {
-      draftTheme[key] = val;
-      if (key === '--header-bg') { draftTheme['--header-bg-2'] = val; draftTheme['--cart-bg'] = val; }
-      const hex = document.getElementById('hex-' + key);
-      if (hex) hex.textContent = val;
-      applyThemeToRoot(draftTheme);
-      renderThemePreview();
-    }
-    function renderThemePreview() {
-      const t = draftTheme;
-      const pText = getContrastText(t['--primary'] || '#ea580c');
-      const hText = getContrastText(t['--header-bg'] || '#1c1917');
-      document.getElementById('theme-preview').innerHTML = `
-        <div class="pv-header" style="background:${t['--header-bg']};color:${hText};">
-          <b style="color:${t['--accent']};font-size:0.86rem;">${escapeHtml(appData.shopName)}</b>
-          <span style="font-size:0.7rem;opacity:0.85;">ตั้งค่าร้าน</span>
-        </div>
-        <div class="pv-body" style="background:${t['--bg']};">
-          <div class="pv-cats">
-            <span class="pv-pill" style="background:${t['--primary']};color:${pText};">ทั้งหมด</span>
-            <span class="pv-pill" style="background:${t['--card']};color:#1e293b;border:1px solid #cbd5e1;">เมนูหลัก</span>
-          </div>
-          <div class="pv-card" style="background:${t['--card']};border-color:#e2e8f0;">
-            <div class="pv-thumb" style="background:${t['--img-bg']};">🍽️</div>
-            <div style="flex:1;">
-              <div style="font-size:0.8rem;font-weight:700;color:#1e293b;">ตัวอย่างชื่อเมนู</div>
-              <div style="font-size:0.8rem;font-weight:700;color:${t['--price-color']};">80 ฿</div>
-            </div>
-            <span style="background:${t['--primary']};color:${pText};padding:3px 9px;border-radius:7px;font-size:0.74rem;font-weight:600;">+ เพิ่ม</span>
-          </div>
-          <div class="pv-cart" style="background:${t['--cart-bg'] || t['--header-bg']};color:${hText};">
-            <span>1 รายการ • ตะกร้า</span>
-            <span style="color:${t['--accent']};">80 ฿</span>
-          </div>
-        </div>`;
-    }
-    function saveThemeSettings() {
-      appData.theme = Object.assign({}, draftTheme);
-      saveAppData(false);
-      applyThemeToRoot(appData.theme);
-    }
-    function resetDefaultTheme() {
-      const tpl = TEMPLATES.find(x => x.id === appData.templateId);
-      draftTheme = Object.assign({}, tpl ? tpl.theme : THEME_PRESETS[0].colors);
-      appData.theme = Object.assign({}, draftTheme);
-      saveAppData(false);
-      applyThemeToRoot(appData.theme);
-      renderThemeEditor();
-    }
+  // เปิดใช้งานฟังก์ชันให้ onclick ใน HTML และโค้ดตะกร้าเดิมเรียกใช้ได้
+  window.initDeliveryMap = initDeliveryMap;
+  window.refreshDeliveryMapSize = refreshDeliveryMapSize;
+  window.toggleMapLayer = toggleMapLayer;
+  window.pinCenterOnMap = pinCenterOnMap;
+  window.getMyGPS = getMyGPS;
+  window.findFromSearchInput = findFromSearchInput;
+  window.setCustomerLocation = setCustomerLocation;
 
-    // Panel 3: Menu & Photos
-    function setStockFilter(f) {
-      stockFilter = f;
-      ['all', 'in', 'out'].forEach(k => document.getElementById('sf-' + k).classList.toggle('active', k === f));
-      renderAdminMenuList();
-    }
-    function renderAdminMenuList() {
-      document.getElementById('admin-menu-count').textContent = appData.menu.length;
-      document.getElementById('cat-datalist').innerHTML = getAllCategories().map(c => `<option value="${escapeAttr(c)}"></option>`).join('');
-      const list = appData.menu.filter(m => stockFilter === 'in' ? !m.soldOut : stockFilter === 'out' ? !!m.soldOut : true);
-      const wrap = document.getElementById('admin-menu-list');
-      if (!list.length) { wrap.innerHTML = `<div class="hint" style="text-align:center; padding:18px;">ไม่มีรายการในตัวกรองนี้</div>`; return; }
-      wrap.innerHTML = list.map(m => {
-        const hasImg = isSafeImgUrl(m.img);
-        const thumb = hasImg
-          ? `<img src="${escapeAttr(m.img)}" alt="" onerror="this.style.display='none';this.parentNode.textContent='${escapeJsAttr(m.emoji || '🍽️')}';" />`
-          : escapeHtml(m.emoji || '🍽️');
-        return `
-          <div class="admin-menu-item ${m.soldOut ? 'sold-out' : ''}">
-            <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:190px;">
-              <div class="admin-thumb">${thumb}</div>
-              <div style="min-width:0;">
-                <div style="font-weight:600; font-size:0.88rem; word-break:break-word;">
-                  ${escapeHtml(m.name)}
-                  ${m.soldOut ? `<span class="admin-sold-badge">หมด</span>` : ''}
-                </div>
-                <div class="hint" style="margin:0;">${escapeHtml(m.cat || '-')} • <b>${formatBaht(m.price)}</b> ${hasImg ? '• ✅ มีรูป' : '• ⚠️ ไม่มีรูป'}</div>
-              </div>
-            </div>
-            <div style="display:flex; gap:5px; flex-wrap:wrap;">
-              <button type="button" class="btn-sm upload" onclick="triggerQuickPhoto('${escapeJsAttr(m.id)}')">📷 เปลี่ยนรูป</button>
-              <button type="button" class="btn-sm ${m.soldOut ? 'stock-off' : 'stock-on'}" onclick="toggleMenuStock('${escapeJsAttr(m.id)}')">${m.soldOut ? 'เปิดขาย' : 'หมด'}</button>
-              <button type="button" class="btn-sm" onclick="editMenuItem('${escapeJsAttr(m.id)}')">แก้ไข</button>
-              <button type="button" class="btn-sm del" onclick="deleteMenuItem('${escapeJsAttr(m.id)}')">ลบ</button>
-            </div>
-          </div>`;
-      }).join('');
-    }
-    function openAddMenuForm() {
-      document.getElementById('admin-form-title').textContent = '➕ เพิ่มเมนูอาหารใหม่';
-      document.getElementById('adm-item-id').value = '';
-      document.getElementById('adm-item-name').value = '';
-      document.getElementById('adm-item-cat').value = appData.categories[0] || '';
-      document.getElementById('adm-item-price').value = '';
-      document.getElementById('adm-item-desc').value = '';
-      document.getElementById('adm-item-emoji').value = '🥩';
-      document.getElementById('adm-item-stock').value = 'in';
-      const imgInput = document.getElementById('adm-item-img');
-      imgInput.value = ''; imgInput.dataset.uploadedData = '';
-      document.getElementById('adm-img-status').textContent = '';
-      const card = document.getElementById('admin-menu-form');
-      card.classList.add('open'); card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-    function editMenuItem(id) {
-      const m = appData.menu.find(x => x.id === id);
-      if (!m) return;
-      document.getElementById('admin-form-title').textContent = '✏️ แก้ไขเมนูอาหาร';
-      document.getElementById('adm-item-id').value = m.id;
-      document.getElementById('adm-item-name').value = m.name || '';
-      document.getElementById('adm-item-cat').value = m.cat || '';
-      document.getElementById('adm-item-price').value = m.price || 0;
-      document.getElementById('adm-item-desc').value = m.desc || '';
-      document.getElementById('adm-item-emoji').value = m.emoji || '🍽️';
-      document.getElementById('adm-item-stock').value = m.soldOut ? 'out' : 'in';
-      const imgInput = document.getElementById('adm-item-img');
-      if (m.img && m.img.startsWith('data:')) {
-        imgInput.value = ''; imgInput.dataset.uploadedData = m.img;
-        document.getElementById('adm-img-status').textContent = 'ใช้รูปที่อัปโหลดไว้อยู่';
-      } else {
-        imgInput.value = m.img || ''; imgInput.dataset.uploadedData = '';
-        document.getElementById('adm-img-status').textContent = '';
-      }
-      const card = document.getElementById('admin-menu-form');
-      card.classList.add('open'); card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
-    function closeMenuForm() { document.getElementById('admin-menu-form').classList.remove('open'); }
-    async function handleFormImageUpload(input) {
-      const file = input.files && input.files[0];
-      if (!file) return;
-      try {
-        const dataUrl = await compressImageFile(file, 480, 0.72, 'image/jpeg');
-        const imgInput = document.getElementById('adm-item-img');
-        imgInput.value = ''; imgInput.dataset.uploadedData = dataUrl;
-        document.getElementById('adm-img-status').textContent = `ย่อรูปเรียบร้อย (~${Math.round(dataUrl.length / 1024)} KB)`;
-      } catch (e) { alert('อ่านไฟล์รูปไม่สำเร็จ'); }
-      input.value = '';
-    }
-    function clearFormImage() {
-      const imgInput = document.getElementById('adm-item-img');
-      imgInput.value = ''; imgInput.dataset.uploadedData = '';
-      document.getElementById('adm-img-status').textContent = 'ลบรูปแล้ว';
-    }
-    function saveMenuItem() {
-      const name = document.getElementById('adm-item-name').value.trim();
-      const cat = document.getElementById('adm-item-cat').value.trim() || 'เมนูทั่วไป';
-      const price = parseFloat(document.getElementById('adm-item-price').value);
-      if (!name || isNaN(price) || price < 0) return alert('กรุณากรอกชื่อเมนูและราคาให้ถูกต้องครับ');
-      const imgInput = document.getElementById('adm-item-img');
-      const finalImg = imgInput.value.trim() || imgInput.dataset.uploadedData || '';
-      const entry = {
-        id: document.getElementById('adm-item-id').value || ('m_' + Date.now() + '_' + Math.floor(Math.random() * 1000)),
-        name, cat, price,
-        desc: document.getElementById('adm-item-desc').value.trim(),
-        emoji: document.getElementById('adm-item-emoji').value.trim() || '🍽️',
-        img: finalImg,
-        soldOut: document.getElementById('adm-item-stock').value === 'out'
-      };
-      if (!appData.categories.includes(cat)) appData.categories.push(cat);
-      const idx = appData.menu.findIndex(x => x.id === entry.id);
-      if (idx >= 0) appData.menu[idx] = entry;
-      else appData.menu.push(entry);
-      if (entry.soldOut) delete cart[entry.id];
-      saveAppData(false); closeMenuForm(); renderCategories(); renderMenu(); renderAdminMenuList(); updateCartBar();
-    }
-    function triggerQuickPhoto(id) { quickPhotoTargetId = id; document.getElementById('quick-photo-file').click(); }
-    async function handleQuickPhotoSelected(input) {
-      const file = input.files && input.files[0];
-      if (!file || !quickPhotoTargetId) return;
-      const item = appData.menu.find(x => x.id === quickPhotoTargetId);
-      if (!item) return;
-      try {
-        item.img = await compressImageFile(file, 480, 0.72, 'image/jpeg');
-        saveAppData(false); renderMenu(); renderAdminMenuList();
-      } catch (e) { alert('อัปโหลดรูปไม่สำเร็จ'); }
-      input.value = ''; quickPhotoTargetId = null;
-    }
-    function toggleMenuStock(id) {
-      const item = appData.menu.find(x => x.id === id);
-      if (!item) return;
-      item.soldOut = !item.soldOut;
-      if (item.soldOut) delete cart[item.id];
-      saveAppData(true); renderMenu(); renderAdminMenuList(); updateCartBar();
-      showToast(item.soldOut ? `ตั้ง "${item.name}" เป็นหมด (กดเผยแพร่ที่แท็บ 5)` : `เปิดขาย "${item.name}" (กดเผยแพร่ที่แท็บ 5)`);
-    }
-    function resetAllStock() { appData.menu.forEach(m => { m.soldOut = false; }); saveAppData(false); renderMenu(); renderAdminMenuList(); }
-    function deleteMenuItem(id) {
-      const item = appData.menu.find(x => x.id === id);
-      if (!item || !confirm(`ต้องการลบเมนู "${item.name}" หรือไม่?`)) return;
-      appData.menu = appData.menu.filter(x => x.id !== id);
-      delete cart[id]; saveAppData(false); renderCategories(); renderMenu(); renderAdminMenuList(); updateCartBar();
-    }
-
-    // Panel 4: Export & 1-Click GitHub Publish
-    function readGhConfig() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(GH_CFG_KEY) || '{}');
-        return {
-          owner: saved.owner || 'anunat69-netizen',
-          repo: saved.repo || '-',
-          branch: saved.branch || 'main',
-          path: saved.path || 'index.html',
-          token: saved.token || ''
-        };
-      } catch (e) {
-        return { owner: 'anunat69-netizen', repo: '-', branch: 'main', path: 'index.html', token: '' };
-      }
-    }
-    function populateGithubPublishForm() {
-      const cfg = readGhConfig();
-      document.getElementById('gh-owner').value = cfg.owner;
-      document.getElementById('gh-repo').value = cfg.repo;
-      document.getElementById('gh-branch').value = cfg.branch;
-      document.getElementById('gh-path').value = cfg.path;
-      document.getElementById('gh-token').value = cfg.token;
-      const liveLink = document.getElementById('gh-live-link');
-      if (liveLink && cfg.owner && cfg.repo) {
-        liveLink.href = `https://${encodeURIComponent(cfg.owner)}.github.io/${encodeURIComponent(cfg.repo)}/`;
-      }
-    }
-    function clearGithubToken() {
-      const cfg = readGhConfig();
-      cfg.token = '';
-      try { localStorage.setItem(GH_CFG_KEY, JSON.stringify(cfg)); } catch (e) {}
-      document.getElementById('gh-token').value = '';
-      document.getElementById('gh-pub-status').textContent = 'ลบ Token จากเครื่องนี้แล้ว';
-      showToast('ลบ Token ออกจากเครื่องนี้แล้ว');
-    }
-    function utf8ToBase64(str) {
-      const bytes = new TextEncoder().encode(str);
-      const chunks = [];
-      for (let i = 0; i < bytes.length; i += 0x4000) {
-        chunks.push(String.fromCharCode.apply(null, bytes.subarray(i, i + 0x4000)));
-      }
-      return btoa(chunks.join(''));
-    }
-    async function publishToGithub() {
-      const owner = document.getElementById('gh-owner').value.trim();
-      const repo = document.getElementById('gh-repo').value.trim();
-      const branch = document.getElementById('gh-branch').value.trim() || 'main';
-      const path = document.getElementById('gh-path').value.trim().replace(/^\/+/, '') || 'index.html';
-      const token = document.getElementById('gh-token').value.trim();
-      const statusEl = document.getElementById('gh-pub-status');
-      const btn = document.getElementById('btn-gh-publish');
-
-      if (!owner || !repo || !token) {
-        return alert('กรุณากรอก Owner, Repository และ GitHub Token ให้ครบครับ (Token จะเก็บเฉพาะเครื่องนี้)');
-      }
-      try { localStorage.setItem(GH_CFG_KEY, JSON.stringify({ owner, repo, branch, path, token })); } catch (e) {}
-
-      const liveLink = document.getElementById('gh-live-link');
-      if (liveLink) liveLink.href = `https://${encodeURIComponent(owner)}.github.io/${encodeURIComponent(repo)}/`;
-
-      btn.disabled = true;
-      statusEl.textContent = '⏳ กำลังเตรียมไฟล์และตรวจสอบไฟล์เดิมบน GitHub...';
-      try {
-        const html = buildExportHtml(true);
-        const encodedPath = path.split('/').map(encodeURIComponent).join('/');
-        const apiBase = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}`;
-        const headers = {
-          'Authorization': `Bearer ${token}`,
-          'Accept': 'application/vnd.github+json',
-          'Content-Type': 'application/json'
-        };
-
-        let sha = null;
-        const getRes = await fetch(`${apiBase}?ref=${encodeURIComponent(branch)}`, { headers });
-        if (getRes.ok) {
-          const info = await getRes.json();
-          sha = info.sha || null;
-        } else if (getRes.status === 401) {
-          throw new Error('Token ไม่ถูกต้องหรือหมดอายุ (401)');
-        } else if (getRes.status === 403) {
-          throw new Error('Token ไม่มีสิทธิ์แก้ไขไฟล์ (ต้องเปิด Contents: Read and write)');
-        } else if (getRes.status !== 404) {
-          throw new Error(`ดึงไฟล์เดิมไม่สำเร็จ (${getRes.status})`);
-        }
-
-        statusEl.textContent = '⏳ กำลังอัปเดตไฟล์ขึ้น GitHub...';
-        const body = {
-          message: `Update shop template/settings (${appData.templateId})`,
-          content: utf8ToBase64(html),
-          branch
-        };
-        if (sha) body.sha = sha;
-
-        const putRes = await fetch(apiBase, { method: 'PUT', headers, body: JSON.stringify(body) });
-        if (!putRes.ok) {
-          const errData = await putRes.json().catch(() => ({}));
-          throw new Error(errData.message || `อัปเดตไม่สำเร็จ (${putRes.status})`);
-        }
-
-        BASE_HTML = html;
-        EMBEDDED_UPDATED_AT = Number(appData.updatedAt) || Date.now();
-        saveAppData(true, true);
-        updatePublishBanner();
-        updateExportInfo();
-        statusEl.textContent = '✅ อัปเดตขึ้น GitHub สำเร็จ! รอ ~1–2 นาที ลูกค้าจะเห็นเวอร์ชันใหม่';
-        showToast('เผยแพร่ขึ้น GitHub เรียบร้อยแล้ว');
-      } catch (e) {
-        statusEl.textContent = '❌ ' + e.message;
-        alert('เผยแพร่ขึ้น GitHub ไม่สำเร็จ: ' + e.message);
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    function buildExportHtml(bumpTime) {
-      if (bumpTime) appData.updatedAt = Date.now();
-      const jsonStr = safeJsonForScript(appData);
-      const pattern = /(<script\b[^>]*\bid=["']embedded-app-data["'][^>]*>)([\s\S]*?)(<\/script>)/i;
-      if (!pattern.test(BASE_HTML)) throw new Error('ไม่พบส่วนข้อมูล embedded-app-data');
-      return BASE_HTML.replace(pattern, (_, open, _old, close) => open + '\n' + jsonStr + '\n  ' + close);
-    }
-    function updateExportInfo() {
-      const tpl = TEMPLATES.find(x => x.id === appData.templateId);
-      document.getElementById('exp-template-name').textContent = tpl ? `${tpl.name} (${tpl.layoutLabel})` : appData.templateId;
-      document.getElementById('exp-menu-count').textContent = `${appData.menu.length} รายการ`;
-      document.getElementById('exp-photo-count').textContent = `${appData.menu.filter(m => isSafeImgUrl(m.img)).length} รายการ`;
-      try {
-        const kb = Math.round(new Blob([buildExportHtml(false)]).size / 1024);
-        document.getElementById('exp-file-size').textContent = kb > 1024 ? `${(kb / 1024).toFixed(2)} MB` : `${kb} KB`;
-      } catch (e) {
-        document.getElementById('exp-file-size').textContent = '-';
-      }
-    }
-    function exportHtmlFile() {
-      try {
-        const html = buildExportHtml(true);
-        saveAppData(true, true);
-        const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
-        const a = document.createElement('a');
-        a.href = url; a.download = 'index.html';
-        document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        setTimeout(() => URL.revokeObjectURL(url), 1500);
-        showToast('ดาวน์โหลด index.html แล้ว — อย่าลืมนำไปวางทับบน GitHub');
-      } catch (e) {
-        alert('สร้างไฟล์ไม่สำเร็จ: ' + e.message);
-      }
-    }
-    function copyExportHtml() {
-      try {
-        const html = buildExportHtml(true);
-        saveAppData(true, true);
-        copyText(html, 'คัดลอกโค้ด HTML แล้ว นำไปวางทับใน GitHub ได้เลย');
-      } catch (e) {
-        alert('คัดลอกไม่สำเร็จ: ' + e.message);
-      }
-    }
-    function exportJsonBackup() {
-      const url = URL.createObjectURL(new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json;charset=utf-8' }));
-      const a = document.createElement('a');
-      a.href = url; a.download = 'shop-backup.json';
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
-      showToast('สำรองไฟล์ shop-backup.json แล้ว');
-    }
-    function importJsonBackup(input) {
-      const file = input.files && input.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        try {
-          const parsed = JSON.parse(ev.target.result);
-          if (!parsed || !Array.isArray(parsed.menu)) throw new Error('ไฟล์ไม่ถูกต้อง');
-          appData = parsed;
-          if (!appData.templateId) appData.templateId = 'grill';
-          saveAppData(false); applyAllDisplay(); populateAdminSettingsForm(); renderTemplatesList(); renderAdminMenuList(); updateExportInfo();
-        } catch (e) { alert('นำเข้าข้อมูลไม่สำเร็จ: ไฟล์ JSON ไม่ถูกต้อง'); }
-      };
-      reader.readAsText(file);
-      input.value = '';
-    }
-    function resetLocalDraft() {
-      if (!confirm('ล้างค่าที่แก้ไขค้างไว้ในเครื่องนี้ เพื่อดึงข้อมูลล่าสุดจากไฟล์บนเว็บใช่หรือไม่?')) return;
-      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-      location.reload();
-    }
-  </script>
-</body>
-</html>
+  // เรียกสร้างแผนที่เมื่อ DOM พร้อม (และถ้าอยู่ใน modal ให้เรียก refreshDeliveryMapSize() ตอนเปิด modal ด้วย)
+  document.addEventListener('DOMContentLoaded', initDeliveryMap);
+})();
+</script>
