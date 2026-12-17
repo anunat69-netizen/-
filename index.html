@@ -211,6 +211,13 @@
     .leaflet-tooltip.pin-label::before { display: none; }
     .leaflet-tooltip.pin-label.customer { background: #dc2626; }
     .custom-pin-dot { border-radius: 50%; border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.35); }
+    .admin-map-tools { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 6px; }
+    .admin-map-box { width: 100%; height: 220px; border-radius: 12px; border: 1.5px solid #94a3b8; overflow: hidden; background: #e2e8f0; }
+    .code-copy-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 9px; padding: 7px 10px; margin-top: 8px;
+    }
+    .code-copy-row code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.76rem; color: #0f172a; word-break: break-all; }
     .form-group { margin-bottom: 12px; }
     .form-label { display: block; font-size: 0.85rem; font-weight: 500; margin-bottom: 4px; color: #1e293b; }
     .form-input { width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 16px; background: #fff; color: #1e293b; }
@@ -411,16 +418,16 @@
     </div>
   </div>
 
-  <!-- Modal ตั้งค่าร้าน (แก้พิกัดร้านและอัตราค่าส่งได้ทันที) -->
+  <!-- Modal ตั้งค่าร้าน (แก้/ลากหมุดร้านและอัตราค่าส่งได้ทันที) -->
   <div class="modal-backdrop" id="admin-modal" onclick="if(event.target===this)closeAdminModal()">
     <div class="modal-card">
       <div class="modal-header">
-        <div class="modal-title">⚙️ ตั้งค่าร้าน &amp; พิกัดจัดส่ง</div>
+        <div class="modal-title">⚙️ ตั้งค่าร้าน &amp; ปักหมุดร้านจริง</div>
         <button type="button" class="btn-close" onclick="closeAdminModal()">×</button>
       </div>
       <div class="modal-body">
         <div class="warn-box">
-          <b>สำคัญ:</b> ค่าเริ่มต้นใส่พิกัดกลางกรุงเทพฯ ไว้ชั่วคราว กรุณาวางพิกัดตัวเลขหรือ URL เต็มของร้านจาก Google Maps ด้านล่างแล้วกดบันทึก (ระบบจะจำไว้ในเบราว์เซอร์นี้ และแนะนำให้แก้ค่าเดียวกันในตัวแปร <code>DEFAULT_CONFIG</code> ในไฟล์ก่อนอัปโหลดขึ้น GitHub Pages)
+          <b>วิธีแก้ถาวรให้ตรงทุกเครื่อง:</b> ลากหมุดหรือวางพิกัดร้านด้านล่าง → กด <b>คัดลอกโค้ด</b> ไปวางทับบรรทัด <code>shopLat: ..., shopLng: ...,</code> ในไฟล์ก่อนอัปโหลดขึ้น GitHub Pages (รุ่นนี้ตรวจอัตโนมัติ ถ้าแก้เลขในไฟล์แล้วระบบจะใช้เลขใหม่ทันที ไม่ติดค่าเก่าในเครื่องครับ)
         </div>
         <div class="form-group">
           <label class="form-label" for="cfg-name">ชื่อร้าน</label>
@@ -431,9 +438,18 @@
           <input type="text" id="cfg-tagline" class="form-input" />
         </div>
         <div class="form-group">
-          <label class="form-label" for="cfg-shop-coords">พิกัดร้าน (วาง ละติจูด,ลองจิจูด หรือ URL เต็ม Google Maps)</label>
+          <label class="form-label" for="cfg-shop-coords">พิกัดร้าน (วาง ละติจูด,ลองจิจูด / URL เต็ม Google Maps หรือแตะลากหมุดด้านล่าง)</label>
           <input type="text" id="cfg-shop-coords" class="form-input" placeholder="เช่น 13.861234, 100.591234" />
-          <div class="hint">เปิด Google Maps → คลิกขวาที่หมุดร้าน → คัดลอกตัวเลขแถวแรกมาวางได้เลย</div>
+          <div class="admin-map-tools">
+            <button type="button" id="btn-admin-layer" class="btn-sm" onclick="toggleAdminMapLayer()">🗺️ แผนที่: Esri ดาวเทียม (กดสลับ)</button>
+            <button type="button" class="btn-sm" onclick="getShopGPS()">📡 ดึง GPS ตรงนี้</button>
+            <a id="cfg-preview-gmap" class="btn-sm" href="#" target="_blank" rel="noopener noreferrer">🔗 ดูหมุดนี้ใน Google Maps</a>
+          </div>
+          <div id="admin-map" class="admin-map-box"></div>
+          <div class="code-copy-row">
+            <code id="cfg-code-snippet">shopLat: 13.756331, shopLng: 100.501765,</code>
+            <button type="button" class="btn-sm" onclick="copyShopCoordsCode()">📋 คัดลอกโค้ด</button>
+          </div>
         </div>
         <div class="form-group">
           <label class="form-label" for="cfg-map-link">ลิงก์แผนที่ร้าน (ปุ่มเปิด Google Maps)</label>
@@ -459,7 +475,7 @@
             <input type="number" step="0.01" id="cfg-road-factor" class="form-input" />
           </div>
         </div>
-        <button type="button" class="btn-primary-full" onclick="saveSettings()">💾 บันทึกการตั้งค่า</button>
+        <button type="button" class="btn-primary-full" onclick="saveSettings()">💾 บันทึกการตั้งค่าในเครื่องนี้</button>
         <button type="button" class="btn-outline-full" onclick="resetSettings()">↩️ คืนค่าเริ่มต้นจากโค้ด</button>
       </div>
     </div>
@@ -471,7 +487,8 @@
   (() => {
     'use strict';
 
-    const STORAGE_KEY = 'danai_shop_config_v1';
+    // เปลี่ยนเป็น v2 เพื่อล้างค่าหมุดเก่าที่เคยค้างใน localStorage ทันที
+    const STORAGE_KEY = 'danai_shop_config_v2';
 
     // =========================================================================
     // 1) ค่าเริ่มต้นของร้าน — แก้ตรงนี้ก่อนอัปโหลดขึ้น GitHub Pages
@@ -481,18 +498,16 @@
       shopTagline: 'ย่างเตาถ่านหอมกรุ่น น้ำจิ้มแจ่วรสเด็ด',
       shopMapLink: 'https://maps.app.goo.gl/SQN5xq5KQNMbCMgT6?g_st=ic',
 
-      // ⚠️ พิกัดตัวอย่างชั่วคราว (กลาง กทม.) — แก้เป็นพิกัดจริงของร้าน
-      shopLat: 13.756331,
-      shopLng: 100.501765,
+      // ⚠️ พิกัดตัวอย่างชั่วคราว (กลาง กทม.) — แก้บรรทัดนี้เป็นพิกัดจริงของร้าน
+      shopLat: 13.756331, shopLng: 100.501765,
 
-      // สูตรค่าส่งที่ตรงกับภาพตัวอย่างเดิม (4.64 กม. = 47 บาท / 16.58 กม. = 143 บาท):
-      // เกิน freeKm → baseFee + ปัดขึ้น(distance - freeKm) × perKmFee
+      // สูตรค่าส่ง: เกิน freeKm → baseFee + ปัดขึ้น(distance - freeKm) × perKmFee
       freeKm: 1.5,
       baseFee: 15,
       perKmFee: 8,
       roadFallbackFactor: 1.28, // ใช้เฉพาะกรณีเรียก OSRM ไม่ได้ชั่วคราว
 
-      // (ไม่บังคับ) หากต้องการคลี่ลิงก์ย่อ maps.app.goo.gl อัตโนมัติ ให้ใส่ URL ของ Apps Script / Worker
+      // (ไม่บังคับ) URL ของ Apps Script / Worker สำหรับคลี่ลิงก์ย่อ maps.app.goo.gl
       shortLinkResolverUrl: ''
     };
 
@@ -518,7 +533,7 @@
         options: { maxNativeZoom: 18, maxZoom: 19, attribution: 'Tiles &copy; Esri' }
       }
     ];
-    // เปิดให้สลับเป็น OpenStreetMap (ชื่อถนนภาษาไทย) เฉพาะตอนเปิดผ่าน http/https (เช่น GitHub Pages) เพื่อกัน 403
+    // เปิดให้สลับเป็น OpenStreetMap (ชื่อถนนภาษาไทย) เฉพาะตอนเปิดผ่าน http/https เพื่อกัน 403
     if (IS_WEB_ORIGIN) {
       TILE_LAYERS.push({
         name: 'OSM ไทย',
@@ -527,10 +542,36 @@
       });
     }
 
+    // =========================================================================
+    // 2) Helpers (ประกาศก่อน loadConfig เพื่อป้องกันค่าผิดพลาด)
+    // =========================================================================
+    function isValidLatLng(lat, lng) {
+      return Number.isFinite(lat) && Number.isFinite(lng) &&
+        lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
+    }
+
+    function normalizeLatLngPair(a, b) {
+      let lat = parseFloat(a);
+      let lng = parseFloat(b);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+      // แก้อัตโนมัติกรณีวางสลับ ลองจิจูด,ละติจูด (เช่น 100.58, 13.85)
+      if (Math.abs(lat) > 90 && Math.abs(lng) <= 90) {
+        const tmp = lat;
+        lat = lng;
+        lng = tmp;
+      }
+      return isValidLatLng(lat, lng) ? { lat, lng } : null;
+    }
+
+    const NORM_DEFAULT_COORDS =
+      normalizeLatLngPair(DEFAULT_CONFIG.shopLat, DEFAULT_CONFIG.shopLng) ||
+      { lat: 13.756331, lng: 100.501765 };
+    const DEFAULT_COORDS_SIG = `${NORM_DEFAULT_COORDS.lat.toFixed(6)},${NORM_DEFAULT_COORDS.lng.toFixed(6)}`;
+
     let config = loadConfig();
     let activeCategory = 'ทั้งหมด';
     let orderMode = 'delivery';
-    const cart = {}; // { itemId: qty }
+    const cart = {};
 
     const deliveryState = {
       lat: null,
@@ -555,9 +596,12 @@
     let routeAbortCtrl = null;
     let toastTimer = null;
 
-    // =========================================================================
-    // 2) Helpers
-    // =========================================================================
+    // แผนที่สำหรับลากหมุดร้านในหน้าตั้งค่า
+    let adminMap = null;
+    let adminTileLayer = null;
+    let adminLayerIndex = 1; // เริ่มที่ Esri ดาวเทียม เพื่อเทียบหลังคาร้านได้ง่าย
+    let adminShopMarker = null;
+
     function escapeHtml(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -573,12 +617,7 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
-    }
-
-    function isValidLatLng(lat, lng) {
-      return Number.isFinite(lat) && Number.isFinite(lng) &&
-        lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
     }
 
     function safeDecode(str) {
@@ -590,18 +629,27 @@
     }
 
     function loadConfig() {
+      const fallback = {
+        ...DEFAULT_CONFIG,
+        shopLat: NORM_DEFAULT_COORDS.lat,
+        shopLng: NORM_DEFAULT_COORDS.lng
+      };
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return { ...DEFAULT_CONFIG };
+        if (!raw) return fallback;
         const parsed = JSON.parse(raw);
-        const merged = { ...DEFAULT_CONFIG, ...parsed };
-        if (!isValidLatLng(Number(merged.shopLat), Number(merged.shopLng))) {
-          merged.shopLat = DEFAULT_CONFIG.shopLat;
-          merged.shopLng = DEFAULT_CONFIG.shopLng;
+        const merged = { ...fallback, ...parsed };
+
+        // ถ้าเจ้าของร้านแก้ shopLat/shopLng ในไฟล์ใหม่ → ใช้พิกัดล่าสุดจากไฟล์ทันที
+        if (!parsed.defaultCoordsSig || parsed.defaultCoordsSig !== DEFAULT_COORDS_SIG) {
+          merged.shopLat = NORM_DEFAULT_COORDS.lat;
+          merged.shopLng = NORM_DEFAULT_COORDS.lng;
         } else {
-          merged.shopLat = Number(merged.shopLat);
-          merged.shopLng = Number(merged.shopLng);
+          const p = normalizeLatLngPair(merged.shopLat, merged.shopLng);
+          merged.shopLat = p ? p.lat : NORM_DEFAULT_COORDS.lat;
+          merged.shopLng = p ? p.lng : NORM_DEFAULT_COORDS.lng;
         }
+
         merged.freeKm = Number.isFinite(Number(merged.freeKm)) ? Math.max(0, Number(merged.freeKm)) : DEFAULT_CONFIG.freeKm;
         merged.baseFee = Number.isFinite(Number(merged.baseFee)) ? Math.max(0, Number(merged.baseFee)) : DEFAULT_CONFIG.baseFee;
         merged.perKmFee = Number.isFinite(Number(merged.perKmFee)) ? Math.max(0, Number(merged.perKmFee)) : DEFAULT_CONFIG.perKmFee;
@@ -610,7 +658,7 @@
           : DEFAULT_CONFIG.roadFallbackFactor;
         return merged;
       } catch {
-        return { ...DEFAULT_CONFIG };
+        return fallback;
       }
     }
 
@@ -808,9 +856,7 @@
       if (!modal) return;
       modal.classList.add('open');
       renderCartUI();
-      if (orderMode === 'delivery') {
-        refreshDeliveryMapSize();
-      }
+      if (orderMode === 'delivery') refreshDeliveryMapSize();
     }
 
     function closeCartModal() {
@@ -888,7 +934,7 @@
 
       map = L.map(mapEl, {
         center: [config.shopLat, config.shopLng],
-        zoom: 14,
+        zoom: 15,
         zoomControl: true
       });
 
@@ -916,7 +962,11 @@
       const fix = () => {
         if (!map) return;
         map.invalidateSize();
-        if (deliveryState.pinned) fitMapToPoints();
+        if (deliveryState.pinned) {
+          fitMapToPoints();
+        } else {
+          map.setView([config.shopLat, config.shopLng], map.getZoom());
+        }
       };
       requestAnimationFrame(fix);
       setTimeout(fix, 180);
@@ -1138,19 +1188,6 @@
       requestPos(true, 12000, 15000, true);
     }
 
-    function normalizeLatLngPair(a, b) {
-      let lat = parseFloat(a);
-      let lng = parseFloat(b);
-      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
-      // กรณีวางสลับ ลองจิจูด,ละติจูด (เช่น 100.58, 13.85)
-      if (Math.abs(lat) > 90 && Math.abs(lng) <= 90) {
-        const tmp = lat;
-        lat = lng;
-        lng = tmp;
-      }
-      return isValidLatLng(lat, lng) ? { lat, lng } : null;
-    }
-
     function parseCoordsFromInput(raw) {
       const text = (raw || '').trim();
       if (!text) return { type: 'empty' };
@@ -1174,7 +1211,7 @@
         if (isValidLatLng(lat, lng)) return { type: 'coords', lat, lng };
       }
 
-      // 3) ลิงก์ย่อ Google Maps (เบราว์เซอร์คลี่ redirect ข้ามโดเมนไม่ได้เพราะ CORS)
+      // 3) ลิงก์ย่อ Google Maps
       if (/^https?:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps|g\.co\/maps|g\.co\/kgs)\b/i.test(text)) {
         return { type: 'shortlink', url: text };
       }
@@ -1424,18 +1461,117 @@
     }
 
     // =========================================================================
-    // 8) ตั้งค่าร้าน (แก้พิกัดร้านและสูตรค่าส่งจากหน้าเว็บได้ทันที)
+    // 8) ตั้งค่าร้าน + แผนที่ลากหมุดร้านจริง (สลับถนน/ดาวเทียมได้)
     // =========================================================================
+    function updateAdminPreview(lat, lng) {
+      const link = document.getElementById('cfg-preview-gmap');
+      if (link) link.href = `https://www.google.com/maps?q=${lat.toFixed(6)},${lng.toFixed(6)}`;
+      const codeEl = document.getElementById('cfg-code-snippet');
+      if (codeEl) codeEl.textContent = `shopLat: ${lat.toFixed(6)}, shopLng: ${lng.toFixed(6)},`;
+    }
+
+    function applyAdminTileLayer(index) {
+      if (!adminMap) return;
+      adminLayerIndex = ((index % TILE_LAYERS.length) + TILE_LAYERS.length) % TILE_LAYERS.length;
+      if (adminTileLayer) adminMap.removeLayer(adminTileLayer);
+      const cfg = TILE_LAYERS[adminLayerIndex];
+      adminTileLayer = L.tileLayer(cfg.url, cfg.options).addTo(adminMap);
+      const btn = document.getElementById('btn-admin-layer');
+      if (btn) btn.textContent = `🗺️ แผนที่: ${cfg.name} (กดสลับ)`;
+    }
+
+    function setAdminPin(lat, lng, pan = true) {
+      if (!isValidLatLng(lat, lng)) return;
+      const input = document.getElementById('cfg-shop-coords');
+      if (input) input.value = `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+      updateAdminPreview(lat, lng);
+      if (adminMap && adminShopMarker) {
+        adminShopMarker.setLatLng([lat, lng]);
+        if (pan) adminMap.setView([lat, lng], Math.max(adminMap.getZoom(), 16));
+      }
+    }
+
+    function initAdminMap(lat, lng) {
+      const el = document.getElementById('admin-map');
+      if (!el) return;
+      if (typeof L === 'undefined') {
+        el.innerHTML = '<div style="padding:14px;font-size:0.82rem;color:#64748b;text-align:center;">โหลดแผนที่ไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ต</div>';
+        return;
+      }
+      if (!adminMap) {
+        adminMap = L.map(el, { center: [lat, lng], zoom: 16, zoomControl: true });
+        applyAdminTileLayer(adminLayerIndex);
+        adminShopMarker = L.marker([lat, lng], {
+          icon: makePinIcon('#1e293b'),
+          draggable: true
+        })
+          .addTo(adminMap)
+          .bindTooltip('ลากหมุดวางตรงหน้าร้าน', {
+            permanent: true,
+            direction: 'top',
+            offset: [0, -10],
+            className: 'pin-label'
+          });
+
+        adminShopMarker.on('dragend', () => {
+          const p = adminShopMarker.getLatLng();
+          setAdminPin(p.lat, p.lng, false);
+        });
+        adminMap.on('click', (e) => {
+          setAdminPin(e.latlng.lat, e.latlng.lng, false);
+        });
+      } else {
+        adminShopMarker.setLatLng([lat, lng]);
+        adminMap.setView([lat, lng], 16);
+      }
+      setTimeout(() => adminMap && adminMap.invalidateSize(), 180);
+      setTimeout(() => adminMap && adminMap.invalidateSize(), 420);
+    }
+
+    function toggleAdminMapLayer() {
+      if (!adminMap) return;
+      applyAdminTileLayer(adminLayerIndex + 1);
+    }
+
+    function getShopGPS() {
+      if (!window.isSecureContext && !['localhost', '127.0.0.1'].includes(location.hostname)) {
+        showToast('ต้องเปิดผ่าน https:// (GitHub Pages) จึงจะใช้ GPS ได้');
+        return;
+      }
+      if (!navigator.geolocation) {
+        showToast('อุปกรณ์นี้ไม่รองรับ GPS');
+        return;
+      }
+      showToast('กำลังดึงพิกัดปัจจุบัน...');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          setAdminPin(pos.coords.latitude, pos.coords.longitude, true);
+          showToast('ปักหมุดร้านที่ตำแหน่งปัจจุบันแล้ว');
+        },
+        () => showToast('ดึง GPS ไม่สำเร็จ กรุณาลากหมุดหรือวางตัวเลขพิกัดแทน'),
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 15000 }
+      );
+    }
+
+    async function copyShopCoordsCode() {
+      const codeEl = document.getElementById('cfg-code-snippet');
+      if (!codeEl) return;
+      const ok = await copyTextSafe(codeEl.textContent);
+      showToast(ok ? 'คัดลอกโค้ด shopLat / shopLng แล้ว' : 'คัดลอกไม่สำเร็จ');
+    }
+
     function openAdminAuth() {
       document.getElementById('cfg-name').value = config.shopName;
       document.getElementById('cfg-tagline').value = config.shopTagline;
-      document.getElementById('cfg-shop-coords').value = `${config.shopLat}, ${config.shopLng}`;
+      document.getElementById('cfg-shop-coords').value = `${config.shopLat.toFixed(6)}, ${config.shopLng.toFixed(6)}`;
       document.getElementById('cfg-map-link').value = config.shopMapLink;
       document.getElementById('cfg-free-km').value = config.freeKm;
       document.getElementById('cfg-base-fee').value = config.baseFee;
       document.getElementById('cfg-per-km').value = config.perKmFee;
       document.getElementById('cfg-road-factor').value = config.roadFallbackFactor;
+      updateAdminPreview(config.shopLat, config.shopLng);
       document.getElementById('admin-modal')?.classList.add('open');
+      setTimeout(() => initAdminMap(config.shopLat, config.shopLng), 80);
     }
 
     function closeAdminModal() {
@@ -1451,7 +1587,7 @@
       if (deliveryState.pinned) {
         calculateRoadRoute(deliveryState.lat, deliveryState.lng);
       } else {
-        map.setView([config.shopLat, config.shopLng], 14);
+        map.setView([config.shopLat, config.shopLng], 15);
       }
     }
 
@@ -1459,7 +1595,7 @@
       const coordInput = document.getElementById('cfg-shop-coords').value;
       const parsed = parseCoordsFromInput(coordInput);
       if (parsed.type !== 'coords') {
-        showToast('กรุณาวางพิกัดตัวเลขหรือ URL เต็มของร้านจาก Google Maps');
+        showToast('กรุณาวางพิกัดตัวเลข หรือ URL เต็มของร้านจาก Google Maps');
         return;
       }
 
@@ -1483,7 +1619,10 @@
       };
 
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({ ...config, defaultCoordsSig: DEFAULT_COORDS_SIG })
+        );
       } catch {
         // กรณีเบราว์เซอร์บล็อก localStorage
       }
@@ -1492,7 +1631,7 @@
       applyShopMarkerUpdate();
       renderCartUI();
       closeAdminModal();
-      showToast('บันทึกพิกัดร้านและอัตราค่าส่งแล้ว');
+      showToast('บันทึกพิกัดในเครื่องนี้แล้ว (อย่าลืมคัดลอกโค้ดไปวางในไฟล์ก่อนอัปขึ้น GitHub)');
     }
 
     function resetSettings() {
@@ -1501,12 +1640,16 @@
       } catch {
         // ignore
       }
-      config = { ...DEFAULT_CONFIG };
+      config = {
+        ...DEFAULT_CONFIG,
+        shopLat: NORM_DEFAULT_COORDS.lat,
+        shopLng: NORM_DEFAULT_COORDS.lng
+      };
       applyHeaderFromConfig();
       applyShopMarkerUpdate();
       renderCartUI();
       closeAdminModal();
-      showToast('คืนค่าเริ่มต้นเรียบร้อยแล้ว');
+      showToast('คืนค่าเริ่มต้นจากโค้ดเรียบร้อยแล้ว');
     }
 
     // Expose ให้ inline onclick ใน HTML ใช้งาน
@@ -1523,6 +1666,9 @@
     window.sendToLine = sendToLine;
     window.openAdminAuth = openAdminAuth;
     window.closeAdminModal = closeAdminModal;
+    window.toggleAdminMapLayer = toggleAdminMapLayer;
+    window.getShopGPS = getShopGPS;
+    window.copyShopCoordsCode = copyShopCoordsCode;
     window.saveSettings = saveSettings;
     window.resetSettings = resetSettings;
 
@@ -1535,7 +1681,7 @@
       renderMenu();
       renderCartUI();
 
-      // วางพิกัดหรือลิงก์เต็มแล้วปักหมุดให้อัตโนมัติ
+      // วางพิกัดหรือลิงก์เต็มในช่องค้นหาลูกค้าแล้วปักหมุดอัตโนมัติ
       const searchInput = document.getElementById('map-search-input');
       if (searchInput) {
         searchInput.addEventListener('paste', () => {
@@ -1546,6 +1692,21 @@
             }
           }, 60);
         });
+      }
+
+      // วางพิกัดหรือ URL เต็มในหน้าตั้งค่าร้านแล้วขยับหมุดให้ทันที
+      const cfgCoords = document.getElementById('cfg-shop-coords');
+      if (cfgCoords) {
+        const syncAdminFromInput = () => {
+          const p = parseCoordsFromInput(cfgCoords.value);
+          if (p.type === 'coords') {
+            setAdminPin(p.lat, p.lng, true);
+          } else if (p.type === 'shortlink') {
+            showToast('ลิงก์ย่ออ่านตรง ๆ ไม่ได้ กรุณาเปิดใน Google Maps แล้วคัดลอกเลขพิกัดครับ');
+          }
+        };
+        cfgCoords.addEventListener('change', syncAdminFromInput);
+        cfgCoords.addEventListener('paste', () => setTimeout(syncAdminFromInput, 60));
       }
 
       document.addEventListener('keydown', (e) => {
