@@ -9,621 +9,156 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     :root {
-      --primary: #ea580c;
-      --primary-dark: #c2410c;
-      --accent: #f59e0b;
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --success: #16a34a;
-      --danger: #dc2626;
-      --blue: #2563eb;
+      --primary: #ea580c; --primary-dark: #c2410c; --accent: #f59e0b;
+      --bg: #f8fafc; --card: #ffffff; --text: #1e293b; --muted: #64748b;
+      --border: #e2e8f0; --success: #16a34a; --danger: #dc2626; --blue: #2563eb;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Prompt', sans-serif; }
     body { background: var(--bg); color: var(--text); padding-bottom: 95px; }
-
-    /* Header */
     header {
       background: linear-gradient(135deg, #1c1917 0%, #292524 100%);
-      color: #fff;
-      padding: 18px 16px;
-      position: sticky;
-      top: 0;
-      z-index: 40;
+      color: #fff; padding: 18px 16px; position: sticky; top: 0; z-index: 40;
       box-shadow: 0 4px 12px rgba(0,0,0,0.15);
     }
-    .header-inner {
-      max-width: 960px;
-      margin: 0 auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
+    .header-inner { max-width: 960px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
     .shop-title { font-size: 1.3rem; font-weight: 700; color: #fbbf24; }
     .shop-sub { font-size: 0.82rem; color: #d6d3d1; margin-top: 2px; }
     .promo-pill {
-      display: inline-block;
-      background: rgba(234, 88, 12, 0.25);
-      border: 1px solid #fb923c;
-      color: #fed7aa;
-      font-size: 0.75rem;
-      padding: 2px 10px;
-      border-radius: 999px;
-      margin-top: 6px;
+      display: inline-block; background: rgba(234, 88, 12, 0.25); border: 1px solid #fb923c;
+      color: #fed7aa; font-size: 0.75rem; padding: 2px 10px; border-radius: 999px; margin-top: 6px;
     }
     .btn-settings {
-      background: rgba(255,255,255,0.12);
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.25);
-      padding: 8px 12px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 0.85rem;
-      white-space: nowrap;
-      transition: 0.2s;
+      background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.25);
+      padding: 8px 12px; border-radius: 10px; cursor: pointer; font-size: 0.85rem; white-space: nowrap; transition: 0.2s;
     }
     .btn-settings:hover { background: rgba(255,255,255,0.22); }
-
-    /* Search & Categories */
-    .controls-wrap {
-      max-width: 960px;
-      margin: 14px auto 0;
-      padding: 0 16px;
-    }
-    .search-box {
-      width: 100%;
-      padding: 11px 16px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      font-size: 16px;
-      background: #fff;
-      outline: none;
-    }
+    .controls-wrap { max-width: 960px; margin: 14px auto 0; padding: 0 16px; }
+    .search-box { width: 100%; padding: 11px 16px; border-radius: 12px; border: 1px solid var(--border); font-size: 16px; background: #fff; outline: none; }
     .search-box:focus { border-color: var(--primary); }
-    .cat-tabs {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 12px 0 6px;
-      scrollbar-width: none;
-    }
+    .cat-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 12px 0 6px; scrollbar-width: none; }
     .cat-tabs::-webkit-scrollbar { display: none; }
     .cat-btn {
-      padding: 7px 15px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text);
-      font-size: 0.85rem;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: 0.15s;
+      padding: 7px 15px; border-radius: 999px; border: 1px solid var(--border);
+      background: #fff; color: var(--text); font-size: 0.85rem; cursor: pointer; white-space: nowrap; transition: 0.15s;
     }
-    .cat-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-      font-weight: 500;
-    }
-
-    /* Menu Grid */
+    .cat-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 500; }
     .container { max-width: 960px; margin: 10px auto; padding: 0 16px; }
     .menu-count { font-size: 0.85rem; color: var(--muted); margin-bottom: 10px; }
-    .menu-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
-      gap: 14px;
-    }
-    @media (min-width: 640px) {
-      .menu-grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
-    }
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 14px; }
+    @media (min-width: 640px) { .menu-grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); } }
     .food-card {
-      background: var(--card);
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+      background: var(--card); border-radius: 14px; overflow: hidden; border: 1px solid var(--border);
+      display: flex; flex-direction: column; box-shadow: 0 2px 6px rgba(0,0,0,0.03);
     }
     .food-img-wrap {
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      background: #fff7ed;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      position: relative;
+      width: 100%; aspect-ratio: 4 / 3; background: #fff7ed;
+      display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative;
     }
     .food-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
     .food-emoji { font-size: 3rem; }
     .food-cat-badge {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      background: rgba(0,0,0,0.6);
-      color: #fff;
-      font-size: 0.7rem;
-      padding: 2px 8px;
-      border-radius: 6px;
+      position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,0.6);
+      color: #fff; font-size: 0.7rem; padding: 2px 8px; border-radius: 6px;
     }
-    .food-body {
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-      justify-content: space-between;
-    }
+    .food-body { padding: 12px; display: flex; flex-direction: column; flex: 1; justify-content: space-between; }
     .food-name { font-size: 0.95rem; font-weight: 600; line-height: 1.3; }
     .food-desc { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
-    .food-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 12px;
-      gap: 6px;
-    }
+    .food-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 6px; }
     .food-price { font-size: 1rem; font-weight: 700; color: var(--primary); }
-    .btn-add {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 500;
-      cursor: pointer;
-    }
+    .btn-add { background: var(--primary); color: #fff; border: none; padding: 6px 12px; border-radius: 8px; font-size: 0.85rem; font-weight: 500; cursor: pointer; }
     .btn-add:hover { background: var(--primary-dark); }
-    .qty-box {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: #fff7ed;
-      border: 1px solid #fdba74;
-      border-radius: 8px;
-      padding: 2px 6px;
-    }
-    .qty-btn {
-      background: none;
-      border: none;
-      color: var(--primary-dark);
-      font-weight: 700;
-      font-size: 1rem;
-      width: 22px;
-      height: 24px;
-      cursor: pointer;
-    }
+    .qty-box { display: flex; align-items: center; gap: 6px; background: #fff7ed; border: 1px solid #fdba74; border-radius: 8px; padding: 2px 6px; }
+    .qty-btn { background: none; border: none; color: var(--primary-dark); font-weight: 700; font-size: 1rem; width: 22px; height: 24px; cursor: pointer; }
     .qty-num { font-size: 0.88rem; font-weight: 600; min-width: 16px; text-align: center; }
-
-    /* Floating Cart Bar */
     .cart-bar {
-      position: fixed;
-      bottom: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: calc(100% - 32px);
-      max-width: 600px;
-      background: #1c1917;
-      color: #fff;
-      padding: 13px 18px;
-      border-radius: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.28);
-      z-index: 50;
-      cursor: pointer;
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); width: calc(100% - 32px); max-width: 600px;
+      background: #1c1917; color: #fff; padding: 13px 18px; border-radius: 16px; display: flex;
+      justify-content: space-between; align-items: center; box-shadow: 0 10px 25px rgba(0,0,0,0.28); z-index: 50; cursor: pointer;
     }
     .cart-bar-left { display: flex; align-items: center; gap: 10px; }
-    .cart-badge {
-      background: var(--primary);
-      color: #fff;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.88rem;
-    }
+    .cart-badge { background: var(--primary); color: #fff; font-weight: 700; padding: 4px 10px; border-radius: 999px; font-size: 0.88rem; }
     .cart-bar-right { font-weight: 600; color: #fbbf24; font-size: 1rem; }
-
-    /* Modals */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.6);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      z-index: 100;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; align-items: flex-end; justify-content: center; z-index: 100; }
     @media (min-width: 640px) { .modal-backdrop { align-items: center; padding: 16px; } }
     .modal-backdrop.open { display: flex; }
-    .modal-card {
-      background: #fff;
-      width: 100%;
-      max-width: 620px;
-      max-height: 92vh;
-      border-radius: 20px 20px 0 0;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
+    .modal-card { background: #fff; width: 100%; max-width: 620px; max-height: 92vh; border-radius: 20px 20px 0 0; display: flex; flex-direction: column; overflow: hidden; }
     @media (min-width: 640px) { .modal-card { border-radius: 20px; } }
-    .modal-header {
-      padding: 16px 20px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #fff;
-    }
+    .modal-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: #fff; }
     .modal-title { font-size: 1.1rem; font-weight: 700; }
-    .btn-close {
-      background: #f1f5f9;
-      border: none;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      font-size: 1.1rem;
-      cursor: pointer;
-    }
+    .btn-close { background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; }
     .modal-body { padding: 18px 20px; overflow-y: auto; flex: 1; }
-
-    /* Order Mode Switcher */
-    .mode-switch {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      background: #f1f5f9;
-      padding: 5px;
-      border-radius: 12px;
-      margin-bottom: 14px;
-    }
-    .mode-btn {
-      padding: 10px 8px;
-      border: none;
-      border-radius: 9px;
-      background: transparent;
-      font-weight: 600;
-      font-size: 0.9rem;
-      color: var(--muted);
-      cursor: pointer;
-      transition: 0.15s;
-    }
-    .mode-btn.active {
-      background: #fff;
-      color: var(--primary);
-      box-shadow: 0 2px 6px rgba(0,0,0,0.08);
-    }
-
-    /* Cart & Map Boxes */
-    .cart-item-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 0;
-      border-bottom: 1px dashed var(--border);
-      gap: 10px;
-    }
-    .delivery-box {
-      background: #fff7ed;
-      border: 1px solid #fed7aa;
-      border-radius: 14px;
-      padding: 14px;
-      margin: 14px 0;
-    }
-    .reserve-box {
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      border-radius: 14px;
-      padding: 14px;
-      margin: 14px 0;
-    }
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: #f1f5f9; padding: 5px; border-radius: 12px; margin-bottom: 14px; }
+    .mode-btn { padding: 10px 8px; border: none; border-radius: 9px; background: transparent; font-weight: 600; font-size: 0.9rem; color: var(--muted); cursor: pointer; transition: 0.15s; }
+    .mode-btn.active { background: #fff; color: var(--primary); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    .cart-item-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px dashed var(--border); gap: 10px; }
+    .delivery-box { background: #fff7ed; border: 1px solid #fed7aa; border-radius: 14px; padding: 14px; margin: 14px 0; }
+    .reserve-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 14px; padding: 14px; margin: 14px 0; }
     .box-title-orange { font-weight: 600; font-size: 0.95rem; color: #9a3412; margin-bottom: 8px; }
     .box-title-blue { font-weight: 600; font-size: 0.95rem; color: #1e40af; margin-bottom: 8px; }
-    .map-search-row {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
-    .map-search-input {
-      flex: 1;
-      min-width: 0;
-      padding: 9px 11px;
-      border-radius: 10px;
-      border: 1px solid #fdba74;
-      font-size: 16px;
-      background: #fff;
-    }
-    .btn-map-find {
-      background: #1e293b;
-      color: #fff;
-      border: none;
-      padding: 0 13px;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .map-wrap {
-      position: relative;
-      width: 100%;
-    }
-    .map-box {
-      width: 100%;
-      height: 235px;
-      border-radius: 12px;
-      border: 2px solid #fdba74;
-      overflow: hidden;
-      z-index: 1;
-      background: #e2e8f0;
-    }
+    .map-search-row { display: flex; gap: 6px; margin-bottom: 8px; }
+    .map-search-input { flex: 1; min-width: 0; padding: 9px 11px; border-radius: 10px; border: 1px solid #fdba74; font-size: 16px; background: #fff; }
+    .btn-map-find { background: #1e293b; color: #fff; border: none; padding: 0 13px; border-radius: 10px; font-size: 0.85rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .map-wrap { position: relative; width: 100%; }
+    .map-box { width: 100%; height: 235px; border-radius: 12px; border: 2px solid #fdba74; overflow: hidden; z-index: 1; background: #e2e8f0; }
     .map-center-crosshair {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      z-index: 10;
-      pointer-events: none;
-      font-size: 1.35rem;
-      opacity: 0.55;
-      text-shadow: 0 1px 3px #fff;
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      z-index: 10; pointer-events: none; font-size: 1.45rem; color: #dc2626; opacity: 0.7; text-shadow: 0 1px 3px #fff;
     }
-    .map-actions-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-top: 8px;
-    }
-    .btn-gps-sm {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 9px 10px;
-      border-radius: 9px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
+    .map-actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+    .btn-gps-sm { background: var(--primary); color: #fff; border: none; padding: 9px 10px; border-radius: 9px; font-size: 0.84rem; font-weight: 600; cursor: pointer; }
     .btn-gps-sm:hover { background: var(--primary-dark); }
-    .btn-map-ext {
-      background: #fff;
-      color: #9a3412;
-      border: 1px solid #fdba74;
-      padding: 9px 10px;
-      border-radius: 9px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .distance-status {
-      font-size: 0.88rem;
-      padding: 10px 11px;
-      background: #fff;
-      border-radius: 8px;
-      border: 1px solid #fed7aa;
-      margin-top: 8px;
-      line-height: 1.5;
-    }
+    .btn-map-ext { background: #fff; color: #9a3412; border: 1px solid #fdba74; padding: 9px 10px; border-radius: 9px; font-size: 0.84rem; font-weight: 600; cursor: pointer; }
+    .distance-status { font-size: 0.88rem; padding: 10px 11px; background: #fff; border-radius: 8px; border: 1px solid #fed7aa; margin-top: 8px; line-height: 1.5; }
     .leaflet-tooltip.pin-label {
-      background: #1e293b;
-      color: #fff;
-      border: 1px solid #fff;
-      border-radius: 999px;
-      padding: 2px 8px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.28);
+      background: #1e293b; color: #fff; border: 1px solid #fff; border-radius: 999px;
+      padding: 2px 8px; font-size: 0.72rem; font-weight: 600; box-shadow: 0 2px 6px rgba(0,0,0,0.28);
     }
     .leaflet-tooltip.pin-label::before { display: none; }
-    .leaflet-tooltip.pin-label.customer {
-      background: #dc2626;
-    }
+    .leaflet-tooltip.pin-label.customer { background: #dc2626; }
     .form-group { margin-bottom: 12px; }
     .form-label { display: block; font-size: 0.85rem; font-weight: 500; margin-bottom: 4px; }
-    .form-input {
-      width: 100%;
-      padding: 9px 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 16px;
-      background: #fff;
-    }
-    .summary-box {
-      background: #f8fafc;
-      padding: 14px;
-      border-radius: 12px;
-      margin-top: 12px;
-      border: 1px solid var(--border);
-    }
+    .form-input { width: 100%; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 16px; background: #fff; }
+    .summary-box { background: #f8fafc; padding: 14px; border-radius: 12px; margin-top: 12px; border: 1px solid var(--border); }
     .summary-row { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 0.92rem; }
     .summary-total {
-      display: flex;
-      justify-content: space-between;
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: var(--primary);
-      border-top: 1px solid var(--border);
-      padding-top: 8px;
-      margin-top: 6px;
+      display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 700;
+      color: var(--primary); border-top: 1px solid var(--border); padding-top: 8px; margin-top: 6px;
     }
     .action-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 14px; }
     @media (min-width: 480px) { .action-grid { grid-template-columns: 1fr 1fr; } }
     .btn-pay {
-      grid-column: 1 / -1;
-      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-      color: #fff;
-      border: none;
-      padding: 13px;
-      border-radius: 12px;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+      grid-column: 1 / -1; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #fff; border: none; padding: 13px; border-radius: 12px; font-size: 1rem; font-weight: 700;
+      cursor: pointer; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
     }
-    .btn-copy {
-      background: #1e293b;
-      color: #fff;
-      border: none;
-      padding: 11px;
-      border-radius: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 0.88rem;
-    }
-    .btn-line {
-      background: #06c755;
-      color: #fff;
-      border: none;
-      padding: 11px;
-      border-radius: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 0.88rem;
-    }
-
-    /* Payment Modal */
-    .qr-card {
-      background: #f8fafc;
-      border: 2px dashed #93c5fd;
-      border-radius: 16px;
-      padding: 16px;
-      text-align: center;
-      margin: 12px 0;
-    }
-    .qr-img {
-      width: 210px;
-      height: 210px;
-      object-fit: contain;
-      background: #fff;
-      padding: 8px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      margin: 8px auto;
-      display: block;
-    }
-    .bank-info-box {
-      background: #fff;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 10px;
-      text-align: left;
-      font-size: 0.9rem;
-    }
-
-    /* Admin Tabs & Lists */
+    .btn-copy { background: #1e293b; color: #fff; border: none; padding: 11px; border-radius: 12px; font-weight: 600; cursor: pointer; font-size: 0.88rem; }
+    .btn-line { background: #06c755; color: #fff; border: none; padding: 11px; border-radius: 12px; font-weight: 600; cursor: pointer; font-size: 0.88rem; }
+    .qr-card { background: #f8fafc; border: 2px dashed #93c5fd; border-radius: 16px; padding: 16px; text-align: center; margin: 12px 0; }
+    .qr-img { width: 210px; height: 210px; object-fit: contain; background: #fff; padding: 8px; border-radius: 12px; border: 1px solid var(--border); margin: 8px auto; display: block; }
+    .bank-info-box { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-top: 10px; text-align: left; font-size: 0.9rem; }
     .admin-tabs { display: flex; gap: 6px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
-    .admin-tab {
-      flex: 1;
-      padding: 8px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      font-size: 0.82rem;
-      font-weight: 500;
-      cursor: pointer;
-    }
+    .admin-tab { flex: 1; padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: #f8fafc; font-size: 0.82rem; font-weight: 500; cursor: pointer; }
     .admin-tab.active { background: #1e293b; color: #fff; border-color: #1e293b; }
     .admin-panel { display: none; }
     .admin-panel.active { display: block; }
-    .admin-menu-toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .btn-toggle-add {
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 9px 14px;
-      border-radius: 10px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
+    .admin-menu-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .btn-toggle-add { background: var(--primary); color: #fff; border: none; padding: 9px 14px; border-radius: 10px; font-size: 0.88rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
     .btn-toggle-add:hover { background: var(--primary-dark); }
-    .admin-form-card {
-      background: #fff7ed;
-      padding: 14px;
-      border-radius: 14px;
-      border: 1px solid #fdba74;
-      margin-bottom: 14px;
-      display: none;
-    }
+    .admin-form-card { background: #fff7ed; padding: 14px; border-radius: 14px; border: 1px solid #fdba74; margin-bottom: 14px; display: none; }
     .admin-form-card.open { display: block; }
-    .admin-menu-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      margin-bottom: 8px;
-      background: #fff;
-    }
-    .admin-thumb {
-      width: 52px;
-      height: 52px;
-      border-radius: 8px;
-      background: #fff7ed;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      flex-shrink: 0;
-      font-size: 1.5rem;
-    }
+    .admin-menu-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; background: #fff; }
+    .admin-thumb { width: 52px; height: 52px; border-radius: 8px; background: #fff7ed; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; font-size: 1.5rem; }
     .admin-thumb img { width: 100%; height: 100%; object-fit: cover; }
-    .btn-sm {
-      padding: 5px 9px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      font-size: 0.78rem;
-      cursor: pointer;
-    }
+    .btn-sm { padding: 5px 9px; border-radius: 7px; border: 1px solid var(--border); background: #f8fafc; font-size: 0.78rem; cursor: pointer; }
     .btn-sm.upload { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; font-weight: 500; }
     .btn-sm.del { background: #fef2f2; border-color: #fecaca; color: #dc2626; }
-    .btn-primary-full {
-      width: 100%;
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      padding: 11px;
-      border-radius: 10px;
-      font-weight: 600;
-      cursor: pointer;
-      margin-top: 8px;
-    }
-    .btn-export {
-      width: 100%;
-      background: #16a34a;
-      color: #fff;
-      border: none;
-      padding: 13px;
-      border-radius: 12px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      margin-top: 10px;
-    }
+    .btn-primary-full { width: 100%; background: var(--primary); color: #fff; border: none; padding: 11px; border-radius: 10px; font-weight: 600; cursor: pointer; margin-top: 8px; }
+    .btn-export { width: 100%; background: #16a34a; color: #fff; border: none; padding: 13px; border-radius: 12px; font-size: 0.95rem; font-weight: 600; cursor: pointer; margin-top: 10px; }
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .hint { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
   </style>
 </head>
 <body>
-
-  <!-- Header -->
   <header>
     <div class="header-inner">
       <div>
@@ -635,19 +170,16 @@
     </div>
   </header>
 
-  <!-- Search & Categories -->
   <div class="controls-wrap">
     <input type="text" id="search-input" class="search-box" placeholder="🔍 ค้นหาชื่อเมนูอาหาร..." oninput="renderMenu()" />
     <div class="cat-tabs" id="category-tabs"></div>
   </div>
 
-  <!-- Menu List -->
   <main class="container">
     <div class="menu-count" id="menu-count-label">แสดงทั้งหมด 0 รายการ</div>
     <div class="menu-grid" id="menu-grid"></div>
   </main>
 
-  <!-- Floating Cart / Table Reservation Bar -->
   <div class="cart-bar" id="floating-cart-bar" onclick="openCartModal()">
     <div class="cart-bar-left">
       <span class="cart-badge" id="cart-total-qty">0 รายการ</span>
@@ -656,7 +188,6 @@
     <div class="cart-bar-right" id="cart-subtotal-bar">0 ฿</div>
   </div>
 
-  <!-- Cart, Delivery, Table Reservation & Checkout Modal -->
   <div class="modal-backdrop" id="cart-modal">
     <div class="modal-card">
       <div class="modal-header">
@@ -664,50 +195,38 @@
         <button class="btn-close" onclick="closeModal('cart-modal')">✕</button>
       </div>
       <div class="modal-body">
-        <!-- Switch Mode -->
         <div class="mode-switch">
           <button class="mode-btn active" id="mode-btn-delivery" onclick="setOrderMode('delivery')">🛵 จัดส่งถึงบ้าน</button>
           <button class="mode-btn" id="mode-btn-dinein" onclick="setOrderMode('dinein')">🍽️ จองโต๊ะระบุวัน-เวลา</button>
         </div>
-
         <div id="cart-items-list"></div>
 
-        <!-- SECTION A: Interactive Map & Delivery Distance Calculator -->
         <div class="delivery-box" id="section-delivery">
           <div class="box-title-orange">📍 ปักหมุดจุดส่งอาหาร (ระบบคำนวณกิโลและค่าส่งอัตโนมัติ)</div>
           <div class="hint" style="color:#9a3412; margin-bottom:8px;">
             👆 <b>วางลิงก์ Google Maps</b> หรือ <b>แตะตำแหน่งบ้านบนแผนที่</b> ระบบจะคำนวณกิโลเมตรให้อัตโนมัติ
           </div>
-
           <div class="map-search-row">
-            <input type="text" id="cust-map-input" class="map-search-input"
-              placeholder="วางลิงก์ Google Maps หรือพิมพ์ชื่อซอย..."
-              oninput="onCustomerMapTyping()"
-              onkeydown="if(event.key==='Enter'){event.preventDefault(); handleCustomerMapInput();}" />
+            <input type="text" id="cust-map-input" class="map-search-input" placeholder="วางลิงก์ Google Maps หรือพิมพ์ชื่อซอย..." oninput="onCustomerMapTyping()" onkeydown="if(event.key==='Enter'){event.preventDefault(); handleCustomerMapInput();}" />
             <button type="button" class="btn-map-find" onclick="handleCustomerMapInput()">🔍 ปักหมุด</button>
           </div>
-
           <div class="map-wrap">
             <div id="customer-map" class="map-box"></div>
             <div class="map-center-crosshair">✚</div>
           </div>
-
           <div class="map-actions-row">
             <button type="button" class="btn-gps-sm" onclick="pinAtMapCenter()">📍 ปักหมุดตรงกลางจอ</button>
             <button type="button" class="btn-map-ext" onclick="getCustomerGPS()">📡 ดึงตำแหน่งฉัน</button>
           </div>
-
           <div class="distance-status" id="distance-status">
             👆 กรุณาวางลิงก์แผนที่ หรือแตะปักหมุดจุดส่งด้านบน (ส่งฟรีไม่เกิน <span id="rule-free-km-text">1</span> กม.)
           </div>
-
           <div class="form-group" style="margin-top:10px; margin-bottom:0;">
             <label class="form-label">รายละเอียดที่อยู่จัดส่ง / จุดสังเกต *</label>
             <input type="text" id="cust-address" class="form-input" placeholder="เช่น บ้านเลขที่ 12/3 ซอย 5 รั้วสีเขียว" />
           </div>
         </div>
 
-        <!-- SECTION B: Table Reservation (Date & Time) -->
         <div class="reserve-box" id="section-dinein" style="display:none;">
           <div class="box-title-blue">🍽️ ข้อมูลการจองโต๊ะล่วงหน้า</div>
           <div class="row-2">
@@ -743,7 +262,6 @@
           <div class="hint" style="color:#1e40af; margin-top:6px;">* สามารถกดจองโต๊ะอย่างเดียว หรือเลือกสั่งอาหารล่วงหน้าพร้อมกันได้เลยครับ</div>
         </div>
 
-        <!-- Customer Info -->
         <div class="row-2">
           <div class="form-group">
             <label class="form-label">ชื่อผู้สั่ง / ผู้จอง *</label>
@@ -759,20 +277,13 @@
           <input type="text" id="cust-note" class="form-input" placeholder="ระบุเพิ่มเติมถ้ามี" />
         </div>
 
-        <!-- Summary -->
         <div class="summary-box">
-          <div class="summary-row">
-            <span>ค่าอาหารรวม</span>
-            <span id="summary-food">0 ฿</span>
-          </div>
+          <div class="summary-row"><span>ค่าอาหารรวม</span><span id="summary-food">0 ฿</span></div>
           <div class="summary-row" id="summary-delivery-row">
             <span>ค่าจัดส่ง (<span id="summary-dist-label">รอปักหมุดจุดส่ง</span>)</span>
             <span id="summary-delivery">0 ฿</span>
           </div>
-          <div class="summary-total">
-            <span>ยอดชำระทั้งหมด</span>
-            <span id="summary-grand-total">0 ฿</span>
-          </div>
+          <div class="summary-total"><span>ยอดชำระทั้งหมด</span><span id="summary-grand-total">0 ฿</span></div>
         </div>
 
         <div class="action-grid">
@@ -784,7 +295,6 @@
     </div>
   </div>
 
-  <!-- Payment Modal -->
   <div class="modal-backdrop" id="payment-modal">
     <div class="modal-card">
       <div class="modal-header">
@@ -794,7 +304,6 @@
       <div class="modal-body" style="text-align:center;">
         <div style="font-size:0.9rem; color:var(--muted);">ยอดชำระสุทธิ</div>
         <div style="font-size:2rem; font-weight:700; color:var(--primary);" id="pay-modal-amount">0 ฿</div>
-
         <div class="qr-card">
           <div style="font-weight:600; font-size:0.92rem; color:#1e3a8a;">สแกน QR Code เพื่อชำระเงิน</div>
           <img id="pay-qr-image" class="qr-img" src="" alt="QR Code ชำระเงิน" onerror="this.style.display='none'" />
@@ -807,11 +316,9 @@
             </div>
           </div>
         </div>
-
         <div style="font-size:0.82rem; color:var(--muted); margin-bottom:12px;">
           เมื่อโอนเงินเรียบร้อยแล้ว กดปุ่มสีเขียวด้านล่างเพื่อส่งรายการสั่งซื้อและแนบสลิปในแชท LINE OA ของร้านครับ
         </div>
-
         <button class="btn-line" style="width:100%; padding:14px; font-size:1rem;" onclick="sendOrderLine(true)">
           ✅ โอนเงินแล้ว — ส่งออเดอร์ & แนบสลิปใน LINE ร้าน
         </button>
@@ -819,7 +326,6 @@
     </div>
   </div>
 
-  <!-- Admin Settings Modal -->
   <div class="modal-backdrop" id="admin-modal">
     <div class="modal-card">
       <div class="modal-header">
@@ -833,7 +339,6 @@
           <button class="admin-tab" onclick="switchAdminTab(2)">3. บันทึกขึ้น GitHub</button>
         </div>
 
-        <!-- Tab 0: Store Info, Map Pin & Payment -->
         <div class="admin-panel active" id="admin-panel-0">
           <div class="form-group">
             <label class="form-label">ชื่อร้านค้า</label>
@@ -854,7 +359,52 @@
             </div>
           </div>
 
-          <!-- Payment Settings -->
+          <div style="background:#f1f5f9; padding:12px; border-radius:12px; margin:10px 0; border:1px solid var(--border);">
+            <div style="font-weight:600; font-size:0.95rem; margin-bottom:4px;">📍 ปักหมุดตำแหน่งร้านบนแผนที่</div>
+            <div class="hint" style="margin-bottom:8px;">วางลิงก์ Google Maps ของร้าน / พิมพ์ชื่อซอย หรือเลื่อนแผนที่ให้เป้า <b>+</b> ตรงร้านแล้วกดปักหมุด</div>
+            <div class="map-search-row">
+              <input type="text" id="cfg-map-search" class="map-search-input" style="border-color:var(--border);" placeholder="วางลิงก์ Google Maps หรือพิมพ์ชื่อสถานที่..." onkeydown="if(event.key==='Enter'){event.preventDefault(); handleShopMapSearch();}" />
+              <button type="button" class="btn-map-find" onclick="handleShopMapSearch()">🔍 ค้นหา</button>
+            </div>
+            <div class="map-wrap">
+              <div id="shop-map" class="map-box" style="height:200px; border-color:var(--border);"></div>
+              <div class="map-center-crosshair">✚</div>
+            </div>
+            <div class="map-actions-row">
+              <button type="button" class="btn-gps-sm" onclick="pinShopAtMapCenter()">📍 ปักหมุดร้านตรงกลางจอ</button>
+              <button type="button" class="btn-map-ext" onclick="captureShopGPS()">📡 ดึงพิกัดปัจจุบัน</button>
+            </div>
+            <div id="shop-pin-status" class="distance-status" style="border-color:var(--border); font-size:0.82rem;">📍 ตำแหน่งร้านปัจจุบัน: -</div>
+            <div class="row-2" style="margin-top:8px;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">ละติจูด (Latitude)</label>
+                <input type="number" step="any" id="cfg-lat" class="form-input" oninput="syncShopMapFromInputs()" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">ลองจิจูด (Longitude)</label>
+                <input type="number" step="any" id="cfg-lng" class="form-input" oninput="syncShopMapFromInputs()" />
+              </div>
+            </div>
+          </div>
+
+          <div style="background:#fff7ed; padding:12px; border-radius:12px; margin:10px 0; border:1px solid #fed7aa;">
+            <div style="font-weight:600; font-size:0.9rem; color:#9a3412; margin-bottom:6px;">🛵 ตั้งค่าเงื่อนไขค่าจัดส่ง</div>
+            <div class="row-2">
+              <div class="form-group">
+                <label class="form-label">ระยะทางส่งฟรี (กม.)</label>
+                <input type="number" step="0.1" id="cfg-free-km" class="form-input" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">ค่าส่งเริ่มต้นเมื่อเกิน 1 กม. (บาท)</label>
+                <input type="number" id="cfg-base-fee" class="form-input" />
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label">คิดเพิ่มกิโลเมตรถัดไป กม. ละ (บาท)</label>
+              <input type="number" id="cfg-per-km-fee" class="form-input" />
+            </div>
+          </div>
+
           <div style="background:#eff6ff; padding:12px; border-radius:12px; margin:10px 0; border:1px solid #bfdbfe;">
             <div style="font-weight:600; font-size:0.9rem; color:#1e40af; margin-bottom:6px;">💳 ตั้งค่าบัญชีรับเงิน & QR Code</div>
             <div class="row-2">
@@ -879,69 +429,14 @@
             </div>
             <div class="hint" style="color:#1e40af;">* หากไม่อัพรูป QR ระบบจะสร้าง QR พร้อมเพย์จากเบอร์พร้อมเพย์ให้อัตโนมัติตามยอดสั่งซื้อ</div>
           </div>
-
-          <!-- Shop Map Pin Settings -->
-          <div style="background:#f1f5f9; padding:12px; border-radius:12px; margin:10px 0; border:1px solid var(--border);">
-            <div style="font-weight:600; font-size:0.9rem; margin-bottom:4px;">📍 ปักหมุดตำแหน่งร้านบนแผนที่</div>
-            <div class="hint" style="margin-bottom:8px;">แตะบนแผนที่เพื่อย้ายหมุดร้าน หรือวางลิงก์ Google Maps / ค้นหาชื่อสถานที่</div>
-
-            <div class="map-search-row">
-              <input type="text" id="cfg-map-search" class="map-search-input" style="border-color:var(--border);"
-                placeholder="วางลิงก์ Google Maps หรือพิมพ์ชื่อสถานที่..."
-                onkeydown="if(event.key==='Enter'){event.preventDefault(); handleShopMapSearch();}" />
-              <button type="button" class="btn-map-find" onclick="handleShopMapSearch()">🔍 ค้นหา</button>
-            </div>
-
-            <div id="shop-map" class="map-box" style="height:190px; border-color:var(--border);"></div>
-
-            <button type="button" class="btn-gps-sm" onclick="captureShopGPS()" style="width:100%; margin-top:8px;">
-              📡 ดึงพิกัดปัจจุบันตั้งเป็นหมุดร้าน
-            </button>
-
-            <div class="row-2" style="margin-top:8px;">
-              <div class="form-group" style="margin-bottom:0;">
-                <label class="form-label">ละติจูด (Latitude)</label>
-                <input type="number" step="any" id="cfg-lat" class="form-input" oninput="syncShopMapFromInputs()" />
-              </div>
-              <div class="form-group" style="margin-bottom:0;">
-                <label class="form-label">ลองจิจูด (Longitude)</label>
-                <input type="number" step="any" id="cfg-lng" class="form-input" oninput="syncShopMapFromInputs()" />
-              </div>
-            </div>
-          </div>
-
-          <!-- Delivery Fee Settings -->
-          <div style="background:#fff7ed; padding:12px; border-radius:12px; margin:10px 0; border:1px solid #fed7aa;">
-            <div style="font-weight:600; font-size:0.9rem; color:#9a3412; margin-bottom:6px;">🛵 ตั้งค่าเงื่อนไขค่าจัดส่ง</div>
-            <div class="row-2">
-              <div class="form-group">
-                <label class="form-label">ระยะทางส่งฟรี (กม.)</label>
-                <input type="number" step="0.1" id="cfg-free-km" class="form-input" />
-              </div>
-              <div class="form-group">
-                <label class="form-label">ค่าส่งเริ่มต้นเมื่อเกิน 1 กม. (บาท)</label>
-                <input type="number" id="cfg-base-fee" class="form-input" />
-              </div>
-            </div>
-            <div class="form-group" style="margin-bottom:0;">
-              <label class="form-label">คิดเพิ่มกิโลเมตรถัดไป กม. ละ (บาท)</label>
-              <input type="number" id="cfg-per-km-fee" class="form-input" />
-            </div>
-          </div>
-
           <button class="btn-primary-full" onclick="saveStoreSettings()">💾 บันทึกการตั้งค่าร้าน</button>
         </div>
 
-        <!-- Tab 1: Menu & Photo Upload -->
         <div class="admin-panel" id="admin-panel-1">
           <div class="admin-menu-toolbar">
-            <div style="font-size:0.88rem; font-weight:600; color:var(--text);" id="admin-total-menu-label">
-              รายการอาหารทั้งหมด (32 รายการ)
-            </div>
+            <div style="font-size:0.88rem; font-weight:600; color:var(--text);" id="admin-total-menu-label">รายการอาหารทั้งหมด (32 รายการ)</div>
             <button class="btn-toggle-add" onclick="openAddMenuForm()">➕ เพิ่มเมนูอาหารใหม่</button>
           </div>
-
-          <!-- Collapsible Add / Edit Menu Form -->
           <div class="admin-form-card" id="admin-item-form-card">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
               <div style="font-weight:700; font-size:0.95rem; color:#9a3412;" id="form-item-heading">➕ เพิ่มเมนูอาหารใหม่</div>
@@ -978,23 +473,18 @@
               <button class="btn-sm" onclick="resetItemForm()" style="padding:0 14px;">ล้างช่อง</button>
             </div>
           </div>
-
           <input type="text" id="admin-search-menu" class="search-box" placeholder="🔍 ค้นหาเมนูเพื่อแก้ไขหรืออัพรูป..." oninput="renderAdminMenuList()" style="margin-bottom:10px;" />
           <div id="admin-menu-list"></div>
         </div>
 
-        <!-- Tab 2: Export for GitHub -->
         <div class="admin-panel" id="admin-panel-2">
           <div style="background:#f0fdf4; border:1px solid #86efac; padding:14px; border-radius:12px; line-height:1.6; font-size:0.9rem;">
-            <div style="font-weight:700; color:#166534; font-size:1rem; margin-bottom:6px;">
-              🚀 วิธีนำรูปและเมนูที่แก้ไปแสดงบน GitHub (ไม่ต้องตั้งหลังบ้าน)
-            </div>
-            <p>1. กดอัพรูปสินค้าและเพิ่ม/แก้เมนูทั้งหมดใน <b>แท็บที่ 2 (เมนู & อัพรูป)</b> ให้เรียบร้อย</p>
+            <div style="font-weight:700; color:#166534; font-size:1rem; margin-bottom:6px;">🚀 วิธีนำพิกัดร้าน รูป และเมนูขึ้น GitHub (ให้ลูกค้าทุกคนเห็นตรงกัน)</div>
+            <p>1. ปักหมุดตำแหน่งร้านใน <b>แท็บที่ 1</b> และอัพรูป/แก้เมนูใน <b>แท็บที่ 2</b> ให้เรียบร้อย</p>
             <p>2. กดปุ่มสีเขียวด้านล่างเพื่อ <b>ดาวน์โหลดไฟล์เว็บอัปเดต (index.html)</b></p>
-            <p>3. นำไฟล์ <b>index.html</b> ที่โหลดได้ไปอัปโหลดทับไฟล์เดิมใน GitHub ของคุณ ลูกค้าทุกคนจะเห็นข้อมูลใหม่ทั้งหมดทันทีครับ!</p>
-            <button class="btn-export" onclick="exportStandaloneHTML()">📥 ดาวน์โหลดไฟล์ index.html (ฝังรูปและเมนูทั้งหมด)</button>
+            <p>3. นำไฟล์ <b>index.html</b> ที่โหลดได้ไปอัปโหลดทับไฟล์เดิมใน GitHub ของคุณ ลูกค้าทุกคนจะเห็นพิกัดร้านใหม่ทันทีครับ!</p>
+            <button class="btn-export" onclick="exportStandaloneHTML()">📥 ดาวน์โหลดไฟล์ index.html (ฝังพิกัดร้านและเมนูทั้งหมด)</button>
           </div>
-
           <div style="margin-top:16px; padding:12px; border:1px solid var(--border); border-radius:12px;">
             <div style="font-weight:600; font-size:0.9rem; margin-bottom:6px;">🔄 รีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้น</div>
             <div class="hint" style="margin-bottom:8px;">หากต้องการล้างค่าที่แก้ค้างไว้ในเครื่องนี้เพื่อเริ่มใหม่</div>
@@ -1005,7 +495,6 @@
     </div>
   </div>
 
-  <!-- Embedded Store & 32 Menus Database -->
   <script id="store-data-json" type="application/json">
   {
     "config": {
@@ -1021,7 +510,8 @@
       "lng": 100.5730,
       "freeKm": 1,
       "baseFee": 15,
-      "perKmFee": 10
+      "perKmFee": 10,
+      "configUpdatedAt": 0
     },
     "menus": [
       { "id": 1, "name": "คอหมูย่างเตาถ่าน (ชุดเล็ก)", "price": 80, "cat": "เมนูย่าง", "desc": "คอหมูแท้มันแทรกกำลังดี พร้อมน้ำจิ้มแจ่ว", "emoji": "🥩", "img": "" },
@@ -1061,161 +551,90 @@
   </script>
 
   <script>
-    const STORAGE_KEY = 'danai_kor_moo_yang_v2';
-    let storeData = null;
-    let cart = {};
-    let selectedCategory = 'ทั้งหมด';
-    let orderMode = 'delivery';
-    let customerDistanceKm = null;
-    let customerCoords = null;
-    let routeReqSeq = 0;
-    let mapTypingTimer = null;
+    const STORAGE_KEY = 'danai_kor_moo_yang_v3';
+    let storeData = null, cart = {}, selectedCategory = 'ทั้งหมด', orderMode = 'delivery';
+    let customerDistanceKm = null, customerCoords = null, routeReqSeq = 0, mapTypingTimer = null;
+    let customerMap = null, customerMarker = null, shopMarkerOnCustMap = null, routeLine = null;
+    let shopMap = null, shopEditMarker = null;
 
-    // Map instances
-    let customerMap = null;
-    let customerMarker = null;
-    let shopMarkerOnCustMap = null;
-    let routeLine = null;
-    let shopMap = null;
-    let shopEditMarker = null;
-
-    // 1. Initialize Data & Default Date
     function initData() {
       const embedded = JSON.parse(document.getElementById('store-data-json').textContent);
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
+          const embeddedTime = Number(embedded.config.configUpdatedAt || 0);
+          const savedTime = Number((parsed.config && parsed.config.configUpdatedAt) || 0);
+          const useEmbeddedConfig = embeddedTime > savedTime;
           storeData = {
-            config: { ...embedded.config, ...(parsed.config || {}) },
-            menus: parsed.menus || embedded.menus
+            config: useEmbeddedConfig ? { ...embedded.config } : { ...embedded.config, ...(parsed.config || {}) },
+            menus: useEmbeddedConfig ? embedded.menus : (parsed.menus || embedded.menus)
           };
-        } catch (e) {
-          storeData = embedded;
-        }
+        } catch (e) { storeData = embedded; }
       } else {
         storeData = embedded;
       }
-
       if (storeData.config.tagline) {
         storeData.config.tagline = storeData.config.tagline.replace(/\s*\(พิกัดเดียวกับ\s*Danaiหมูปิ้ง\)/g, '').trim();
       }
-
       const today = new Date().toISOString().split('T')[0];
       const dateInput = document.getElementById('res-date');
-      dateInput.value = today;
-      dateInput.min = today;
-
-      applyStoreHeader();
-      renderCategories();
-      renderMenu();
-      updateFloatingBar();
+      dateInput.value = today; dateInput.min = today;
+      applyStoreHeader(); renderCategories(); renderMenu(); updateFloatingBar();
     }
 
-    function persistLocal() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(storeData));
-    }
+    function persistLocal() { localStorage.setItem(STORAGE_KEY, JSON.stringify(storeData)); }
 
     function applyStoreHeader() {
       const c = storeData.config;
       document.title = c.shopName + ' - สั่งอาหาร & จองโต๊ะ';
       document.getElementById('display-shop-name').textContent = c.shopName;
       document.getElementById('display-shop-tagline').textContent = c.tagline;
-      document.getElementById('display-promo-badge').textContent =
-        `🛵 ส่งฟรี ${c.freeKm} กม. แรก • 🍽️ รับจองโต๊ะล่วงหน้า`;
+      document.getElementById('display-promo-badge').textContent = `🛵 ส่งฟรี ${c.freeKm} กม. แรก • 🍽️ รับจองโต๊ะล่วงหน้า`;
       document.getElementById('rule-free-km-text').textContent = c.freeKm;
     }
 
-    // 2. Categories & Menu Rendering
     function renderCategories() {
       const uniqueCats = [...new Set(storeData.menus.map(m => m.cat))];
       const cats = ['ทั้งหมด', ...uniqueCats];
-      const wrap = document.getElementById('category-tabs');
-      wrap.innerHTML = cats.map(cat => `
-        <button class="cat-btn ${cat === selectedCategory ? 'active' : ''}" onclick="selectCategory('${cat}')">
-          ${cat}
-        </button>
-      `).join('');
-
+      document.getElementById('category-tabs').innerHTML = cats.map(cat =>
+        `<button class="cat-btn ${cat === selectedCategory ? 'active' : ''}" onclick="selectCategory('${cat}')">${cat}</button>`
+      ).join('');
       const datalist = document.getElementById('cat-suggestions');
-      if (datalist) {
-        datalist.innerHTML = uniqueCats.map(cat => `<option value="${cat}">`).join('');
-      }
+      if (datalist) datalist.innerHTML = uniqueCats.map(cat => `<option value="${cat}">`).join('');
     }
 
-    function selectCategory(cat) {
-      selectedCategory = cat;
-      renderCategories();
-      renderMenu();
-    }
+    function selectCategory(cat) { selectedCategory = cat; renderCategories(); renderMenu(); }
 
     function renderMenu() {
       const q = document.getElementById('search-input').value.trim().toLowerCase();
-      const filtered = storeData.menus.filter(m => {
-        const matchCat = selectedCategory === 'ทั้งหมด' || m.cat === selectedCategory;
-        const matchSearch = m.name.toLowerCase().includes(q) || (m.desc && m.desc.toLowerCase().includes(q));
-        return matchCat && matchSearch;
-      });
-
+      const filtered = storeData.menus.filter(m =>
+        (selectedCategory === 'ทั้งหมด' || m.cat === selectedCategory) &&
+        (m.name.toLowerCase().includes(q) || (m.desc && m.desc.toLowerCase().includes(q)))
+      );
       document.getElementById('menu-count-label').textContent = `แสดงเมนู ${filtered.length} รายการ (จากทั้งหมด ${storeData.menus.length} รายการ)`;
-
-      const grid = document.getElementById('menu-grid');
-      grid.innerHTML = filtered.map(item => {
+      document.getElementById('menu-grid').innerHTML = filtered.map(item => {
         const qty = cart[item.id] || 0;
-        const imgHtml = item.img
-          ? `<img src="${item.img}" alt="${item.name}" loading="lazy" />`
-          : `<span class="food-emoji">${item.emoji || '🍖'}</span>`;
-
+        const imgHtml = item.img ? `<img src="${item.img}" alt="${item.name}" loading="lazy" />` : `<span class="food-emoji">${item.emoji || '🍖'}</span>`;
         const actionHtml = qty === 0
           ? `<button class="btn-add" onclick="updateCart(${item.id}, 1)">+ เพิ่ม</button>`
-          : `<div class="qty-box">
-               <button class="qty-btn" onclick="updateCart(${item.id}, -1)">-</button>
-               <span class="qty-num">${qty}</span>
-               <button class="qty-btn" onclick="updateCart(${item.id}, 1)">+</button>
-             </div>`;
-
-        return `
-          <div class="food-card">
-            <div class="food-img-wrap">
-              <span class="food-cat-badge">${item.cat}</span>
-              ${imgHtml}
-            </div>
-            <div class="food-body">
-              <div>
-                <div class="food-name">${item.name}</div>
-                <div class="food-desc">${item.desc || ''}</div>
-              </div>
-              <div class="food-footer">
-                <div class="food-price">${item.price} ฿</div>
-                ${actionHtml}
-              </div>
-            </div>
-          </div>
-        `;
+          : `<div class="qty-box"><button class="qty-btn" onclick="updateCart(${item.id}, -1)">-</button><span class="qty-num">${qty}</span><button class="qty-btn" onclick="updateCart(${item.id}, 1)">+</button></div>`;
+        return `<div class="food-card"><div class="food-img-wrap"><span class="food-cat-badge">${item.cat}</span>${imgHtml}</div><div class="food-body"><div><div class="food-name">${item.name}</div><div class="food-desc">${item.desc || ''}</div></div><div class="food-footer"><div class="food-price">${item.price} ฿</div>${actionHtml}</div></div></div>`;
       }).join('');
     }
 
-    // 3. Cart & Order Mode Logic
     function updateCart(id, delta) {
       const next = (cart[id] || 0) + delta;
-      if (next <= 0) delete cart[id];
-      else cart[id] = next;
-      renderMenu();
-      updateFloatingBar();
-      if (document.getElementById('cart-modal').classList.contains('open')) {
-        renderCartModal();
-      }
+      if (next <= 0) delete cart[id]; else cart[id] = next;
+      renderMenu(); updateFloatingBar();
+      if (document.getElementById('cart-modal').classList.contains('open')) renderCartModal();
     }
 
     function getCartTotals() {
-      let totalQty = 0;
-      let foodTotal = 0;
+      let totalQty = 0, foodTotal = 0;
       Object.entries(cart).forEach(([id, qty]) => {
         const item = storeData.menus.find(m => m.id == id);
-        if (item) {
-          totalQty += qty;
-          foodTotal += item.price * qty;
-        }
+        if (item) { totalQty += qty; foodTotal += item.price * qty; }
       });
       return { totalQty, foodTotal };
     }
@@ -1234,38 +653,25 @@
       document.getElementById('section-dinein').style.display = mode === 'dinein' ? 'block' : 'none';
       document.getElementById('summary-delivery-row').style.display = mode === 'delivery' ? 'flex' : 'none';
       renderCartModal();
-      if (mode === 'delivery') {
-        initCustomerMap();
-      }
+      if (mode === 'delivery') initCustomerMap();
     }
 
     function openCartModal() {
       renderCartModal();
       document.getElementById('cart-modal').classList.add('open');
-      if (orderMode === 'delivery') {
-        initCustomerMap();
-      }
+      if (orderMode === 'delivery') initCustomerMap();
     }
 
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
-    }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-    // 4. Interactive Map, Short URL Resolver, Road Distance & Delivery Fee
     function calcHaversineKm(lat1, lon1, lat2, lon2) {
-      const R = 6371;
-      const dLat = (lat2 - lat1) * Math.PI / 180;
-      const dLon = (lon2 - lon1) * Math.PI / 180;
-      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-                Math.sin(dLon / 2) * Math.sin(dLon / 2);
-      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      return R * c;
+      const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
     function calculateDeliveryFee(distKm) {
-      if (orderMode !== 'delivery') return 0;
-      if (distKm === null || isNaN(distKm)) return 0;
+      if (orderMode !== 'delivery' || distKm === null || isNaN(distKm)) return 0;
       const c = storeData.config;
       if (distKm <= Number(c.freeKm)) return 0;
       const extraKm = Math.ceil(distKm - Number(c.freeKm));
@@ -1276,32 +682,17 @@
       if (typeof L === 'undefined') return;
       const shopLat = Number(storeData.config.lat) || 13.8350;
       const shopLng = Number(storeData.config.lng) || 100.5730;
-
       if (!customerMap) {
         customerMap = L.map('customer-map').setView([shopLat, shopLng], 15);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          maxZoom: 19,
-          attribution: '© OpenStreetMap'
-        }).addTo(customerMap);
-
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(customerMap);
         shopMarkerOnCustMap = L.marker([shopLat, shopLng]).addTo(customerMap);
         shopMarkerOnCustMap.bindTooltip('🏪 ร้านค้า', { permanent: true, direction: 'top', className: 'pin-label', offset: [0, -12] });
-
-        customerMap.on('click', function(e) {
-          setCustomerPin(e.latlng.lat, e.latlng.lng, false);
-        });
+        customerMap.on('click', (e) => setCustomerPin(e.latlng.lat, e.latlng.lng, false));
       } else {
         shopMarkerOnCustMap.setLatLng([shopLat, shopLng]);
-        if (!customerCoords) {
-          customerMap.setView([shopLat, shopLng], 15);
-        }
+        if (!customerCoords) customerMap.setView([shopLat, shopLng], 15);
       }
-
-      [120, 400, 850].forEach(ms => {
-        setTimeout(() => {
-          if (customerMap) customerMap.invalidateSize();
-        }, ms);
-      });
+      [120, 400, 850].forEach(ms => setTimeout(() => { if (customerMap) customerMap.invalidateSize(); }, ms));
     }
 
     function pinAtMapCenter() {
@@ -1314,55 +705,31 @@
       const shopLat = Number(storeData.config.lat) || 13.8350;
       const shopLng = Number(storeData.config.lng) || 100.5730;
       customerCoords = { lat: Number(lat.toFixed(6)), lng: Number(lng.toFixed(6)) };
-
-      const straightKm = calcHaversineKm(shopLat, shopLng, customerCoords.lat, customerCoords.lng);
-      customerDistanceKm = Number((straightKm * 1.25).toFixed(2));
-
+      customerDistanceKm = Number((calcHaversineKm(shopLat, shopLng, customerCoords.lat, customerCoords.lng) * 1.25).toFixed(2));
       if (customerMap) {
         if (!customerMarker) {
-          customerMarker = L.marker([customerCoords.lat, customerCoords.lng], {
-            draggable: true
-          }).addTo(customerMap);
+          customerMarker = L.marker([customerCoords.lat, customerCoords.lng], { draggable: true }).addTo(customerMap);
           customerMarker.bindTooltip('📍 จุดส่งลูกค้า', { permanent: true, direction: 'top', className: 'pin-label customer', offset: [0, -12] });
-
-          customerMarker.on('dragend', function(e) {
-            const pos = e.target.getLatLng();
-            setCustomerPin(pos.lat, pos.lng, false);
-          });
+          customerMarker.on('dragend', (e) => { const p = e.target.getLatLng(); setCustomerPin(p.lat, p.lng, false); });
         } else {
           customerMarker.setLatLng([customerCoords.lat, customerCoords.lng]);
         }
-
         if (routeLine) customerMap.removeLayer(routeLine);
-        routeLine = L.polyline([[shopLat, shopLng], [customerCoords.lat, customerCoords.lng]], {
-          color: '#ea580c',
-          weight: 4,
-          dashArray: '6, 8'
-        }).addTo(customerMap);
-
-        if (centerMap) {
-          const bounds = L.latLngBounds([[shopLat, shopLng], [customerCoords.lat, customerCoords.lng]]);
-          customerMap.fitBounds(bounds, { padding: [45, 45], maxZoom: 16 });
-        }
+        routeLine = L.polyline([[shopLat, shopLng], [customerCoords.lat, customerCoords.lng]], { color: '#ea580c', weight: 4, dashArray: '6, 8' }).addTo(customerMap);
+        if (centerMap) customerMap.fitBounds(L.latLngBounds([[shopLat, shopLng], [customerCoords.lat, customerCoords.lng]]), { padding: [45, 45], maxZoom: 16 });
       }
-
       renderCartModal();
-
       const seq = ++routeReqSeq;
       try {
         const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${shopLng},${shopLat};${customerCoords.lng},${customerCoords.lat}?overview=full&geometries=geojson`);
         const data = await res.json();
         if (seq !== routeReqSeq) return;
         if (data && data.routes && data.routes.length > 0) {
-          const roadMeters = data.routes[0].distance;
-          customerDistanceKm = Number((roadMeters / 1000).toFixed(2));
+          customerDistanceKm = Number((data.routes[0].distance / 1000).toFixed(2));
           if (customerMap && data.routes[0].geometry && data.routes[0].geometry.coordinates) {
             const latlngs = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
             if (routeLine) customerMap.removeLayer(routeLine);
-            routeLine = L.polyline(latlngs, {
-              color: '#ea580c',
-              weight: 5
-            }).addTo(customerMap);
+            routeLine = L.polyline(latlngs, { color: '#ea580c', weight: 5 }).addTo(customerMap);
           }
           renderCartModal();
         }
@@ -1370,10 +737,7 @@
     }
 
     function isValidLatLng(lat, lng) {
-      return !isNaN(lat) && !isNaN(lng) &&
-             lat >= -90 && lat <= 90 &&
-             lng >= -180 && lng <= 180 &&
-             (Math.abs(lat) > 0.1 || Math.abs(lng) > 0.1);
+      return !isNaN(lat) && !isNaN(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180 && (Math.abs(lat) > 0.1 || Math.abs(lng) > 0.1);
     }
 
     function extractCoordsFromText(text) {
@@ -1388,8 +752,7 @@
       for (const regex of patterns) {
         const m = text.match(regex);
         if (m) {
-          const lat = parseFloat(m[1]);
-          const lng = parseFloat(m[2]);
+          const lat = parseFloat(m[1]), lng = parseFloat(m[2]);
           if (isValidLatLng(lat, lng)) return { lat, lng };
         }
       }
@@ -1397,56 +760,37 @@
     }
 
     async function resolveShortMapUrl(shortUrl) {
-      // 1. AllOrigins proxy (returns final redirected URL + HTML metadata)
       try {
-        const res1 = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(shortUrl)}`);
-        const data1 = await res1.json();
-        if (data1) {
-          if (data1.status && data1.status.url) {
-            const c1 = extractCoordsFromText(data1.status.url);
-            if (c1) return c1;
-          }
-          if (data1.contents) {
-            const c2 = extractCoordsFromText(data1.contents);
-            if (c2) return c2;
-          }
+        const r1 = await (await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(shortUrl)}`)).json();
+        if (r1) {
+          const c1 = r1.status && r1.status.url && extractCoordsFromText(r1.status.url);
+          if (c1) return c1;
+          const c2 = r1.contents && extractCoordsFromText(r1.contents);
+          if (c2) return c2;
         }
       } catch (e) {}
-
-      // 2. Unshorten.me API
       try {
-        const res2 = await fetch(`https://unshorten.me/json/${encodeURIComponent(shortUrl)}`);
-        const data2 = await res2.json();
-        if (data2 && data2.resolved_url) {
-          const c3 = extractCoordsFromText(data2.resolved_url);
-          if (c3) return c3;
-        }
+        const r2 = await (await fetch(`https://unshorten.me/json/${encodeURIComponent(shortUrl)}`)).json();
+        const c3 = r2 && r2.resolved_url && extractCoordsFromText(r2.resolved_url);
+        if (c3) return c3;
       } catch (e) {}
-
-      // 3. CodeTabs proxy fallback
       try {
-        const res3 = await fetch(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(shortUrl)}`);
-        const text3 = await res3.text();
-        const c4 = extractCoordsFromText(text3);
+        const t3 = await (await fetch(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(shortUrl)}`)).text();
+        const c4 = extractCoordsFromText(t3);
         if (c4) return c4;
       } catch (e) {}
-
       return null;
     }
 
     async function searchPlaceByName(query) {
       try {
-        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=th&q=${encodeURIComponent(query)}`);
-        const data = await res.json();
-        if (data && data.length > 0) {
-          return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon), label: data[0].display_name };
-        }
+        const d1 = await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=th&q=${encodeURIComponent(query)}`)).json();
+        if (d1 && d1.length > 0) return { lat: parseFloat(d1[0].lat), lng: parseFloat(d1[0].lon), label: d1[0].display_name };
       } catch (e) {}
       try {
-        const res2 = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=1`);
-        const data2 = await res2.json();
-        if (data2 && data2.features && data2.features.length > 0) {
-          const [lng, lat] = data2.features[0].geometry.coordinates;
+        const d2 = await (await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=1`)).json();
+        if (d2 && d2.features && d2.features.length > 0) {
+          const [lng, lat] = d2.features[0].geometry.coordinates;
           return { lat, lng, label: query };
         }
       } catch (e) {}
@@ -1457,28 +801,16 @@
       clearTimeout(mapTypingTimer);
       const raw = document.getElementById('cust-map-input').value.trim();
       if (/https?:\/\/|maps\.app\.goo\.gl|goo\.gl\/maps|-?\d+\.\d{4,}\s*,\s*-?\d+\.\d{4,}/i.test(raw)) {
-        mapTypingTimer = setTimeout(() => {
-          handleCustomerMapInput();
-        }, 350);
+        mapTypingTimer = setTimeout(() => handleCustomerMapInput(), 350);
       }
     }
 
     async function handleCustomerMapInput() {
       const raw = document.getElementById('cust-map-input').value.trim();
       const statusEl = document.getElementById('distance-status');
-      if (!raw) {
-        alert('กรุณาวางลิงก์ Google Maps หรือพิมพ์ชื่อซอย/หมู่บ้านก่อนครับ');
-        return;
-      }
-
-      // 1. Direct coordinates or full Google Maps link
+      if (!raw) { alert('กรุณาวางลิงก์ Google Maps หรือพิมพ์ชื่อซอย/หมู่บ้านก่อนครับ'); return; }
       const directCoords = extractCoordsFromText(raw);
-      if (directCoords) {
-        setCustomerPin(directCoords.lat, directCoords.lng, true);
-        return;
-      }
-
-      // 2. Shortened Google Maps link (maps.app.goo.gl / goo.gl/maps)
+      if (directCoords) { setCustomerPin(directCoords.lat, directCoords.lng, true); return; }
       const urlMatch = raw.match(/https?:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps|g\.co\/kgs)[^\s]*/i);
       if (urlMatch) {
         statusEl.innerHTML = '⏳ กำลังดึงพิกัดจากลิงก์ Google Maps และคำนวณระยะทาง...';
@@ -1487,25 +819,17 @@
           setCustomerPin(resolved.lat, resolved.lng, true);
           const placeLabel = raw.replace(urlMatch[0], '').trim();
           const addrInput = document.getElementById('cust-address');
-          if (placeLabel && !addrInput.value.trim()) {
-            addrInput.value = placeLabel;
-          }
+          if (placeLabel && !addrInput.value.trim()) addrInput.value = placeLabel;
           return;
         }
-        // Fallback: if shared text included place name before the URL, search that name
         const textOnly = raw.replace(urlMatch[0], '').trim();
         if (textOnly.length >= 3) {
           const byName = await searchPlaceByName(textOnly);
-          if (byName) {
-            setCustomerPin(byName.lat, byName.lng, true);
-            return;
-          }
+          if (byName) { setCustomerPin(byName.lat, byName.lng, true); return; }
         }
         statusEl.innerHTML = '⚠️ ไม่สามารถเปิดลิงก์ย่อนี้ได้ — <b>กรุณาเลื่อนแผนที่ด้านบนแล้วแตะปักหมุดจุดส่งอาหารโดยตรงได้เลยครับ</b>';
         return;
       }
-
-      // 3. Place / alley / village name search
       statusEl.innerHTML = '⏳ กำลังค้นหาตำแหน่งบนแผนที่...';
       const found = await searchPlaceByName(raw);
       if (found) {
@@ -1517,28 +841,20 @@
       }
     }
 
-    function isInAppBrowser() {
-      const ua = navigator.userAgent || '';
-      return /FBAN|FBAV|Messenger|Line/i.test(ua);
-    }
+    function isInAppBrowser() { return /FBAN|FBAV|Messenger|Line/i.test(navigator.userAgent || ''); }
 
     function getCustomerGPS() {
       const statusEl = document.getElementById('distance-status');
       if (!navigator.geolocation) {
-        statusEl.innerHTML = '⚠️ อุปกรณ์นี้ไม่รองรับ GPS — กรุณาเลื่อนแผนที่แล้วกด <b>📍 ปักหมุดตรงกลางจอ</b> แทนครับ';
-        return;
+        statusEl.innerHTML = '⚠️ อุปกรณ์นี้ไม่รองรับ GPS — กรุณาเลื่อนแผนที่แล้วกด <b>📍 ปักหมุดตรงกลางจอ</b> แทนครับ'; return;
       }
       statusEl.innerHTML = '⏳ กำลังดึงพิกัดปัจจุบัน...';
       navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          setCustomerPin(pos.coords.latitude, pos.coords.longitude, true);
-        },
+        (pos) => setCustomerPin(pos.coords.latitude, pos.coords.longitude, true),
         () => {
-          if (isInAppBrowser()) {
-            statusEl.innerHTML = '⚠️ <b>แอป Messenger / LINE บล็อกระบบ GPS</b> — กรุณาเลื่อนแผนที่ด้านบนแล้ว <b>แตะปักหมุดบ้านของท่าน</b> (หรือกดปุ่ม <b>📍 ปักหมุดตรงกลางจอ</b>) ครับ';
-          } else {
-            statusEl.innerHTML = '⚠️ ดึงพิกัดไม่สำเร็จ — กรุณาเลื่อนแผนที่ด้านบนแล้ว <b>แตะปักหมุดจุดส่งอาหาร</b> ครับ';
-          }
+          statusEl.innerHTML = isInAppBrowser()
+            ? '⚠️ <b>แอป Messenger / LINE บล็อกระบบ GPS</b> — กรุณาเลื่อนแผนที่ด้านบนแล้ว <b>แตะปักหมุดบ้านของท่าน</b> (หรือกดปุ่ม <b>📍 ปักหมุดตรงกลางจอ</b>) ครับ'
+            : '⚠️ ดึงพิกัดไม่สำเร็จ — กรุณาเลื่อนแผนที่ด้านบนแล้ว <b>แตะปักหมุดจุดส่งอาหาร</b> ครับ';
         },
         { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
       );
@@ -1547,33 +863,16 @@
     function renderCartModal() {
       const listEl = document.getElementById('cart-items-list');
       const entries = Object.entries(cart);
-      if (entries.length === 0) {
-        listEl.innerHTML = '<div style="text-align:center; padding:14px; color:#64748b; background:#f8fafc; border-radius:10px;">ยังไม่ได้เลือกอาหาร (หากต้องการจองโต๊ะอย่างเดียว สามารถกรอกวัน-เวลาด้านล่างได้เลย)</div>';
-      } else {
-        listEl.innerHTML = entries.map(([id, qty]) => {
-          const item = storeData.menus.find(m => m.id == id);
-          if (!item) return '';
-          return `
-            <div class="cart-item-row">
-              <div style="flex:1;">
-                <div style="font-weight:600; font-size:0.92rem;">${item.name}</div>
-                <div style="font-size:0.8rem; color:#64748b;">${item.price} ฿ x ${qty}</div>
-              </div>
-              <div class="qty-box">
-                <button class="qty-btn" onclick="updateCart(${item.id}, -1)">-</button>
-                <span class="qty-num">${qty}</span>
-                <button class="qty-btn" onclick="updateCart(${item.id}, 1)">+</button>
-              </div>
-              <div style="font-weight:700; min-width:55px; text-align:right;">${(item.price * qty).toLocaleString()} ฿</div>
-            </div>
-          `;
-        }).join('');
-      }
-
+      listEl.innerHTML = entries.length === 0
+        ? '<div style="text-align:center; padding:14px; color:#64748b; background:#f8fafc; border-radius:10px;">ยังไม่ได้เลือกอาหาร (หากต้องการจองโต๊ะอย่างเดียว สามารถกรอกวัน-เวลาด้านล่างได้เลย)</div>'
+        : entries.map(([id, qty]) => {
+            const item = storeData.menus.find(m => m.id == id);
+            if (!item) return '';
+            return `<div class="cart-item-row"><div style="flex:1;"><div style="font-weight:600; font-size:0.92rem;">${item.name}</div><div style="font-size:0.8rem; color:#64748b;">${item.price} ฿ x ${qty}</div></div><div class="qty-box"><button class="qty-btn" onclick="updateCart(${item.id}, -1)">-</button><span class="qty-num">${qty}</span><button class="qty-btn" onclick="updateCart(${item.id}, 1)">+</button></div><div style="font-weight:700; min-width:55px; text-align:right;">${(item.price * qty).toLocaleString()} ฿</div></div>`;
+          }).join('');
       const { foodTotal } = getCartTotals();
       const deliveryFee = calculateDeliveryFee(customerDistanceKm);
       const grandTotal = foodTotal + deliveryFee;
-
       const statusEl = document.getElementById('distance-status');
       const distLabelEl = document.getElementById('summary-dist-label');
       if (customerDistanceKm === null) {
@@ -1586,143 +885,97 @@
         statusEl.innerHTML = `🛵 ปักหมุดเรียบร้อย • ระยะทาง <b>${customerDistanceKm} กม.</b> (เกิน ${storeData.config.freeKm} กม.) — ค่าส่ง <b>${deliveryFee} บาท</b>`;
         distLabelEl.textContent = `${customerDistanceKm} กม.`;
       }
-
       document.getElementById('summary-food').textContent = `${foodTotal.toLocaleString()} ฿`;
       document.getElementById('summary-delivery').textContent = `${deliveryFee.toLocaleString()} ฿`;
       document.getElementById('summary-grand-total').textContent = `${grandTotal.toLocaleString()} ฿`;
     }
 
-    // 5. Payment Modal
     function openPaymentModal() {
       const { foodTotal } = getCartTotals();
-      const deliveryFee = calculateDeliveryFee(customerDistanceKm);
-      const grandTotal = foodTotal + deliveryFee;
-
+      const grandTotal = foodTotal + calculateDeliveryFee(customerDistanceKm);
       const c = storeData.config;
       document.getElementById('pay-modal-amount').textContent = `${grandTotal.toLocaleString()} ฿`;
       document.getElementById('pay-bank-name').textContent = c.bankName || 'พร้อมเพย์';
       document.getElementById('pay-acc-name').textContent = c.accName || c.shopName;
       document.getElementById('pay-acc-no').textContent = c.accNo || '-';
-
       const qrImg = document.getElementById('pay-qr-image');
       qrImg.style.display = 'block';
-      if (c.paymentQrImg) {
-        qrImg.src = c.paymentQrImg;
-      } else if (c.accNo) {
+      if (c.paymentQrImg) qrImg.src = c.paymentQrImg;
+      else if (c.accNo) {
         const cleanId = c.accNo.replace(/[^0-9]/g, '');
-        qrImg.src = grandTotal > 0
-          ? `https://promptpay.io/${cleanId}/${grandTotal}.png`
-          : `https://promptpay.io/${cleanId}.png`;
-      } else {
-        qrImg.style.display = 'none';
-      }
-
+        qrImg.src = grandTotal > 0 ? `https://promptpay.io/${cleanId}/${grandTotal}.png` : `https://promptpay.io/${cleanId}.png`;
+      } else qrImg.style.display = 'none';
       document.getElementById('payment-modal').classList.add('open');
     }
 
     function copyBankAccount() {
       const acc = storeData.config.accNo || '';
-      navigator.clipboard.writeText(acc).then(() => {
-        alert(`✅ คัดลอกเลขบัญชี/พร้อมเพย์ (${acc}) เรียบร้อยครับ!`);
-      });
+      navigator.clipboard.writeText(acc).then(() => alert(`✅ คัดลอกเลขบัญชี/พร้อมเพย์ (${acc}) เรียบร้อยครับ!`));
     }
 
-    // 6. Build Order / Reservation Text & Send to LINE OA (With Google Maps Directions Link!)
     function buildOrderSummaryText(isPaid) {
       const { totalQty, foodTotal } = getCartTotals();
-      if (orderMode === 'delivery' && totalQty === 0) {
-        alert('กรุณาเลือกอาหารใส่ตะกร้าก่อนสั่งจัดส่งครับ');
-        return null;
-      }
-
+      if (orderMode === 'delivery' && totalQty === 0) { alert('กรุณาเลือกอาหารใส่ตะกร้าก่อนสั่งจัดส่งครับ'); return null; }
       const name = document.getElementById('cust-name').value.trim() || 'ไม่ระบุชื่อ';
       const phone = document.getElementById('cust-phone').value.trim() || 'ไม่ระบุเบอร์';
       const note = document.getElementById('cust-note').value.trim() || '-';
       const deliveryFee = calculateDeliveryFee(customerDistanceKm);
       const grandTotal = foodTotal + deliveryFee;
-
       let lines = [];
       if (orderMode === 'dinein') {
-        const rDate = document.getElementById('res-date').value || 'ไม่ระบุวันที่';
-        const rTime = document.getElementById('res-time').value || 'ไม่ระบุเวลา';
-        const rGuests = document.getElementById('res-guests').value;
-        const rZone = document.getElementById('res-zone').value;
         lines.push(`🍽️ จองโต๊ะล่วงหน้า - ${storeData.config.shopName}`);
-        lines.push(`📅 วันที่: ${rDate} | ⏰ เวลา: ${rTime} น.`);
-        lines.push(`👥 จำนวน: ${rGuests} (${rZone})`);
+        lines.push(`📅 วันที่: ${document.getElementById('res-date').value || 'ไม่ระบุวันที่'} | ⏰ เวลา: ${document.getElementById('res-time').value || 'ไม่ระบุเวลา'} น.`);
+        lines.push(`👥 จำนวน: ${document.getElementById('res-guests').value} (${document.getElementById('res-zone').value})`);
         lines.push(`👤 ชื่อผู้จอง: ${name} (${phone})`);
       } else {
-        const addr = document.getElementById('cust-address').value.trim() || '-';
         lines.push(`🛵 ออเดอร์จัดส่ง - ${storeData.config.shopName}`);
         lines.push(`👤 ผู้สั่ง: ${name} (${phone})`);
-        lines.push(`🏠 ที่อยู่: ${addr}`);
+        lines.push(`🏠 ที่อยู่: ${document.getElementById('cust-address').value.trim() || '-'}`);
       }
-
-      lines.push(`📝 หมายเหตุ: ${note}`);
-      lines.push(`--------------------`);
-
+      lines.push(`📝 หมายเหตุ: ${note}`, `--------------------`);
       if (totalQty > 0) {
         Object.entries(cart).forEach(([id, qty]) => {
           const item = storeData.menus.find(m => m.id == id);
           if (item) lines.push(`• ${item.name} x${qty} = ${item.price * qty} ฿`);
         });
-        lines.push(`--------------------`);
-        lines.push(`ค่าอาหาร: ${foodTotal} ฿`);
+        lines.push(`--------------------`, `ค่าอาหาร: ${foodTotal} ฿`);
         if (orderMode === 'delivery') {
-          if (customerDistanceKm !== null) {
-            lines.push(`📏 ระยะทาง: ${customerDistanceKm} กม. | ค่าส่ง: ${deliveryFee === 0 ? 'ฟรี' : deliveryFee + ' ฿'}`);
-          } else {
-            lines.push(`📏 ระยะทาง: (ลูกค้ายังไม่ได้ปักหมุดบนแผนที่)`);
-          }
+          lines.push(customerDistanceKm !== null
+            ? `📏 ระยะทาง: ${customerDistanceKm} กม. | ค่าส่ง: ${deliveryFee === 0 ? 'ฟรี' : deliveryFee + ' ฿'}`
+            : `📏 ระยะทาง: (ลูกค้ายังไม่ได้ปักหมุดบนแผนที่)`);
         }
         lines.push(`💰 ยอดรวมสุทธิ: ${grandTotal} ฿`);
       } else {
         lines.push(`(จองเฉพาะโต๊ะ ยังไม่ได้สั่งอาหารล่วงหน้า)`);
       }
-
-      if (isPaid) {
-        lines.push(`💳 การชำระเงิน: แจ้งโอนเงินแล้ว (กำลังแนบสลิปในแชท)`);
-      }
-
+      if (isPaid) lines.push(`💳 การชำระเงิน: แจ้งโอนเงินแล้ว (กำลังแนบสลิปในแชท)`);
       if (orderMode === 'delivery' && customerCoords) {
-        const shopLat = Number(storeData.config.lat) || 13.8350;
-        const shopLng = Number(storeData.config.lng) || 100.5730;
-        const dirUrl = `https://www.google.com/maps/dir/?api=1&origin=${shopLat},${shopLng}&destination=${customerCoords.lat},${customerCoords.lng}&travelmode=driving`;
-        lines.push(`🗺️ แผนที่นำทาง (ร้าน → ลูกค้า): ${dirUrl}`);
+        const shopLat = Number(storeData.config.lat) || 13.8350, shopLng = Number(storeData.config.lng) || 100.5730;
+        lines.push(`🗺️ แผนที่นำทาง (ร้าน → ลูกค้า): https://www.google.com/maps/dir/?api=1&origin=${shopLat},${shopLng}&destination=${customerCoords.lat},${customerCoords.lng}&travelmode=driving`);
       }
       return lines.join('\n');
     }
 
     function copyOrderText() {
-      const text = buildOrderSummaryText(false);
-      if (!text) return;
-      navigator.clipboard.writeText(text).then(() => {
-        alert('✅ คัดลอกรายการเรียบร้อย! นำไปวางส่งให้ร้านในแชทได้เลยครับ');
-      });
+      const text = buildOrderSummaryText(false); if (!text) return;
+      navigator.clipboard.writeText(text).then(() => alert('✅ คัดลอกรายการเรียบร้อย! นำไปวางส่งให้ร้านในแชทได้เลยครับ'));
     }
 
     function sendOrderLine(isPaid) {
-      const text = buildOrderSummaryText(isPaid);
-      if (!text) return;
+      const text = buildOrderSummaryText(isPaid); if (!text) return;
       let oaId = (storeData.config.lineOaId || '').trim().replace(/\s+/g, '');
       if (oaId) {
         if (!oaId.startsWith('@')) oaId = '@' + oaId;
-        const url = `https://line.me/R/oaMessage/${oaId}/?${encodeURIComponent(text)}`;
-        window.open(url, '_blank');
+        window.open(`https://line.me/R/oaMessage/${oaId}/?${encodeURIComponent(text)}`, '_blank');
       } else {
-        const url = `https://line.me/R/msg/text/?${encodeURIComponent(text)}`;
-        window.open(url, '_blank');
+        window.open(`https://line.me/R/msg/text/?${encodeURIComponent(text)}`, '_blank');
       }
     }
 
-    // 7. Admin Settings & Shop Map Pin Functions
     function openAdminAuth() {
       const pin = prompt('กรุณาใส่รหัสผ่านร้านค้า:');
       if (pin === null) return;
-      if (pin !== String(storeData.config.adminPin)) {
-        alert('❌ รหัสผ่านไม่ถูกต้องครับ');
-        return;
-      }
+      if (pin !== String(storeData.config.adminPin)) { alert('❌ รหัสผ่านไม่ถูกต้องครับ'); return; }
       loadAdminForms();
       document.getElementById('admin-modal').classList.add('open');
       initShopMap();
@@ -1734,83 +987,70 @@
       if (idx === 0) initShopMap();
     }
 
+    function updateShopPinCoords(lat, lng, centerMap = true) {
+      const cleanLat = Number(Number(lat).toFixed(6)), cleanLng = Number(Number(lng).toFixed(6));
+      if (isNaN(cleanLat) || isNaN(cleanLng)) return;
+      document.getElementById('cfg-lat').value = cleanLat;
+      document.getElementById('cfg-lng').value = cleanLng;
+      storeData.config.lat = cleanLat; storeData.config.lng = cleanLng;
+      persistLocal();
+      if (shopMap && shopEditMarker) {
+        shopEditMarker.setLatLng([cleanLat, cleanLng]);
+        if (centerMap) shopMap.setView([cleanLat, cleanLng], 16);
+      }
+      if (shopMarkerOnCustMap) shopMarkerOnCustMap.setLatLng([cleanLat, cleanLng]);
+      if (customerCoords) setCustomerPin(customerCoords.lat, customerCoords.lng, false);
+      const st = document.getElementById('shop-pin-status');
+      if (st) st.innerHTML = `✅ <b>อัปเดตตำแหน่งร้านเรียบร้อย:</b> ${cleanLat}, ${cleanLng}<br><span style="color:#16a34a;">(อย่าลืมไปแท็บ <b>3. บันทึกขึ้น GitHub</b> เพื่อดาวน์โหลดไฟล์ไปอัปขึ้นเว็บจริงนะครับ)</span>`;
+    }
+
+    function pinShopAtMapCenter() {
+      if (!shopMap) return;
+      const center = shopMap.getCenter();
+      updateShopPinCoords(center.lat, center.lng, false);
+    }
+
     function initShopMap() {
       if (typeof L === 'undefined') return;
       const lat = Number(document.getElementById('cfg-lat').value) || Number(storeData.config.lat) || 13.8350;
       const lng = Number(document.getElementById('cfg-lng').value) || Number(storeData.config.lng) || 100.5730;
-
+      const st = document.getElementById('shop-pin-status');
+      if (st) st.innerHTML = `📍 ตำแหน่งร้านปัจจุบัน: <b>${lat}, ${lng}</b>`;
       if (!shopMap) {
-        shopMap = L.map('shop-map').setView([lat, lng], 15);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-          maxZoom: 19,
-          attribution: '© OpenStreetMap'
-        }).addTo(shopMap);
-
-        shopEditMarker = L.marker([lat, lng], {
-          draggable: true
-        }).addTo(shopMap);
+        shopMap = L.map('shop-map').setView([lat, lng], 16);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(shopMap);
+        shopEditMarker = L.marker([lat, lng], { draggable: true }).addTo(shopMap);
         shopEditMarker.bindTooltip('🏪 ตำแหน่งร้าน', { permanent: true, direction: 'top', className: 'pin-label', offset: [0, -12] });
-
-        shopEditMarker.on('dragend', function(e) {
-          const pos = e.target.getLatLng();
-          document.getElementById('cfg-lat').value = pos.lat.toFixed(6);
-          document.getElementById('cfg-lng').value = pos.lng.toFixed(6);
-        });
-
-        shopMap.on('click', function(e) {
-          shopEditMarker.setLatLng(e.latlng);
-          document.getElementById('cfg-lat').value = e.latlng.lat.toFixed(6);
-          document.getElementById('cfg-lng').value = e.latlng.lng.toFixed(6);
-        });
+        shopEditMarker.on('dragend', (e) => { const p = e.target.getLatLng(); updateShopPinCoords(p.lat, p.lng, false); });
+        shopMap.on('click', (e) => updateShopPinCoords(e.latlng.lat, e.latlng.lng, false));
       } else {
         shopEditMarker.setLatLng([lat, lng]);
-        shopMap.setView([lat, lng], 15);
+        shopMap.setView([lat, lng], 16);
       }
-
-      [120, 400].forEach(ms => {
-        setTimeout(() => {
-          if (shopMap) shopMap.invalidateSize();
-        }, ms);
-      });
+      [120, 400, 800].forEach(ms => setTimeout(() => { if (shopMap) shopMap.invalidateSize(); }, ms));
     }
 
     function syncShopMapFromInputs() {
-      const lat = Number(document.getElementById('cfg-lat').value);
-      const lng = Number(document.getElementById('cfg-lng').value);
-      if (!isNaN(lat) && !isNaN(lng) && shopMap && shopEditMarker) {
-        shopEditMarker.setLatLng([lat, lng]);
-        shopMap.setView([lat, lng], 15);
-      }
+      const lat = Number(document.getElementById('cfg-lat').value), lng = Number(document.getElementById('cfg-lng').value);
+      if (isValidLatLng(lat, lng)) updateShopPinCoords(lat, lng, true);
     }
 
     async function handleShopMapSearch() {
       const raw = document.getElementById('cfg-map-search').value.trim();
+      const st = document.getElementById('shop-pin-status');
       if (!raw) return;
       const coords = extractCoordsFromText(raw);
-      if (coords) {
-        document.getElementById('cfg-lat').value = coords.lat.toFixed(6);
-        document.getElementById('cfg-lng').value = coords.lng.toFixed(6);
-        syncShopMapFromInputs();
-        return;
-      }
+      if (coords) { updateShopPinCoords(coords.lat, coords.lng, true); return; }
       const urlMatch = raw.match(/https?:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps|g\.co\/kgs)[^\s]*/i);
       if (urlMatch) {
+        if (st) st.innerHTML = '⏳ กำลังดึงพิกัดร้านจากลิงก์ Google Maps...';
         const resolved = await resolveShortMapUrl(urlMatch[0]);
-        if (resolved) {
-          document.getElementById('cfg-lat').value = resolved.lat.toFixed(6);
-          document.getElementById('cfg-lng').value = resolved.lng.toFixed(6);
-          syncShopMapFromInputs();
-          return;
-        }
+        if (resolved) { updateShopPinCoords(resolved.lat, resolved.lng, true); return; }
       }
+      if (st) st.innerHTML = '⏳ กำลังค้นหาสถานที่ตั้งร้าน...';
       const found = await searchPlaceByName(raw);
-      if (found) {
-        document.getElementById('cfg-lat').value = found.lat.toFixed(6);
-        document.getElementById('cfg-lng').value = found.lng.toFixed(6);
-        syncShopMapFromInputs();
-      } else {
-        alert('ไม่พบสถานที่นี้ สามารถเลื่อนแผนที่แล้วแตะปักหมุดตำแหน่งร้านโดยตรงได้เลยครับ');
-      }
+      if (found) updateShopPinCoords(found.lat, found.lng, true);
+      else if (st) st.innerHTML = '⚠️ ไม่พบสถานที่นี้ — กรุณาเลื่อนแผนที่ด้านบนให้เป้า <b>+</b> ตรงร้าน แล้วกดปุ่ม <b>📍 ปักหมุดร้านตรงกลางจอ</b> ครับ';
     }
 
     function loadAdminForms() {
@@ -1831,18 +1071,12 @@
     }
 
     function captureShopGPS() {
-      if (!navigator.geolocation) {
-        alert('อุปกรณ์นี้ไม่รองรับ GPS สามารถแตะปักหมุดบนแผนที่ด้านบนแทนได้เลยครับ');
-        return;
-      }
+      const st = document.getElementById('shop-pin-status');
+      if (!navigator.geolocation) { alert('อุปกรณ์นี้ไม่รองรับ GPS สามารถเลื่อนแผนที่แล้วกด "📍 ปักหมุดร้านตรงกลางจอ" แทนได้เลยครับ'); return; }
+      if (st) st.innerHTML = '⏳ กำลังดึงพิกัดปัจจุบัน...';
       navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          document.getElementById('cfg-lat').value = pos.coords.latitude.toFixed(6);
-          document.getElementById('cfg-lng').value = pos.coords.longitude.toFixed(6);
-          syncShopMapFromInputs();
-          alert('✅ ดึงพิกัดปัจจุบันเรียบร้อย! อย่าลืมกดปุ่ม "บันทึกการตั้งค่าร้าน" ด้านล่างนะครับ');
-        },
-        () => alert('⚠️ ดึงพิกัดอัตโนมัติไม่สำเร็จ — กรุณาแตะปักหมุดตำแหน่งร้านบนแผนที่ด้านบนแทนได้เลยครับ'),
+        (pos) => updateShopPinCoords(pos.coords.latitude, pos.coords.longitude, true),
+        () => { if (st) st.innerHTML = '⚠️ ดึงพิกัดอัตโนมัติไม่สำเร็จ — กรุณาเลื่อนแผนที่ให้เป้า <b>+</b> ตรงร้าน แล้วกด <b>📍 ปักหมุดร้านตรงกลางจอ</b> ครับ'; },
         { enableHighAccuracy: false, timeout: 8000 }
       );
     }
@@ -1850,13 +1084,9 @@
     async function saveStoreSettings() {
       let rawOa = document.getElementById('cfg-line-oa').value.trim().replace(/\s+/g, '');
       if (rawOa && !rawOa.startsWith('@')) rawOa = '@' + rawOa;
-
       let qrData = storeData.config.paymentQrImg || '';
       const qrFile = document.getElementById('cfg-qr-file');
-      if (qrFile.files && qrFile.files[0]) {
-        qrData = await compressImageFile(qrFile.files[0]);
-      }
-
+      if (qrFile.files && qrFile.files[0]) qrData = await compressImageFile(qrFile.files[0]);
       storeData.config = {
         shopName: document.getElementById('cfg-shop-name').value.trim() || 'ร้านดนัยคอหมูย่าง',
         tagline: document.getElementById('cfg-shop-tagline').value.trim(),
@@ -1870,14 +1100,12 @@
         lng: Number(document.getElementById('cfg-lng').value) || 100.5730,
         freeKm: Number(document.getElementById('cfg-free-km').value) || 1,
         baseFee: Number(document.getElementById('cfg-base-fee').value) || 15,
-        perKmFee: Number(document.getElementById('cfg-per-km-fee').value) || 10
+        perKmFee: Number(document.getElementById('cfg-per-km-fee').value) || 10,
+        configUpdatedAt: Date.now()
       };
-      persistLocal();
-      applyStoreHeader();
-      if (customerCoords) {
-        setCustomerPin(customerCoords.lat, customerCoords.lng, false);
-      }
-      alert('✅ บันทึกการตั้งค่าร้านและการชำระเงินเรียบร้อยแล้ว!');
+      persistLocal(); applyStoreHeader();
+      if (customerCoords) setCustomerPin(customerCoords.lat, customerCoords.lng, false);
+      alert('✅ บันทึกการตั้งค่าร้านเรียบร้อย! หากต้องการให้ลูกค้าทุกคนเห็นพิกัดใหม่ ให้ไปที่แท็บ "3. บันทึกขึ้น GitHub" เพื่อดาวน์โหลดไฟล์ไปอัปขึ้น GitHub นะครับ');
     }
 
     function compressImageFile(file) {
@@ -1887,12 +1115,9 @@
           const img = new Image();
           img.onload = () => {
             const canvas = document.createElement('canvas');
-            const maxW = 420;
-            const scale = Math.min(1, maxW / img.width);
-            canvas.width = img.width * scale;
-            canvas.height = img.height * scale;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const scale = Math.min(1, 420 / img.width);
+            canvas.width = img.width * scale; canvas.height = img.height * scale;
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
             resolve(canvas.toDataURL('image/jpeg', 0.75));
           };
           img.src = e.target.result;
@@ -1901,17 +1126,8 @@
       });
     }
 
-    function openAddMenuForm() {
-      resetItemForm();
-      const card = document.getElementById('admin-item-form-card');
-      card.classList.add('open');
-      document.getElementById('item-name').focus();
-    }
-
-    function closeItemForm() {
-      resetItemForm();
-      document.getElementById('admin-item-form-card').classList.remove('open');
-    }
+    function openAddMenuForm() { resetItemForm(); document.getElementById('admin-item-form-card').classList.add('open'); document.getElementById('item-name').focus(); }
+    function closeItemForm() { resetItemForm(); document.getElementById('admin-item-form-card').classList.remove('open'); }
 
     async function saveMenuItem() {
       const editId = document.getElementById('edit-item-id').value;
@@ -1920,50 +1136,26 @@
       const cat = document.getElementById('item-cat').value.trim() || 'เมนูทั่วไป';
       const desc = document.getElementById('item-desc').value.trim();
       const fileInput = document.getElementById('item-image-file');
-
-      if (!name || isNaN(price)) {
-        alert('กรุณากรอกชื่อเมนูและราคาให้ครบครับ');
-        return;
-      }
-
+      if (!name || isNaN(price)) { alert('กรุณากรอกชื่อเมนูและราคาให้ครบครับ'); return; }
       let imgData = null;
-      if (fileInput.files && fileInput.files[0]) {
-        imgData = await compressImageFile(fileInput.files[0]);
-      }
-
+      if (fileInput.files && fileInput.files[0]) imgData = await compressImageFile(fileInput.files[0]);
       if (editId) {
         const idx = storeData.menus.findIndex(m => m.id == editId);
         if (idx !== -1) {
-          storeData.menus[idx].name = name;
-          storeData.menus[idx].price = price;
-          storeData.menus[idx].cat = cat;
-          storeData.menus[idx].desc = desc;
+          storeData.menus[idx].name = name; storeData.menus[idx].price = price;
+          storeData.menus[idx].cat = cat; storeData.menus[idx].desc = desc;
           if (imgData) storeData.menus[idx].img = imgData;
         }
       } else {
         const newId = storeData.menus.length > 0 ? Math.max(...storeData.menus.map(m => m.id)) + 1 : 1;
-        storeData.menus.unshift({
-          id: newId,
-          name,
-          price,
-          cat,
-          desc,
-          emoji: '🍖',
-          img: imgData || ''
-        });
+        storeData.menus.unshift({ id: newId, name, price, cat, desc, emoji: '🍖', img: imgData || '' });
       }
-
-      persistLocal();
-      closeItemForm();
-      renderCategories();
-      renderMenu();
-      renderAdminMenuList();
+      persistLocal(); closeItemForm(); renderCategories(); renderMenu(); renderAdminMenuList();
       alert('✅ บันทึกเมนูเรียบร้อย!');
     }
 
     function editMenuItem(id) {
-      const item = storeData.menus.find(m => m.id == id);
-      if (!item) return;
+      const item = storeData.menus.find(m => m.id == id); if (!item) return;
       document.getElementById('admin-item-form-card').classList.add('open');
       document.getElementById('form-item-heading').textContent = `✏️ แก้ไขเมนู: ${item.name}`;
       document.getElementById('edit-item-id').value = item.id;
@@ -1977,100 +1169,54 @@
 
     function resetItemForm() {
       document.getElementById('form-item-heading').textContent = '➕ เพิ่มเมนูอาหารใหม่';
-      document.getElementById('edit-item-id').value = '';
-      document.getElementById('item-name').value = '';
-      document.getElementById('item-price').value = '';
-      document.getElementById('item-desc').value = '';
-      document.getElementById('item-image-file').value = '';
+      ['edit-item-id', 'item-name', 'item-price', 'item-desc', 'item-image-file'].forEach(id => document.getElementById(id).value = '');
     }
 
     async function quickUploadPhoto(id, inputEl) {
       if (!inputEl.files || !inputEl.files[0]) return;
       const imgData = await compressImageFile(inputEl.files[0]);
       const item = storeData.menus.find(m => m.id == id);
-      if (item) {
-        item.img = imgData;
-        persistLocal();
-        renderMenu();
-        renderAdminMenuList();
-      }
+      if (item) { item.img = imgData; persistLocal(); renderMenu(); renderAdminMenuList(); }
     }
 
     function deleteMenuItem(id) {
       if (!confirm('ต้องการลบเมนูนี้ใช่ไหมครับ?')) return;
       storeData.menus = storeData.menus.filter(m => m.id != id);
-      persistLocal();
-      renderCategories();
-      renderMenu();
-      renderAdminMenuList();
+      persistLocal(); renderCategories(); renderMenu(); renderAdminMenuList();
     }
 
     function renderAdminMenuList() {
       const q = document.getElementById('admin-search-menu').value.trim().toLowerCase();
       const list = storeData.menus.filter(m => m.name.toLowerCase().includes(q));
       document.getElementById('admin-total-menu-label').textContent = `รายการอาหารทั้งหมด (${storeData.menus.length} รายการ)`;
-
-      const wrap = document.getElementById('admin-menu-list');
-      wrap.innerHTML = list.map(m => `
-        <div class="admin-menu-item">
-          <div class="admin-thumb">
-            ${m.img ? `<img src="${m.img}" />` : (m.emoji || '🍖')}
-          </div>
-          <div style="flex:1; min-width:0;">
-            <div style="font-weight:600; font-size:0.88rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${m.name}</div>
-            <div style="font-size:0.78rem; color:#64748b;">${m.cat} • ${m.price} ฿</div>
-          </div>
-          <div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
-            <label class="btn-sm upload">
-              📷 อัพรูป
-              <input type="file" accept="image/*" style="display:none;" onchange="quickUploadPhoto(${m.id}, this)" />
-            </label>
-            <button class="btn-sm" onclick="editMenuItem(${m.id})">แก้ไข</button>
-            <button class="btn-sm del" onclick="deleteMenuItem(${m.id})">ลบ</button>
-          </div>
-        </div>
-      `).join('');
+      document.getElementById('admin-menu-list').innerHTML = list.map(m =>
+        `<div class="admin-menu-item"><div class="admin-thumb">${m.img ? `<img src="${m.img}" />` : (m.emoji || '🍖')}</div><div style="flex:1; min-width:0;"><div style="font-weight:600; font-size:0.88rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${m.name}</div><div style="font-size:0.78rem; color:#64748b;">${m.cat} • ${m.price} ฿</div></div><div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;"><label class="btn-sm upload">📷 อัพรูป<input type="file" accept="image/*" style="display:none;" onchange="quickUploadPhoto(${m.id}, this)" /></label><button class="btn-sm" onclick="editMenuItem(${m.id})">แก้ไข</button><button class="btn-sm del" onclick="deleteMenuItem(${m.id})">ลบ</button></div></div>`
+      ).join('');
     }
 
-    // 8. Export Standalone HTML
     function exportStandaloneHTML() {
+      const latInput = Number(document.getElementById('cfg-lat').value), lngInput = Number(document.getElementById('cfg-lng').value);
+      if (isValidLatLng(latInput, lngInput)) { storeData.config.lat = latInput; storeData.config.lng = lngInput; }
+      storeData.config.configUpdatedAt = Date.now();
+      persistLocal();
       const clone = document.documentElement.cloneNode(true);
-      clone.querySelector('#menu-grid').innerHTML = '';
-      clone.querySelector('#category-tabs').innerHTML = '';
-      clone.querySelector('#cart-items-list').innerHTML = '';
-      clone.querySelector('#admin-menu-list').innerHTML = '';
+      ['#menu-grid', '#category-tabs', '#cart-items-list', '#admin-menu-list'].forEach(sel => clone.querySelector(sel).innerHTML = '');
       clone.querySelector('#admin-item-form-card').classList.remove('open');
       clone.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open'));
-
       const cMap = clone.querySelector('#customer-map');
-      if (cMap) {
-        cMap.innerHTML = '';
-        cMap.className = 'map-box';
-        cMap.removeAttribute('style');
-      }
+      if (cMap) { cMap.innerHTML = ''; cMap.className = 'map-box'; cMap.removeAttribute('style'); }
       const sMap = clone.querySelector('#shop-map');
-      if (sMap) {
-        sMap.innerHTML = '';
-        sMap.className = 'map-box';
-        sMap.setAttribute('style', 'height:190px; border-color:var(--border);');
-      }
-
+      if (sMap) { sMap.innerHTML = ''; sMap.className = 'map-box'; sMap.setAttribute('style', 'height:200px; border-color:var(--border);'); }
       clone.querySelector('#store-data-json').textContent = JSON.stringify(storeData);
-
-      const htmlContent = '<!DOCTYPE html>\n' + clone.outerHTML;
-      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const blob = new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'index.html';
-      a.click();
+      const a = document.createElement('a'); a.href = url; a.download = 'index.html'; a.click();
       URL.revokeObjectURL(url);
     }
 
     function resetAllToDefault() {
       if (!confirm('ยืนยันการล้างข้อมูลที่แก้ไขในเครื่องนี้กลับเป็นค่าเริ่มต้น?')) return;
-      localStorage.removeItem(STORAGE_KEY);
-      location.reload();
+      localStorage.removeItem(STORAGE_KEY); location.reload();
     }
 
     initData();
