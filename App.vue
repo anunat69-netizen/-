@@ -1,35 +1,65 @@
 <template>
   <div class="store-container">
-    <!-- แสดงผล Title -->
-    <h1>{{ config.appTitle }}</h1>
+    <!-- ส่วนเดิม: Title -->
+    <h1>{{ configData.appTitle }}</h1>
 
+    <!-- ส่วนเดิม: ข้อมูลติดต่อ -->
     <div class="contact-info">
       <h2>ติดต่อเรา</h2>
-      <p>โทร: {{ config.contact.phone }}</p>
-      <p>อีเมล: {{ config.contact.email }}</p>
+      <p>โทร: {{ configData.contact.phone }}</p>
+      <p>อีเมล: {{ configData.contact.email }}</p>
+      <p>LINE: {{ configData.contact.line }}</p>
     </div>
 
-    <!-- แสดงรายการ Features แบบลูป -->
+    <!-- ส่วนเดิม: Features -->
     <div class="features-list">
-      <div v-for="item in config.features" :key="item.id" class="card">
+      <div v-for="item in configData.features" :key="item.id" class="card">
         <h3>{{ item.title }}</h3>
         <p>{{ item.desc }}</p>
+      </div>
+    </div>
+
+    <!-- ส่วนที่เพิ่มต่อ: รายการสินค้าและคำนวณยอดขาย -->
+    <div class="products-section">
+      <h2>รายการสินค้า</h2>
+      <div v-for="item in configData.products" :key="item.id" class="card">
+        <h3>{{ item.name }} - {{ item.price }} บาท</h3>
+        <button @click="decrease(item.id)">-</button>
+        <span> จำนวน: {{ quantities[item.id] || 0 }} </span>
+        <button @click="increase(item.id)">+</button>
+      </div>
+
+      <div class="summary">
+        <h2>ยอดรวมทั้งหมด: {{ totalSales.toLocaleString() }} บาท</h2>
       </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
-// นำเข้าไฟล์ JSON จากภายนอก
+import { ref, computed } from 'vue'
 import config from './config.json'
 
-// ใช้ ref ครอบเพื่อให้ข้อมูลพร้อมทำงาน
 const configData = ref(config)
+
+// เก็บจำนวนสินค้าที่เลือกแยกตาม id เช่น { 1: 2, 2: 1 }
+const quantities = ref({})
+
+const increase = (id) => {
+  quantities.value[id] = (quantities.value[id] || 0) + 1
+}
+
+const decrease = (id) => {
+  if (quantities.value[id] > 0) {
+    quantities.value[id]--
+  }
+}
+
+// คำนวณยอดขายรวมอัตโนมัติทุกครั้งที่จำนวนเปลี่ยน
+const totalSales = computed(() => {
+  return configData.value.products.reduce((sum, item) => {
+    const qty = quantities.value[item.id] || 0
+    return sum + (item.price * qty)
+  }, 0)
+})
 </script>
-
-### ข้อดีของวิธีนี้
-* **เราแก้คนเดียว:** ถ้าจะเปลี่ยนเบอร์, เปลี่ยนเมสเซจ หรือเพิ่มโปรโมชั่น เข้าไปแก้ที่ไฟล์ `config.json` ตัวเดียวจบเลย ไม่ต้องไปแตะไฟล์ Vue
-* **ปลอดภัยสำหรับลูกค้า:** ลูกค้าจะเอาโค้ดไปรันได้ แต่เข้าไปแก้ Logic หลักของระบบไม่เป็น ไม่เผลอทำโค้ดพังแน่นอน ครับ
-
-คุณสามารถก๊อปปี้โครงสร้างนี้ไปปรับใช้ในโปรเจกต์ของคุณได้เลยครับ
