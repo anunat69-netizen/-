@@ -2,8 +2,7 @@
   "appTitle": "ร้านค้าต้นแบบ",
   "contact": {
     "phone": "081-234-5678",
-    "email": "admin@example.com"
-,
+    "email": "admin@example.com",
     "line": "@shop_template"
   },
   "features": [
@@ -17,5 +16,10 @@
       "title": "สินค้าแท้ 100%",
       "desc": "รับประกันคุณภาพทุกชิ้น"
     }
+  ],
+  "products": [
+    { "id": 1, "name": "สินค้า A", "price": 150 },
+    { "id": 2, "name": "สินค้า B", "price": 320 },
+    { "id": 3, "name": "สินค้า C", "price": 500 }
   ]
 }
