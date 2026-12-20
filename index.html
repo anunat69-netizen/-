@@ -172,10 +172,16 @@
     function showQR() {
       const foodTotal = menus.reduce((sum, item) => sum + ((cart[item.menu_name] || 0) * item.price), 0);
       const grandTotal = foodTotal + deliveryFee;
-      if (!shop.promptpay_id) return alert('ร้านยังไม่ได้ตั้งค่าเบอร์พร้อมเพย์ในชีต Shops');
-      if (grandTotal <= 0) return alert('กรุณาเลือกเมนูก่อน');
-      document.getElementById('qr-img').src = `https://promptpay.io/${shop.promptpay_id}/${grandTotal}.png`;
-      document.getElementById('qr-box').style.display = 'block';
+      // สร้าง qr Code พร้อมเพย์โดยตรง
+function showQR() {
+  const foodTotal = menus.reduce((sum, item) => sum + ((cart[item.menu_name] || 0) * item.price), 0);
+  const grandTotal = foodTotal + deliveryFee;
+  if (!shop.promptpay) return alert('ร้านยังไม่ได้ตั้งค่าเบอร์พร้อมเพย์ใน
+Shop');
+  if (grandTotal <= 0) return alert('กรุณาเลือกเมนูก่อน');
+  document.getElementById('qr-img').src = `https://promptpay.io/${shop.promptpay}/${grandTotal}.png`;
+  document.getElementById('qr-box').style.display = 'block';
+}
     }
 
     async function submitOrder() {
