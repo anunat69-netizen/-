@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ระบบสั่งอาหาร & POS</title>
 
-  <!-- เชื่อมต่อเซิร์ฟเวอร์ล่วงหน้าเพื่อให้โหลดข้อมูลและรูปภาพไวขึ้น -->
+  <!-- เชื่อมต่อเซิร์ฟเวอร์ล่วงหน้าเพื่อความเร็วสูงสุด -->
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com">
   <link rel="preconnect" href="https://i.ibb.co">
   <link rel="preconnect" href="https://promptpay.io">
+  <link rel="preconnect" href="https://wsrv.nl">
 
   <style>
     * { box-sizing: border-box; font-family: sans-serif; }
@@ -146,9 +147,15 @@
       document.getElementById('menu-list').innerHTML = menus.map((item, idx) => {
         const qty = cart[item.menu_name] || 0;
         const ok = item.status === 'พร้อมขาย';
-        const imgTag = item.image_url
-          ? `<img class="menu-img" src="${item.image_url}" decoding="async" fetchpriority="high" alt="${item.menu_name}">`
+        
+        // ย่อและแปลงรูปอัตโนมัติผ่าน wsrv.nl เพื่อให้โหลดไวเท่ากันทุกรูป
+        const fastImgUrl = item.image_url
+          ? `https://wsrv.nl/?url=${encodeURIComponent(item.image_url)}&w=160&h=160&fit=cover&output=webp&q=80`
           : '';
+        const imgTag = fastImgUrl
+          ? `<img class="menu-img" src="${fastImgUrl}" decoding="async" fetchpriority="high" alt="${item.menu_name}">`
+          : '';
+
         return `
           <div class="card row" style="gap:10px;">
             <div style="display:flex; align-items:center; gap:10px; flex:1;">
