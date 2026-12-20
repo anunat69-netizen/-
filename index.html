@@ -32,7 +32,7 @@
   <!-- หน้าจอลูกค้าสั่งอาหาร -->
   <div id="customer-view">
     <div class="header">
-      <img id="shop-logo" class="logo" src="" style="display:none;">
+      <img id="shop-logo" class="logo" src="" loading="lazy" style="display:none;">
       <h2 id="shop-name" style="margin:0;">กำลังโหลด...</h2>
       <p id="shop-contact" style="margin:4px 0 0; font-size:13px; color:#d4d4d8;"></p>
     </div>
@@ -54,7 +54,7 @@
       <button class="btn-block btn-dark" onclick="showQR()">💳 แสดง QR ชำระเงิน (พร้อมเพย์)</button>
       <div id="qr-box" class="qr-box">
         <p style="margin:0 0 6px; font-weight:bold;">สแกนเพื่อชำระเงิน</p>
-        <img id="qr-img" src="">
+        <img id="qr-img" src="" loading="lazy">
       </div>
 
       <button id="order-btn" class="btn-block btn-green" onclick="submitOrder()" disabled>ยืนยันการสั่งซื้อ</button>
@@ -172,16 +172,10 @@
     function showQR() {
       const foodTotal = menus.reduce((sum, item) => sum + ((cart[item.menu_name] || 0) * item.price), 0);
       const grandTotal = foodTotal + deliveryFee;
-      // สร้าง qr Code พร้อมเพย์โดยตรง
-function showQR() {
-  const foodTotal = menus.reduce((sum, item) => sum + ((cart[item.menu_name] || 0) * item.price), 0);
-  const grandTotal = foodTotal + deliveryFee;
-  if (!shop.promptpay) return alert('ร้านยังไม่ได้ตั้งค่าเบอร์พร้อมเพย์ใน
-Shop');
-  if (grandTotal <= 0) return alert('กรุณาเลือกเมนูก่อน');
-  document.getElementById('qr-img').src = `https://promptpay.io/${shop.promptpay}/${grandTotal}.png`;
-  document.getElementById('qr-box').style.display = 'block';
-}
+      if (!shop.promptpay) return alert('ร้านยังไม่ได้ตั้งค่าเบอร์พร้อมเพย์ใน Shop');
+      if (grandTotal <= 0) return alert('กรุณาเลือกเมนูก่อน');
+      document.getElementById('qr-img').src = `https://promptpay.io/${shop.promptpay}/${grandTotal}.png`;
+      document.getElementById('qr-box').style.display = 'block';
     }
 
     async function submitOrder() {
